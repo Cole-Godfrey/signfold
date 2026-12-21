@@ -99,6 +99,141 @@ def paired_bootstrap_auc_diff(
     }
 
 
+def paired_gene_cluster_bootstrap_auc_diff(
+    y: np.ndarray,
+    s_new: np.ndarray,
+    s_ref: np.ndarray,
+    genes: np.ndarray,
+    n_boot: int = 5000,
+    seed: int = 42,
+) -> Dict[str, float]:
+    """gene-clustered paired bootstrap delta auroc resampling whole genes with replacement.
+
+    respects gene-level dependence so variants sharing a gene are never treated as
+    independent observations.
+    """
+    y = np.asarray(y)
+    s_new = np.asarray(s_new, dtype=np.float64)
+    s_ref = np.asarray(s_ref, dtype=np.float64)
+    genes = np.asarray(genes)
+    m = ~np.isnan(y) & ~np.isnan(s_new) & ~np.isnan(s_ref)
+    y, s_new, s_ref, genes = y[m], s_new[m], s_ref[m], genes[m]
+    if len(np.unique(y)) < 2:
+        return {"delta": float("nan"), "ci_low": float("nan"), "ci_high": float("nan"), "p_value": float("nan")}
+
+    auc_new = float(roc_auc_score(y, s_new))
+    auc_ref = float(roc_auc_score(y, s_ref))
+    delta = auc_new - auc_ref
+
+    ug = np.unique(genes)
+    g2idx = {g: np.where(genes == g)[0] for g in ug}
+    rng = np.random.default_rng(seed)
+    diffs: List[float] = []
+    for _ in range(n_boot):
+        draw = rng.choice(ug, size=len(ug), replace=True)
+        idx = np.concatenate([g2idx[g] for g in draw])
+        yy = y[idx]
+        if yy.min() == yy.max():
+            continue
+        diffs.append(float(roc_auc_score(yy, s_new[idx]) - roc_auc_score(yy, s_ref[idx])))
+
+    arr = np.asarray(diffs, dtype=np.float64)
+    p_le = float(np.mean(arr <= 0.0))
+    p_ge = float(np.mean(arr >= 0.0))
+    p_val = min(1.0, 2.0 * min(p_le, p_ge))
+    return {
+        "auc_new": round(auc_new, 4),
+        "auc_ref": round(auc_ref, 4),
+        "delta": round(delta, 4),
+        "ci_low": round(float(np.percentile(arr, 2.5)), 4),
+        "ci_high": round(float(np.percentile(arr, 97.5)), 4),
+        "p_value": round(float(max(p_val, 1.0 / (len(arr) + 1))), 5),
+        "n_variants": int(len(y)),
+        "n_genes": int(len(ug)),
+    }
+
+
+def paired_within_gene_comparison(
+    y_dir: np.ndarray,
+    s_new: np.ndarray,
+    s_ref: np.ndarray,
+    genes: np.ndarray,
+    min_per_class: int = 1,
+    n_boot: int = 5000,
+    seed: int = 42,
+) -> Dict[str, float]:
+    """paired gene-level statistical comparison of within-gene bidirectional aurocs.
+
+    evaluates both models on the exact same bidirectional genes, returning paired
+    wilcoxon signed-rank p-value, gene-level bootstrap 95% ci on mean per-gene delta,
+    and gene-clustered bootstrap on within-gene demeaned auroc.
+    """
+    y_dir = np.asarray(y_dir, dtype=np.int32)
+    s_new = np.asarray(s_new, dtype=np.float64)
+    s_ref = np.asarray(s_ref, dtype=np.float64)
+    genes = np.asarray(genes)
+    m = ~np.isnan(s_new) & ~np.isnan(s_ref)
+    y_dir, s_new, s_ref, genes = y_dir[m], s_new[m], s_ref[m], genes[m]
+
+    a_new, a_ref, g_keep = [], [], []
+    dm_y, dm_new, dm_ref, dm_g = [], [], [], []
+    for g in np.unique(genes):
+        mg = genes == g
+        yg = y_dir[mg]
+        if int((yg == 1).sum()) < min_per_class or int((yg == 0).sum()) < min_per_class:
+            continue
+        a_new.append(float(roc_auc_score(yg, s_new[mg])))
+        a_ref.append(float(roc_auc_score(yg, s_ref[mg])))
+        g_keep.append(g)
+        dm_y.append(yg)
+        dm_new.append(s_new[mg] - s_new[mg].mean())
+        dm_ref.append(s_ref[mg] - s_ref[mg].mean())
+        dm_g.append(np.full(len(yg), g))
+
+    if not a_new:
+        return {"n_genes": 0, "delta_mean_auroc": float("nan"), "wilcoxon_p": float("nan")}
+
+    arr_n = np.asarray(a_new, dtype=np.float64)
+    arr_r = np.asarray(a_ref, dtype=np.float64)
+    diff = arr_n - arr_r
+    try:
+        _, wp = wilcoxon(diff, alternative="two-sided") if np.any(diff != 0) else (0.0, 1.0)
+        wp = float(wp)
+    except Exception:
+        wp = float("nan")
+
+    rng = np.random.default_rng(seed)
+    bmeans = np.array([rng.choice(diff, size=len(diff), replace=True).mean() for _ in range(n_boot)])
+    p_boot = min(1.0, 2.0 * min(float(np.mean(bmeans <= 0.0)), float(np.mean(bmeans >= 0.0))))
+
+    dm_res = paired_gene_cluster_bootstrap_auc_diff(
+        np.concatenate(dm_y),
+        np.concatenate(dm_new),
+        np.concatenate(dm_ref),
+        np.concatenate(dm_g),
+        n_boot=min(n_boot, 3000),
+        seed=seed + 1,
+    )
+
+    return {
+        "n_genes": int(len(diff)),
+        "mean_new": round(float(arr_n.mean()), 4),
+        "mean_ref": round(float(arr_r.mean()), 4),
+        "delta_mean": round(float(diff.mean()), 4),
+        "ci_low": round(float(np.percentile(bmeans, 2.5)), 4),
+        "ci_high": round(float(np.percentile(bmeans, 97.5)), 4),
+        "boot_p": round(float(max(p_boot, 1.0 / (n_boot + 1))), 5),
+        "wilcoxon_p": round(wp, 5) if not np.isnan(wp) else float("nan"),
+        "frac_genes_new_wins": round(float((diff > 0).mean()), 4),
+        "frac_genes_ref_wins": round(float((diff < 0).mean()), 4),
+        "demeaned_new": dm_res["auc_new"],
+        "demeaned_ref": dm_res["auc_ref"],
+        "demeaned_delta": dm_res["delta"],
+        "demeaned_ci": [dm_res["ci_low"], dm_res["ci_high"]],
+        "demeaned_p": dm_res["p_value"],
+    }
+
+
 def evaluate_within_gene_bidirectional(
     y_dir: np.ndarray,
     scores: np.ndarray,

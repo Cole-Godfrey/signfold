@@ -1,0 +1,2000 @@
+{
+  "hgmd_unseen_gene_direction": {
+    "all_positions": {
+      "n_variants": 422,
+      "n_gof": 47,
+      "n_genes": 143,
+      "scores": {
+        "Actual_JENNIE": {
+          "auroc": 0.6742,
+          "auprc": 0.3303
+        },
+        "ProteinMPNN_ctx_LLR": {
+          "auroc": 0.6041,
+          "auprc": 0.164
+        },
+        "ThermoMPNN_neg_ddG": {
+          "auroc": 0.5658,
+          "auprc": 0.16
+        },
+        "AF2_neg_pLDDT": {
+          "auroc": 0.5007,
+          "auprc": 0.1429
+        },
+        "ESM2_LLR": {
+          "auroc": 0.5987,
+          "auprc": 0.2006
+        },
+        "AlphaMissense": {
+          "auroc": 0.4546,
+          "auprc": 0.1024
+        },
+        "ZeroShot_3DStruct_Index": {
+          "auroc": 0.592,
+          "auprc": 0.1561
+        },
+        "SignFold_WithinGene": {
+          "auroc": 0.6005,
+          "auprc": 0.1825
+        },
+        "SignFold_Site": {
+          "auroc": 0.5947,
+          "auprc": 0.2591
+        },
+        "SignFold_Full": {
+          "auroc": 0.6192,
+          "auprc": 0.3734
+        }
+      },
+      "gene_cluster_tests": {
+        "SignFold_Full_vs_Actual_JENNIE": {
+          "auc_new": 0.6192,
+          "auc_ref": 0.6742,
+          "delta": -0.0551,
+          "ci_low": -0.2106,
+          "ci_high": 0.1088,
+          "p_value": 0.6748,
+          "n_variants": 422,
+          "n_genes": 143
+        },
+        "SignFold_Site_vs_Actual_JENNIE": {
+          "auc_new": 0.5947,
+          "auc_ref": 0.6742,
+          "delta": -0.0796,
+          "ci_low": -0.2212,
+          "ci_high": 0.0834,
+          "p_value": 0.3892,
+          "n_variants": 422,
+          "n_genes": 143
+        },
+        "SignFold_WithinGene_vs_Actual_JENNIE": {
+          "auc_new": 0.6005,
+          "auc_ref": 0.6742,
+          "delta": -0.0737,
+          "ci_low": -0.1967,
+          "ci_high": 0.078,
+          "p_value": 0.3564,
+          "n_variants": 422,
+          "n_genes": 143
+        },
+        "SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+          "auc_new": 0.6192,
+          "auc_ref": 0.6041,
+          "delta": 0.0151,
+          "ci_low": -0.1688,
+          "ci_high": 0.2099,
+          "p_value": 0.8452,
+          "n_variants": 422,
+          "n_genes": 143
+        },
+        "SignFold_Site_vs_ProteinMPNN_ctx_LLR": {
+          "auc_new": 0.5947,
+          "auc_ref": 0.6041,
+          "delta": -0.0094,
+          "ci_low": -0.1503,
+          "ci_high": 0.1558,
+          "p_value": 0.9584,
+          "n_variants": 422,
+          "n_genes": 143
+        },
+        "SignFold_WithinGene_vs_ProteinMPNN_ctx_LLR": {
+          "auc_new": 0.6005,
+          "auc_ref": 0.6041,
+          "delta": -0.0036,
+          "ci_low": -0.1023,
+          "ci_high": 0.1092,
+          "p_value": 0.9468,
+          "n_variants": 422,
+          "n_genes": 143
+        },
+        "SignFold_Full_vs_AF2_neg_pLDDT": {
+          "auc_new": 0.6192,
+          "auc_ref": 0.5007,
+          "delta": 0.1184,
+          "ci_low": 0.0026,
+          "ci_high": 0.2296,
+          "p_value": 0.046,
+          "n_variants": 422,
+          "n_genes": 143
+        },
+        "SignFold_Full_vs_AlphaMissense": {
+          "auc_new": 0.6192,
+          "auc_ref": 0.4546,
+          "delta": 0.1645,
+          "ci_low": -0.0804,
+          "ci_high": 0.4702,
+          "p_value": 0.2008,
+          "n_variants": 422,
+          "n_genes": 143
+        },
+        "Actual_JENNIE_vs_ProteinMPNN_ctx_LLR": {
+          "auc_new": 0.6742,
+          "auc_ref": 0.6041,
+          "delta": 0.0702,
+          "ci_low": -0.1273,
+          "ci_high": 0.233,
+          "p_value": 0.4908,
+          "n_variants": 422,
+          "n_genes": 143
+        }
+      }
+    },
+    "pos_le_1020_untruncated_jennie": {
+      "n_variants": 412,
+      "n_gof": 39,
+      "n_genes": 143,
+      "scores": {
+        "Actual_JENNIE": {
+          "auroc": 0.6115,
+          "auprc": 0.1867
+        },
+        "ProteinMPNN_ctx_LLR": {
+          "auroc": 0.5939,
+          "auprc": 0.1395
+        },
+        "ThermoMPNN_neg_ddG": {
+          "auroc": 0.5563,
+          "auprc": 0.1363
+        },
+        "AF2_neg_pLDDT": {
+          "auroc": 0.4293,
+          "auprc": 0.108
+        },
+        "ESM2_LLR": {
+          "auroc": 0.5731,
+          "auprc": 0.1728
+        },
+        "AlphaMissense": {
+          "auroc": 0.4332,
+          "auprc": 0.0873
+        },
+        "ZeroShot_3DStruct_Index": {
+          "auroc": 0.5974,
+          "auprc": 0.1439
+        },
+        "SignFold_WithinGene": {
+          "auroc": 0.5516,
+          "auprc": 0.1354
+        },
+        "SignFold_Site": {
+          "auroc": 0.5294,
+          "auprc": 0.1637
+        },
+        "SignFold_Full": {
+          "auroc": 0.5438,
+          "auprc": 0.2097
+        }
+      },
+      "gene_cluster_tests": {
+        "SignFold_Full_vs_Actual_JENNIE": {
+          "auc_new": 0.5438,
+          "auc_ref": 0.6115,
+          "delta": -0.0676,
+          "ci_low": -0.2397,
+          "ci_high": 0.1364,
+          "p_value": 0.6592,
+          "n_variants": 412,
+          "n_genes": 143
+        },
+        "SignFold_Site_vs_Actual_JENNIE": {
+          "auc_new": 0.5294,
+          "auc_ref": 0.6115,
+          "delta": -0.0821,
+          "ci_low": -0.2416,
+          "ci_high": 0.1144,
+          "p_value": 0.5012,
+          "n_variants": 412,
+          "n_genes": 143
+        },
+        "SignFold_WithinGene_vs_Actual_JENNIE": {
+          "auc_new": 0.5516,
+          "auc_ref": 0.6115,
+          "delta": -0.0599,
+          "ci_low": -0.2032,
+          "ci_high": 0.1139,
+          "p_value": 0.5528,
+          "n_variants": 412,
+          "n_genes": 143
+        },
+        "SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+          "auc_new": 0.5438,
+          "auc_ref": 0.5939,
+          "delta": -0.0501,
+          "ci_low": -0.2079,
+          "ci_high": 0.1611,
+          "p_value": 0.6912,
+          "n_variants": 412,
+          "n_genes": 143
+        },
+        "SignFold_Site_vs_ProteinMPNN_ctx_LLR": {
+          "auc_new": 0.5294,
+          "auc_ref": 0.5939,
+          "delta": -0.0646,
+          "ci_low": -0.1757,
+          "ci_high": 0.1049,
+          "p_value": 0.5076,
+          "n_variants": 412,
+          "n_genes": 143
+        },
+        "SignFold_WithinGene_vs_ProteinMPNN_ctx_LLR": {
+          "auc_new": 0.5516,
+          "auc_ref": 0.5939,
+          "delta": -0.0424,
+          "ci_low": -0.1236,
+          "ci_high": 0.0697,
+          "p_value": 0.4452,
+          "n_variants": 412,
+          "n_genes": 143
+        },
+        "SignFold_Full_vs_AF2_neg_pLDDT": {
+          "auc_new": 0.5438,
+          "auc_ref": 0.4293,
+          "delta": 0.1145,
+          "ci_low": -0.0179,
+          "ci_high": 0.2478,
+          "p_value": 0.0792,
+          "n_variants": 412,
+          "n_genes": 143
+        },
+        "SignFold_Full_vs_AlphaMissense": {
+          "auc_new": 0.5438,
+          "auc_ref": 0.4332,
+          "delta": 0.1106,
+          "ci_low": -0.1285,
+          "ci_high": 0.4713,
+          "p_value": 0.3816,
+          "n_variants": 412,
+          "n_genes": 143
+        },
+        "Actual_JENNIE_vs_ProteinMPNN_ctx_LLR": {
+          "auc_new": 0.6115,
+          "auc_ref": 0.5939,
+          "delta": 0.0175,
+          "ci_low": -0.1826,
+          "ci_high": 0.1934,
+          "p_value": 0.9084,
+          "n_variants": 412,
+          "n_genes": 143
+        }
+      }
+    }
+  },
+  "hgmd_within_gene_bidirectional": {
+    "non_glof_variants_all_pos": {
+      "within_gene_scores": {
+        "Actual_JENNIE": {
+          "n_genes": 49,
+          "mean_auroc": 0.4615,
+          "weighted_auroc": 0.4853,
+          "demeaned_auroc": 0.4888,
+          "wilcoxon_p_vs_0.5": 0.8037910715751898
+        },
+        "ProteinMPNN_ctx_LLR": {
+          "n_genes": 49,
+          "mean_auroc": 0.5678,
+          "weighted_auroc": 0.6168,
+          "demeaned_auroc": 0.592,
+          "wilcoxon_p_vs_0.5": 0.08595521979112591
+        },
+        "ThermoMPNN_neg_ddG": {
+          "n_genes": 49,
+          "mean_auroc": 0.5818,
+          "weighted_auroc": 0.6251,
+          "demeaned_auroc": 0.5801,
+          "wilcoxon_p_vs_0.5": 0.049259376062417155
+        },
+        "AF2_neg_pLDDT": {
+          "n_genes": 49,
+          "mean_auroc": 0.5332,
+          "weighted_auroc": 0.5499,
+          "demeaned_auroc": 0.5412,
+          "wilcoxon_p_vs_0.5": 0.25303650825641016
+        },
+        "ESM2_LLR": {
+          "n_genes": 49,
+          "mean_auroc": 0.6364,
+          "weighted_auroc": 0.653,
+          "demeaned_auroc": 0.5815,
+          "wilcoxon_p_vs_0.5": 0.0035871824564799528
+        },
+        "AlphaMissense": {
+          "n_genes": 49,
+          "mean_auroc": 0.488,
+          "weighted_auroc": 0.4529,
+          "demeaned_auroc": 0.4669,
+          "wilcoxon_p_vs_0.5": 0.5805041000236764
+        },
+        "ZeroShot_3DStruct_Index": {
+          "n_genes": 49,
+          "mean_auroc": 0.5802,
+          "weighted_auroc": 0.6179,
+          "demeaned_auroc": 0.5846,
+          "wilcoxon_p_vs_0.5": 0.06473279745905985
+        },
+        "SignFold_WithinGene": {
+          "n_genes": 49,
+          "mean_auroc": 0.636,
+          "weighted_auroc": 0.6745,
+          "demeaned_auroc": 0.63,
+          "wilcoxon_p_vs_0.5": 0.0034652534351769385
+        },
+        "SignFold_Site": {
+          "n_genes": 49,
+          "mean_auroc": 0.6316,
+          "weighted_auroc": 0.6733,
+          "demeaned_auroc": 0.6128,
+          "wilcoxon_p_vs_0.5": 0.005236697991255516
+        },
+        "SignFold_Full": {
+          "n_genes": 49,
+          "mean_auroc": 0.6316,
+          "weighted_auroc": 0.6733,
+          "demeaned_auroc": 0.6037,
+          "wilcoxon_p_vs_0.5": 0.005236697991255516
+        }
+      },
+      "paired_gene_tests": {
+        "SignFold_WithinGene_vs_Actual_JENNIE": {
+          "n_genes": 49,
+          "mean_new": 0.636,
+          "mean_ref": 0.4615,
+          "delta_mean": 0.1745,
+          "ci_low": 0.0454,
+          "ci_high": 0.3031,
+          "boot_p": 0.0076,
+          "wilcoxon_p": 0.00649,
+          "frac_genes_new_wins": 0.6122,
+          "frac_genes_ref_wins": 0.2245,
+          "demeaned_new": 0.63,
+          "demeaned_ref": 0.4888,
+          "demeaned_delta": 0.1413,
+          "demeaned_ci": [
+            0.0682,
+            0.2185
+          ],
+          "demeaned_p": 0.00033
+        },
+        "SignFold_Site_vs_Actual_JENNIE": {
+          "n_genes": 49,
+          "mean_new": 0.6316,
+          "mean_ref": 0.4615,
+          "delta_mean": 0.1701,
+          "ci_low": 0.0413,
+          "ci_high": 0.2936,
+          "boot_p": 0.008,
+          "wilcoxon_p": 0.00701,
+          "frac_genes_new_wins": 0.6122,
+          "frac_genes_ref_wins": 0.2041,
+          "demeaned_new": 0.6128,
+          "demeaned_ref": 0.4888,
+          "demeaned_delta": 0.1241,
+          "demeaned_ci": [
+            0.0526,
+            0.1994
+          ],
+          "demeaned_p": 0.00067
+        },
+        "SignFold_Full_vs_Actual_JENNIE": {
+          "n_genes": 49,
+          "mean_new": 0.6316,
+          "mean_ref": 0.4615,
+          "delta_mean": 0.1701,
+          "ci_low": 0.0413,
+          "ci_high": 0.2936,
+          "boot_p": 0.008,
+          "wilcoxon_p": 0.00701,
+          "frac_genes_new_wins": 0.6122,
+          "frac_genes_ref_wins": 0.2041,
+          "demeaned_new": 0.6037,
+          "demeaned_ref": 0.4888,
+          "demeaned_delta": 0.115,
+          "demeaned_ci": [
+            0.0414,
+            0.1907
+          ],
+          "demeaned_p": 0.00267
+        },
+        "SignFold_WithinGene_vs_ProteinMPNN_ctx_LLR": {
+          "n_genes": 49,
+          "mean_new": 0.636,
+          "mean_ref": 0.5678,
+          "delta_mean": 0.0682,
+          "ci_low": -0.0297,
+          "ci_high": 0.1705,
+          "boot_p": 0.1768,
+          "wilcoxon_p": 0.17375,
+          "frac_genes_new_wins": 0.4286,
+          "frac_genes_ref_wins": 0.2857,
+          "demeaned_new": 0.63,
+          "demeaned_ref": 0.592,
+          "demeaned_delta": 0.0381,
+          "demeaned_ci": [
+            0.004,
+            0.0745
+          ],
+          "demeaned_p": 0.02467
+        },
+        "SignFold_Site_vs_ProteinMPNN_ctx_LLR": {
+          "n_genes": 49,
+          "mean_new": 0.6316,
+          "mean_ref": 0.5678,
+          "delta_mean": 0.0638,
+          "ci_low": -0.0482,
+          "ci_high": 0.1819,
+          "boot_p": 0.2744,
+          "wilcoxon_p": 0.28514,
+          "frac_genes_new_wins": 0.4286,
+          "frac_genes_ref_wins": 0.3061,
+          "demeaned_new": 0.6128,
+          "demeaned_ref": 0.592,
+          "demeaned_delta": 0.0209,
+          "demeaned_ci": [
+            -0.0221,
+            0.066
+          ],
+          "demeaned_p": 0.31667
+        },
+        "SignFold_WithinGene_vs_AF2_neg_pLDDT": {
+          "n_genes": 49,
+          "mean_new": 0.636,
+          "mean_ref": 0.5332,
+          "delta_mean": 0.1028,
+          "ci_low": -0.0039,
+          "ci_high": 0.2039,
+          "boot_p": 0.0576,
+          "wilcoxon_p": 0.01302,
+          "frac_genes_new_wins": 0.5306,
+          "frac_genes_ref_wins": 0.2041,
+          "demeaned_new": 0.63,
+          "demeaned_ref": 0.5412,
+          "demeaned_delta": 0.0888,
+          "demeaned_ci": [
+            0.015,
+            0.1567
+          ],
+          "demeaned_p": 0.02067
+        },
+        "SignFold_WithinGene_vs_AlphaMissense": {
+          "n_genes": 49,
+          "mean_new": 0.636,
+          "mean_ref": 0.488,
+          "delta_mean": 0.148,
+          "ci_low": 0.0058,
+          "ci_high": 0.2907,
+          "boot_p": 0.0424,
+          "wilcoxon_p": 0.04509,
+          "frac_genes_new_wins": 0.5306,
+          "frac_genes_ref_wins": 0.2653,
+          "demeaned_new": 0.63,
+          "demeaned_ref": 0.4669,
+          "demeaned_delta": 0.1632,
+          "demeaned_ci": [
+            0.0812,
+            0.2519
+          ],
+          "demeaned_p": 0.00033
+        },
+        "ProteinMPNN_ctx_LLR_vs_Actual_JENNIE": {
+          "n_genes": 49,
+          "mean_new": 0.5678,
+          "mean_ref": 0.4615,
+          "delta_mean": 0.1063,
+          "ci_low": -0.0275,
+          "ci_high": 0.236,
+          "boot_p": 0.1148,
+          "wilcoxon_p": 0.08011,
+          "frac_genes_new_wins": 0.551,
+          "frac_genes_ref_wins": 0.2857,
+          "demeaned_new": 0.592,
+          "demeaned_ref": 0.4888,
+          "demeaned_delta": 0.1032,
+          "demeaned_ci": [
+            0.0277,
+            0.1805
+          ],
+          "demeaned_p": 0.014
+        }
+      }
+    },
+    "non_glof_variants_pos_le_1020": {
+      "within_gene_scores": {
+        "Actual_JENNIE": {
+          "n_genes": 45,
+          "mean_auroc": 0.4692,
+          "weighted_auroc": 0.4964,
+          "demeaned_auroc": 0.5199,
+          "wilcoxon_p_vs_0.5": 0.7305262434156616
+        },
+        "ProteinMPNN_ctx_LLR": {
+          "n_genes": 45,
+          "mean_auroc": 0.6069,
+          "weighted_auroc": 0.636,
+          "demeaned_auroc": 0.6104,
+          "wilcoxon_p_vs_0.5": 0.024180287823091486
+        },
+        "ThermoMPNN_neg_ddG": {
+          "n_genes": 45,
+          "mean_auroc": 0.6061,
+          "weighted_auroc": 0.6402,
+          "demeaned_auroc": 0.5897,
+          "wilcoxon_p_vs_0.5": 0.027242737655540333
+        },
+        "AF2_neg_pLDDT": {
+          "n_genes": 45,
+          "mean_auroc": 0.5266,
+          "weighted_auroc": 0.5487,
+          "demeaned_auroc": 0.539,
+          "wilcoxon_p_vs_0.5": 0.3110289370752089
+        },
+        "ESM2_LLR": {
+          "n_genes": 45,
+          "mean_auroc": 0.6384,
+          "weighted_auroc": 0.6439,
+          "demeaned_auroc": 0.5895,
+          "wilcoxon_p_vs_0.5": 0.007136599283969519
+        },
+        "AlphaMissense": {
+          "n_genes": 45,
+          "mean_auroc": 0.4881,
+          "weighted_auroc": 0.4452,
+          "demeaned_auroc": 0.4657,
+          "wilcoxon_p_vs_0.5": 0.5825068316038385
+        },
+        "ZeroShot_3DStruct_Index": {
+          "n_genes": 45,
+          "mean_auroc": 0.6107,
+          "weighted_auroc": 0.6307,
+          "demeaned_auroc": 0.5937,
+          "wilcoxon_p_vs_0.5": 0.028804392520344904
+        },
+        "SignFold_WithinGene": {
+          "n_genes": 45,
+          "mean_auroc": 0.6759,
+          "weighted_auroc": 0.685,
+          "demeaned_auroc": 0.6489,
+          "wilcoxon_p_vs_0.5": 0.0010744505321230646
+        },
+        "SignFold_Site": {
+          "n_genes": 45,
+          "mean_auroc": 0.6741,
+          "weighted_auroc": 0.6838,
+          "demeaned_auroc": 0.6295,
+          "wilcoxon_p_vs_0.5": 0.0009398336332166935
+        },
+        "SignFold_Full": {
+          "n_genes": 45,
+          "mean_auroc": 0.6741,
+          "weighted_auroc": 0.6838,
+          "demeaned_auroc": 0.6199,
+          "wilcoxon_p_vs_0.5": 0.0009398336332166935
+        }
+      },
+      "paired_gene_tests": {
+        "SignFold_WithinGene_vs_Actual_JENNIE": {
+          "n_genes": 45,
+          "mean_new": 0.6759,
+          "mean_ref": 0.4692,
+          "delta_mean": 0.2067,
+          "ci_low": 0.0618,
+          "ci_high": 0.3463,
+          "boot_p": 0.0048,
+          "wilcoxon_p": 0.00546,
+          "frac_genes_new_wins": 0.6,
+          "frac_genes_ref_wins": 0.2222,
+          "demeaned_new": 0.6489,
+          "demeaned_ref": 0.5199,
+          "demeaned_delta": 0.1289,
+          "demeaned_ci": [
+            0.0614,
+            0.2125
+          ],
+          "demeaned_p": 0.00033
+        },
+        "SignFold_Site_vs_Actual_JENNIE": {
+          "n_genes": 45,
+          "mean_new": 0.6741,
+          "mean_ref": 0.4692,
+          "delta_mean": 0.2049,
+          "ci_low": 0.0623,
+          "ci_high": 0.343,
+          "boot_p": 0.0048,
+          "wilcoxon_p": 0.0062,
+          "frac_genes_new_wins": 0.6,
+          "frac_genes_ref_wins": 0.2,
+          "demeaned_new": 0.6295,
+          "demeaned_ref": 0.5199,
+          "demeaned_delta": 0.1096,
+          "demeaned_ci": [
+            0.0451,
+            0.1903
+          ],
+          "demeaned_p": 0.00067
+        },
+        "SignFold_Full_vs_Actual_JENNIE": {
+          "n_genes": 45,
+          "mean_new": 0.6741,
+          "mean_ref": 0.4692,
+          "delta_mean": 0.2049,
+          "ci_low": 0.0623,
+          "ci_high": 0.343,
+          "boot_p": 0.0048,
+          "wilcoxon_p": 0.0062,
+          "frac_genes_new_wins": 0.6,
+          "frac_genes_ref_wins": 0.2,
+          "demeaned_new": 0.6199,
+          "demeaned_ref": 0.5199,
+          "demeaned_delta": 0.1,
+          "demeaned_ci": [
+            0.039,
+            0.1779
+          ],
+          "demeaned_p": 0.00067
+        },
+        "SignFold_WithinGene_vs_ProteinMPNN_ctx_LLR": {
+          "n_genes": 45,
+          "mean_new": 0.6759,
+          "mean_ref": 0.6069,
+          "delta_mean": 0.069,
+          "ci_low": -0.0339,
+          "ci_high": 0.1706,
+          "boot_p": 0.1856,
+          "wilcoxon_p": 0.20563,
+          "frac_genes_new_wins": 0.3778,
+          "frac_genes_ref_wins": 0.2667,
+          "demeaned_new": 0.6489,
+          "demeaned_ref": 0.6104,
+          "demeaned_delta": 0.0385,
+          "demeaned_ci": [
+            0.0014,
+            0.0817
+          ],
+          "demeaned_p": 0.04
+        },
+        "SignFold_Site_vs_ProteinMPNN_ctx_LLR": {
+          "n_genes": 45,
+          "mean_new": 0.6741,
+          "mean_ref": 0.6069,
+          "delta_mean": 0.0672,
+          "ci_low": -0.0505,
+          "ci_high": 0.1822,
+          "boot_p": 0.2728,
+          "wilcoxon_p": 0.28978,
+          "frac_genes_new_wins": 0.4222,
+          "frac_genes_ref_wins": 0.2667,
+          "demeaned_new": 0.6295,
+          "demeaned_ref": 0.6104,
+          "demeaned_delta": 0.0191,
+          "demeaned_ci": [
+            -0.0255,
+            0.0696
+          ],
+          "demeaned_p": 0.39867
+        },
+        "SignFold_WithinGene_vs_AF2_neg_pLDDT": {
+          "n_genes": 45,
+          "mean_new": 0.6759,
+          "mean_ref": 0.5266,
+          "delta_mean": 0.1493,
+          "ci_low": 0.032,
+          "ci_high": 0.262,
+          "boot_p": 0.0088,
+          "wilcoxon_p": 0.00348,
+          "frac_genes_new_wins": 0.5556,
+          "frac_genes_ref_wins": 0.1333,
+          "demeaned_new": 0.6489,
+          "demeaned_ref": 0.539,
+          "demeaned_delta": 0.1098,
+          "demeaned_ci": [
+            0.0281,
+            0.1838
+          ],
+          "demeaned_p": 0.00733
+        },
+        "SignFold_WithinGene_vs_AlphaMissense": {
+          "n_genes": 45,
+          "mean_new": 0.6759,
+          "mean_ref": 0.4881,
+          "delta_mean": 0.1879,
+          "ci_low": 0.034,
+          "ci_high": 0.3322,
+          "boot_p": 0.0172,
+          "wilcoxon_p": 0.01672,
+          "frac_genes_new_wins": 0.5778,
+          "frac_genes_ref_wins": 0.2444,
+          "demeaned_new": 0.6489,
+          "demeaned_ref": 0.4657,
+          "demeaned_delta": 0.1832,
+          "demeaned_ci": [
+            0.099,
+            0.2943
+          ],
+          "demeaned_p": 0.00033
+        },
+        "ProteinMPNN_ctx_LLR_vs_Actual_JENNIE": {
+          "n_genes": 45,
+          "mean_new": 0.6069,
+          "mean_ref": 0.4692,
+          "delta_mean": 0.1377,
+          "ci_low": -0.0052,
+          "ci_high": 0.2828,
+          "boot_p": 0.0636,
+          "wilcoxon_p": 0.05614,
+          "frac_genes_new_wins": 0.5111,
+          "frac_genes_ref_wins": 0.2667,
+          "demeaned_new": 0.6104,
+          "demeaned_ref": 0.5199,
+          "demeaned_delta": 0.0905,
+          "demeaned_ci": [
+            0.0157,
+            0.1775
+          ],
+          "demeaned_p": 0.022
+        }
+      }
+    },
+    "all_hgmd_bidir_all_pos": {
+      "within_gene_scores": {
+        "Actual_JENNIE": {
+          "n_genes": 69,
+          "mean_auroc": 0.5413,
+          "weighted_auroc": 0.556,
+          "demeaned_auroc": 0.5609,
+          "wilcoxon_p_vs_0.5": 0.12971343902057986
+        },
+        "ProteinMPNN_ctx_LLR": {
+          "n_genes": 69,
+          "mean_auroc": 0.6087,
+          "weighted_auroc": 0.6215,
+          "demeaned_auroc": 0.5776,
+          "wilcoxon_p_vs_0.5": 0.003054147743726514
+        },
+        "ThermoMPNN_neg_ddG": {
+          "n_genes": 69,
+          "mean_auroc": 0.5759,
+          "weighted_auroc": 0.6205,
+          "demeaned_auroc": 0.5771,
+          "wilcoxon_p_vs_0.5": 0.03372204151087139
+        },
+        "AF2_neg_pLDDT": {
+          "n_genes": 69,
+          "mean_auroc": 0.5807,
+          "weighted_auroc": 0.5652,
+          "demeaned_auroc": 0.5436,
+          "wilcoxon_p_vs_0.5": 0.020657647394119495
+        },
+        "ESM2_LLR": {
+          "n_genes": 69,
+          "mean_auroc": 0.5748,
+          "weighted_auroc": 0.6014,
+          "demeaned_auroc": 0.5634,
+          "wilcoxon_p_vs_0.5": 0.02807900987760223
+        },
+        "AlphaMissense": {
+          "n_genes": 69,
+          "mean_auroc": 0.4577,
+          "weighted_auroc": 0.4415,
+          "demeaned_auroc": 0.4549,
+          "wilcoxon_p_vs_0.5": 0.8348617523578872
+        },
+        "ZeroShot_3DStruct_Index": {
+          "n_genes": 69,
+          "mean_auroc": 0.6158,
+          "weighted_auroc": 0.6342,
+          "demeaned_auroc": 0.5811,
+          "wilcoxon_p_vs_0.5": 0.004156836015676395
+        },
+        "SignFold_WithinGene": {
+          "n_genes": 69,
+          "mean_auroc": 0.6642,
+          "weighted_auroc": 0.675,
+          "demeaned_auroc": 0.6176,
+          "wilcoxon_p_vs_0.5": 2.037522464006806e-05
+        },
+        "SignFold_Site": {
+          "n_genes": 69,
+          "mean_auroc": 0.6614,
+          "weighted_auroc": 0.666,
+          "demeaned_auroc": 0.6026,
+          "wilcoxon_p_vs_0.5": 5.7419363311176005e-05
+        },
+        "SignFold_Full": {
+          "n_genes": 69,
+          "mean_auroc": 0.6615,
+          "weighted_auroc": 0.6663,
+          "demeaned_auroc": 0.5969,
+          "wilcoxon_p_vs_0.5": 6.110891274911109e-05
+        }
+      },
+      "paired_gene_tests": {
+        "SignFold_WithinGene_vs_Actual_JENNIE": {
+          "n_genes": 69,
+          "mean_new": 0.6642,
+          "mean_ref": 0.5413,
+          "delta_mean": 0.1229,
+          "ci_low": 0.0296,
+          "ci_high": 0.2148,
+          "boot_p": 0.0092,
+          "wilcoxon_p": 0.01269,
+          "frac_genes_new_wins": 0.5217,
+          "frac_genes_ref_wins": 0.2899,
+          "demeaned_new": 0.6176,
+          "demeaned_ref": 0.5609,
+          "demeaned_delta": 0.0567,
+          "demeaned_ci": [
+            -0.0001,
+            0.1117
+          ],
+          "demeaned_p": 0.05067
+        },
+        "SignFold_Site_vs_Actual_JENNIE": {
+          "n_genes": 69,
+          "mean_new": 0.6614,
+          "mean_ref": 0.5413,
+          "delta_mean": 0.1201,
+          "ci_low": 0.035,
+          "ci_high": 0.2064,
+          "boot_p": 0.0072,
+          "wilcoxon_p": 0.0075,
+          "frac_genes_new_wins": 0.5362,
+          "frac_genes_ref_wins": 0.2899,
+          "demeaned_new": 0.6026,
+          "demeaned_ref": 0.5609,
+          "demeaned_delta": 0.0417,
+          "demeaned_ci": [
+            -0.0143,
+            0.0947
+          ],
+          "demeaned_p": 0.14067
+        },
+        "SignFold_Full_vs_Actual_JENNIE": {
+          "n_genes": 69,
+          "mean_new": 0.6615,
+          "mean_ref": 0.5413,
+          "delta_mean": 0.1202,
+          "ci_low": 0.0351,
+          "ci_high": 0.2066,
+          "boot_p": 0.0072,
+          "wilcoxon_p": 0.0075,
+          "frac_genes_new_wins": 0.5362,
+          "frac_genes_ref_wins": 0.2899,
+          "demeaned_new": 0.5969,
+          "demeaned_ref": 0.5609,
+          "demeaned_delta": 0.036,
+          "demeaned_ci": [
+            -0.0209,
+            0.0915
+          ],
+          "demeaned_p": 0.20933
+        },
+        "SignFold_WithinGene_vs_ProteinMPNN_ctx_LLR": {
+          "n_genes": 69,
+          "mean_new": 0.6642,
+          "mean_ref": 0.6087,
+          "delta_mean": 0.0555,
+          "ci_low": 0.0035,
+          "ci_high": 0.1106,
+          "boot_p": 0.0372,
+          "wilcoxon_p": 0.03294,
+          "frac_genes_new_wins": 0.4638,
+          "frac_genes_ref_wins": 0.2174,
+          "demeaned_new": 0.6176,
+          "demeaned_ref": 0.5776,
+          "demeaned_delta": 0.0399,
+          "demeaned_ci": [
+            0.0176,
+            0.0649
+          ],
+          "demeaned_p": 0.00033
+        },
+        "SignFold_Site_vs_ProteinMPNN_ctx_LLR": {
+          "n_genes": 69,
+          "mean_new": 0.6614,
+          "mean_ref": 0.6087,
+          "delta_mean": 0.0527,
+          "ci_low": -0.0171,
+          "ci_high": 0.1236,
+          "boot_p": 0.132,
+          "wilcoxon_p": 0.08352,
+          "frac_genes_new_wins": 0.4058,
+          "frac_genes_ref_wins": 0.2754,
+          "demeaned_new": 0.6026,
+          "demeaned_ref": 0.5776,
+          "demeaned_delta": 0.0249,
+          "demeaned_ci": [
+            -0.0029,
+            0.0557
+          ],
+          "demeaned_p": 0.08
+        },
+        "SignFold_WithinGene_vs_AF2_neg_pLDDT": {
+          "n_genes": 69,
+          "mean_new": 0.6642,
+          "mean_ref": 0.5807,
+          "delta_mean": 0.0835,
+          "ci_low": 0.0003,
+          "ci_high": 0.1675,
+          "boot_p": 0.0488,
+          "wilcoxon_p": 0.01984,
+          "frac_genes_new_wins": 0.5217,
+          "frac_genes_ref_wins": 0.2609,
+          "demeaned_new": 0.6176,
+          "demeaned_ref": 0.5436,
+          "demeaned_delta": 0.074,
+          "demeaned_ci": [
+            0.0101,
+            0.1375
+          ],
+          "demeaned_p": 0.024
+        },
+        "SignFold_WithinGene_vs_AlphaMissense": {
+          "n_genes": 69,
+          "mean_new": 0.6642,
+          "mean_ref": 0.4577,
+          "delta_mean": 0.2065,
+          "ci_low": 0.0882,
+          "ci_high": 0.3281,
+          "boot_p": 0.0012,
+          "wilcoxon_p": 0.0029,
+          "frac_genes_new_wins": 0.6087,
+          "frac_genes_ref_wins": 0.3043,
+          "demeaned_new": 0.6176,
+          "demeaned_ref": 0.4549,
+          "demeaned_delta": 0.1627,
+          "demeaned_ci": [
+            0.0801,
+            0.243
+          ],
+          "demeaned_p": 0.00033
+        },
+        "ProteinMPNN_ctx_LLR_vs_Actual_JENNIE": {
+          "n_genes": 69,
+          "mean_new": 0.6087,
+          "mean_ref": 0.5413,
+          "delta_mean": 0.0674,
+          "ci_low": -0.0294,
+          "ci_high": 0.1608,
+          "boot_p": 0.17,
+          "wilcoxon_p": 0.18056,
+          "frac_genes_new_wins": 0.4203,
+          "frac_genes_ref_wins": 0.4058,
+          "demeaned_new": 0.5776,
+          "demeaned_ref": 0.5609,
+          "demeaned_delta": 0.0167,
+          "demeaned_ci": [
+            -0.0438,
+            0.0719
+          ],
+          "demeaned_p": 0.574
+        }
+      }
+    },
+    "all_hgmd_bidir_pos_le_1020": {
+      "within_gene_scores": {
+        "Actual_JENNIE": {
+          "n_genes": 64,
+          "mean_auroc": 0.5521,
+          "weighted_auroc": 0.5667,
+          "demeaned_auroc": 0.5862,
+          "wilcoxon_p_vs_0.5": 0.0813779451453413
+        },
+        "ProteinMPNN_ctx_LLR": {
+          "n_genes": 64,
+          "mean_auroc": 0.6441,
+          "weighted_auroc": 0.6379,
+          "demeaned_auroc": 0.5893,
+          "wilcoxon_p_vs_0.5": 0.00022781625687244683
+        },
+        "ThermoMPNN_neg_ddG": {
+          "n_genes": 64,
+          "mean_auroc": 0.5992,
+          "weighted_auroc": 0.6364,
+          "demeaned_auroc": 0.5872,
+          "wilcoxon_p_vs_0.5": 0.015498274770551771
+        },
+        "AF2_neg_pLDDT": {
+          "n_genes": 64,
+          "mean_auroc": 0.5739,
+          "weighted_auroc": 0.5654,
+          "demeaned_auroc": 0.5431,
+          "wilcoxon_p_vs_0.5": 0.04332787286554707
+        },
+        "ESM2_LLR": {
+          "n_genes": 64,
+          "mean_auroc": 0.5907,
+          "weighted_auroc": 0.6059,
+          "demeaned_auroc": 0.57,
+          "wilcoxon_p_vs_0.5": 0.017074341574378347
+        },
+        "AlphaMissense": {
+          "n_genes": 64,
+          "mean_auroc": 0.4655,
+          "weighted_auroc": 0.4396,
+          "demeaned_auroc": 0.4449,
+          "wilcoxon_p_vs_0.5": 0.771105634552365
+        },
+        "ZeroShot_3DStruct_Index": {
+          "n_genes": 64,
+          "mean_auroc": 0.642,
+          "weighted_auroc": 0.6482,
+          "demeaned_auroc": 0.5901,
+          "wilcoxon_p_vs_0.5": 0.001299775519256645
+        },
+        "SignFold_WithinGene": {
+          "n_genes": 64,
+          "mean_auroc": 0.6911,
+          "weighted_auroc": 0.6828,
+          "demeaned_auroc": 0.6279,
+          "wilcoxon_p_vs_0.5": 5.769595952305274e-06
+        },
+        "SignFold_Site": {
+          "n_genes": 64,
+          "mean_auroc": 0.6896,
+          "weighted_auroc": 0.6728,
+          "demeaned_auroc": 0.6094,
+          "wilcoxon_p_vs_0.5": 1.3970686189457679e-05
+        },
+        "SignFold_Full": {
+          "n_genes": 64,
+          "mean_auroc": 0.6898,
+          "weighted_auroc": 0.6733,
+          "demeaned_auroc": 0.603,
+          "wilcoxon_p_vs_0.5": 1.3498135145538617e-05
+        }
+      },
+      "paired_gene_tests": {
+        "SignFold_WithinGene_vs_Actual_JENNIE": {
+          "n_genes": 64,
+          "mean_new": 0.6911,
+          "mean_ref": 0.5521,
+          "delta_mean": 0.1389,
+          "ci_low": 0.0347,
+          "ci_high": 0.2401,
+          "boot_p": 0.0092,
+          "wilcoxon_p": 0.01239,
+          "frac_genes_new_wins": 0.5,
+          "frac_genes_ref_wins": 0.2812,
+          "demeaned_new": 0.6279,
+          "demeaned_ref": 0.5862,
+          "demeaned_delta": 0.0417,
+          "demeaned_ci": [
+            -0.0127,
+            0.1
+          ],
+          "demeaned_p": 0.134
+        },
+        "SignFold_Site_vs_Actual_JENNIE": {
+          "n_genes": 64,
+          "mean_new": 0.6896,
+          "mean_ref": 0.5521,
+          "delta_mean": 0.1375,
+          "ci_low": 0.0394,
+          "ci_high": 0.2311,
+          "boot_p": 0.0056,
+          "wilcoxon_p": 0.00866,
+          "frac_genes_new_wins": 0.5156,
+          "frac_genes_ref_wins": 0.2812,
+          "demeaned_new": 0.6094,
+          "demeaned_ref": 0.5862,
+          "demeaned_delta": 0.0232,
+          "demeaned_ci": [
+            -0.0305,
+            0.0823
+          ],
+          "demeaned_p": 0.37733
+        },
+        "SignFold_Full_vs_Actual_JENNIE": {
+          "n_genes": 64,
+          "mean_new": 0.6898,
+          "mean_ref": 0.5521,
+          "delta_mean": 0.1376,
+          "ci_low": 0.0398,
+          "ci_high": 0.2313,
+          "boot_p": 0.0052,
+          "wilcoxon_p": 0.00866,
+          "frac_genes_new_wins": 0.5156,
+          "frac_genes_ref_wins": 0.2812,
+          "demeaned_new": 0.603,
+          "demeaned_ref": 0.5862,
+          "demeaned_delta": 0.0168,
+          "demeaned_ci": [
+            -0.037,
+            0.0741
+          ],
+          "demeaned_p": 0.498
+        },
+        "SignFold_WithinGene_vs_ProteinMPNN_ctx_LLR": {
+          "n_genes": 64,
+          "mean_new": 0.6911,
+          "mean_ref": 0.6441,
+          "delta_mean": 0.0469,
+          "ci_low": -0.0087,
+          "ci_high": 0.1039,
+          "boot_p": 0.102,
+          "wilcoxon_p": 0.05593,
+          "frac_genes_new_wins": 0.4219,
+          "frac_genes_ref_wins": 0.2188,
+          "demeaned_new": 0.6279,
+          "demeaned_ref": 0.5893,
+          "demeaned_delta": 0.0386,
+          "demeaned_ci": [
+            0.0149,
+            0.0656
+          ],
+          "demeaned_p": 0.00133
+        },
+        "SignFold_Site_vs_ProteinMPNN_ctx_LLR": {
+          "n_genes": 64,
+          "mean_new": 0.6896,
+          "mean_ref": 0.6441,
+          "delta_mean": 0.0454,
+          "ci_low": -0.029,
+          "ci_high": 0.117,
+          "boot_p": 0.2172,
+          "wilcoxon_p": 0.09256,
+          "frac_genes_new_wins": 0.3906,
+          "frac_genes_ref_wins": 0.2656,
+          "demeaned_new": 0.6094,
+          "demeaned_ref": 0.5893,
+          "demeaned_delta": 0.02,
+          "demeaned_ci": [
+            -0.0101,
+            0.054
+          ],
+          "demeaned_p": 0.2
+        },
+        "SignFold_WithinGene_vs_AF2_neg_pLDDT": {
+          "n_genes": 64,
+          "mean_new": 0.6911,
+          "mean_ref": 0.5739,
+          "delta_mean": 0.1172,
+          "ci_low": 0.0242,
+          "ci_high": 0.2075,
+          "boot_p": 0.0112,
+          "wilcoxon_p": 0.00511,
+          "frac_genes_new_wins": 0.5625,
+          "frac_genes_ref_wins": 0.2188,
+          "demeaned_new": 0.6279,
+          "demeaned_ref": 0.5431,
+          "demeaned_delta": 0.0849,
+          "demeaned_ci": [
+            0.0143,
+            0.1532
+          ],
+          "demeaned_p": 0.02333
+        },
+        "SignFold_WithinGene_vs_AlphaMissense": {
+          "n_genes": 64,
+          "mean_new": 0.6911,
+          "mean_ref": 0.4655,
+          "delta_mean": 0.2256,
+          "ci_low": 0.0924,
+          "ci_high": 0.3517,
+          "boot_p": 0.0004,
+          "wilcoxon_p": 0.00159,
+          "frac_genes_new_wins": 0.625,
+          "frac_genes_ref_wins": 0.2969,
+          "demeaned_new": 0.6279,
+          "demeaned_ref": 0.4449,
+          "demeaned_delta": 0.1831,
+          "demeaned_ci": [
+            0.0993,
+            0.2724
+          ],
+          "demeaned_p": 0.00033
+        },
+        "ProteinMPNN_ctx_LLR_vs_Actual_JENNIE": {
+          "n_genes": 64,
+          "mean_new": 0.6441,
+          "mean_ref": 0.5521,
+          "delta_mean": 0.092,
+          "ci_low": -0.0135,
+          "ci_high": 0.1972,
+          "boot_p": 0.0936,
+          "wilcoxon_p": 0.13234,
+          "frac_genes_new_wins": 0.4062,
+          "frac_genes_ref_wins": 0.3906,
+          "demeaned_new": 0.5893,
+          "demeaned_ref": 0.5862,
+          "demeaned_delta": 0.0031,
+          "demeaned_ci": [
+            -0.0539,
+            0.0615
+          ],
+          "demeaned_p": 0.87
+        }
+      }
+    },
+    "all_hgmd_bidir_ge3": {
+      "within_gene_scores": {
+        "Actual_JENNIE": {
+          "n_genes": 20,
+          "mean_auroc": 0.5595,
+          "weighted_auroc": 0.5719,
+          "demeaned_auroc": 0.5711,
+          "wilcoxon_p_vs_0.5": 0.11248512584640641
+        },
+        "ProteinMPNN_ctx_LLR": {
+          "n_genes": 20,
+          "mean_auroc": 0.5993,
+          "weighted_auroc": 0.627,
+          "demeaned_auroc": 0.6123,
+          "wilcoxon_p_vs_0.5": 0.049478682732594925
+        },
+        "ThermoMPNN_neg_ddG": {
+          "n_genes": 20,
+          "mean_auroc": 0.6503,
+          "weighted_auroc": 0.6674,
+          "demeaned_auroc": 0.6135,
+          "wilcoxon_p_vs_0.5": 0.005271216332468669
+        },
+        "AF2_neg_pLDDT": {
+          "n_genes": 20,
+          "mean_auroc": 0.5165,
+          "weighted_auroc": 0.539,
+          "demeaned_auroc": 0.5385,
+          "wilcoxon_p_vs_0.5": 0.35860889790219425
+        },
+        "ESM2_LLR": {
+          "n_genes": 20,
+          "mean_auroc": 0.5899,
+          "weighted_auroc": 0.6174,
+          "demeaned_auroc": 0.5874,
+          "wilcoxon_p_vs_0.5": 0.05269908905029297
+        },
+        "AlphaMissense": {
+          "n_genes": 20,
+          "mean_auroc": 0.4732,
+          "weighted_auroc": 0.4288,
+          "demeaned_auroc": 0.4523,
+          "wilcoxon_p_vs_0.5": 0.7248713969548952
+        },
+        "ZeroShot_3DStruct_Index": {
+          "n_genes": 20,
+          "mean_auroc": 0.6237,
+          "weighted_auroc": 0.6475,
+          "demeaned_auroc": 0.6077,
+          "wilcoxon_p_vs_0.5": 0.01646024907528217
+        },
+        "SignFold_WithinGene": {
+          "n_genes": 20,
+          "mean_auroc": 0.6754,
+          "weighted_auroc": 0.6964,
+          "demeaned_auroc": 0.6536,
+          "wilcoxon_p_vs_0.5": 0.0014246131877071642
+        },
+        "SignFold_Site": {
+          "n_genes": 20,
+          "mean_auroc": 0.6762,
+          "weighted_auroc": 0.6912,
+          "demeaned_auroc": 0.6356,
+          "wilcoxon_p_vs_0.5": 0.0011625289916992188
+        },
+        "SignFold_Full": {
+          "n_genes": 20,
+          "mean_auroc": 0.6767,
+          "weighted_auroc": 0.6917,
+          "demeaned_auroc": 0.6306,
+          "wilcoxon_p_vs_0.5": 0.001653394615558456
+        }
+      },
+      "paired_gene_tests": {
+        "SignFold_WithinGene_vs_Actual_JENNIE": {
+          "n_genes": 20,
+          "mean_new": 0.6754,
+          "mean_ref": 0.5595,
+          "delta_mean": 0.1159,
+          "ci_low": 0.0312,
+          "ci_high": 0.2033,
+          "boot_p": 0.0076,
+          "wilcoxon_p": 0.01758,
+          "frac_genes_new_wins": 0.75,
+          "frac_genes_ref_wins": 0.2,
+          "demeaned_new": 0.6536,
+          "demeaned_ref": 0.5711,
+          "demeaned_delta": 0.0824,
+          "demeaned_ci": [
+            0.0128,
+            0.1622
+          ],
+          "demeaned_p": 0.022
+        },
+        "SignFold_Site_vs_Actual_JENNIE": {
+          "n_genes": 20,
+          "mean_new": 0.6762,
+          "mean_ref": 0.5595,
+          "delta_mean": 0.1168,
+          "ci_low": 0.0421,
+          "ci_high": 0.1928,
+          "boot_p": 0.002,
+          "wilcoxon_p": 0.01866,
+          "frac_genes_new_wins": 0.75,
+          "frac_genes_ref_wins": 0.25,
+          "demeaned_new": 0.6356,
+          "demeaned_ref": 0.5711,
+          "demeaned_delta": 0.0645,
+          "demeaned_ci": [
+            -0.0046,
+            0.1412
+          ],
+          "demeaned_p": 0.06533
+        },
+        "SignFold_Full_vs_Actual_JENNIE": {
+          "n_genes": 20,
+          "mean_new": 0.6767,
+          "mean_ref": 0.5595,
+          "delta_mean": 0.1172,
+          "ci_low": 0.043,
+          "ci_high": 0.1933,
+          "boot_p": 0.0016,
+          "wilcoxon_p": 0.01866,
+          "frac_genes_new_wins": 0.75,
+          "frac_genes_ref_wins": 0.25,
+          "demeaned_new": 0.6306,
+          "demeaned_ref": 0.5711,
+          "demeaned_delta": 0.0595,
+          "demeaned_ci": [
+            -0.0097,
+            0.134
+          ],
+          "demeaned_p": 0.09067
+        },
+        "SignFold_WithinGene_vs_ProteinMPNN_ctx_LLR": {
+          "n_genes": 20,
+          "mean_new": 0.6754,
+          "mean_ref": 0.5993,
+          "delta_mean": 0.0761,
+          "ci_low": 0.0327,
+          "ci_high": 0.125,
+          "boot_p": 0.0002,
+          "wilcoxon_p": 0.0033,
+          "frac_genes_new_wins": 0.8,
+          "frac_genes_ref_wins": 0.15,
+          "demeaned_new": 0.6536,
+          "demeaned_ref": 0.6123,
+          "demeaned_delta": 0.0413,
+          "demeaned_ci": [
+            0.0097,
+            0.0802
+          ],
+          "demeaned_p": 0.01667
+        },
+        "SignFold_Site_vs_ProteinMPNN_ctx_LLR": {
+          "n_genes": 20,
+          "mean_new": 0.6762,
+          "mean_ref": 0.5993,
+          "delta_mean": 0.0769,
+          "ci_low": 0.0176,
+          "ci_high": 0.1434,
+          "boot_p": 0.0092,
+          "wilcoxon_p": 0.02681,
+          "frac_genes_new_wins": 0.65,
+          "frac_genes_ref_wins": 0.3,
+          "demeaned_new": 0.6356,
+          "demeaned_ref": 0.6123,
+          "demeaned_delta": 0.0233,
+          "demeaned_ci": [
+            -0.0165,
+            0.0703
+          ],
+          "demeaned_p": 0.21733
+        },
+        "SignFold_WithinGene_vs_AF2_neg_pLDDT": {
+          "n_genes": 20,
+          "mean_new": 0.6754,
+          "mean_ref": 0.5165,
+          "delta_mean": 0.1589,
+          "ci_low": 0.0458,
+          "ci_high": 0.2703,
+          "boot_p": 0.0056,
+          "wilcoxon_p": 0.01854,
+          "frac_genes_new_wins": 0.7,
+          "frac_genes_ref_wins": 0.25,
+          "demeaned_new": 0.6536,
+          "demeaned_ref": 0.5385,
+          "demeaned_delta": 0.115,
+          "demeaned_ci": [
+            0.0112,
+            0.2135
+          ],
+          "demeaned_p": 0.02933
+        },
+        "SignFold_WithinGene_vs_AlphaMissense": {
+          "n_genes": 20,
+          "mean_new": 0.6754,
+          "mean_ref": 0.4732,
+          "delta_mean": 0.2022,
+          "ci_low": 0.066,
+          "ci_high": 0.3414,
+          "boot_p": 0.004,
+          "wilcoxon_p": 0.01208,
+          "frac_genes_new_wins": 0.7,
+          "frac_genes_ref_wins": 0.3,
+          "demeaned_new": 0.6536,
+          "demeaned_ref": 0.4523,
+          "demeaned_delta": 0.2013,
+          "demeaned_ci": [
+            0.0757,
+            0.3559
+          ],
+          "demeaned_p": 0.00067
+        },
+        "ProteinMPNN_ctx_LLR_vs_Actual_JENNIE": {
+          "n_genes": 20,
+          "mean_new": 0.5993,
+          "mean_ref": 0.5595,
+          "delta_mean": 0.0398,
+          "ci_low": -0.0668,
+          "ci_high": 0.1443,
+          "boot_p": 0.4776,
+          "wilcoxon_p": 0.49801,
+          "frac_genes_new_wins": 0.45,
+          "frac_genes_ref_wins": 0.55,
+          "demeaned_new": 0.6123,
+          "demeaned_ref": 0.5711,
+          "demeaned_delta": 0.0411,
+          "demeaned_ci": [
+            -0.0448,
+            0.126
+          ],
+          "demeaned_p": 0.318
+        }
+      }
+    },
+    "unseen_genes_bidir": {
+      "within_gene_scores": {
+        "Actual_JENNIE": {
+          "n_genes": 7,
+          "mean_auroc": 0.3244,
+          "weighted_auroc": 0.3009,
+          "demeaned_auroc": 0.4774,
+          "wilcoxon_p_vs_0.5": 0.90625
+        },
+        "ProteinMPNN_ctx_LLR": {
+          "n_genes": 7,
+          "mean_auroc": 0.4286,
+          "weighted_auroc": 0.4444,
+          "demeaned_auroc": 0.4861,
+          "wilcoxon_p_vs_0.5": 0.71875
+        },
+        "ThermoMPNN_neg_ddG": {
+          "n_genes": 7,
+          "mean_auroc": 0.2619,
+          "weighted_auroc": 0.2593,
+          "demeaned_auroc": 0.3958,
+          "wilcoxon_p_vs_0.5": 0.953125
+        },
+        "AF2_neg_pLDDT": {
+          "n_genes": 7,
+          "mean_auroc": 0.3333,
+          "weighted_auroc": 0.3426,
+          "demeaned_auroc": 0.4115,
+          "wilcoxon_p_vs_0.5": 0.90625
+        },
+        "ESM2_LLR": {
+          "n_genes": 7,
+          "mean_auroc": 0.6845,
+          "weighted_auroc": 0.713,
+          "demeaned_auroc": 0.6007,
+          "wilcoxon_p_vs_0.5": 0.078125
+        },
+        "AlphaMissense": {
+          "n_genes": 7,
+          "mean_auroc": 0.5,
+          "weighted_auroc": 0.5556,
+          "demeaned_auroc": 0.5903,
+          "wilcoxon_p_vs_0.5": 0.59375
+        },
+        "ZeroShot_3DStruct_Index": {
+          "n_genes": 7,
+          "mean_auroc": 0.3333,
+          "weighted_auroc": 0.3704,
+          "demeaned_auroc": 0.4097,
+          "wilcoxon_p_vs_0.5": 0.875
+        },
+        "SignFold_WithinGene": {
+          "n_genes": 7,
+          "mean_auroc": 0.5952,
+          "weighted_auroc": 0.6296,
+          "demeaned_auroc": 0.5625,
+          "wilcoxon_p_vs_0.5": 0.1875
+        },
+        "SignFold_Site": {
+          "n_genes": 7,
+          "mean_auroc": 0.7143,
+          "weighted_auroc": 0.7222,
+          "demeaned_auroc": 0.6354,
+          "wilcoxon_p_vs_0.5": 0.078125
+        },
+        "SignFold_Full": {
+          "n_genes": 7,
+          "mean_auroc": 0.7143,
+          "weighted_auroc": 0.7222,
+          "demeaned_auroc": 0.6285,
+          "wilcoxon_p_vs_0.5": 0.078125
+        }
+      },
+      "paired_gene_tests": {
+        "SignFold_WithinGene_vs_Actual_JENNIE": {
+          "n_genes": 7,
+          "mean_new": 0.5952,
+          "mean_ref": 0.3244,
+          "delta_mean": 0.2708,
+          "ci_low": -0.1013,
+          "ci_high": 0.6548,
+          "boot_p": 0.1828,
+          "wilcoxon_p": 0.375,
+          "frac_genes_new_wins": 0.5714,
+          "frac_genes_ref_wins": 0.4286,
+          "demeaned_new": 0.5625,
+          "demeaned_ref": 0.4774,
+          "demeaned_delta": 0.0851,
+          "demeaned_ci": [
+            -0.2028,
+            0.4135
+          ],
+          "demeaned_p": 0.53467
+        },
+        "SignFold_Site_vs_Actual_JENNIE": {
+          "n_genes": 7,
+          "mean_new": 0.7143,
+          "mean_ref": 0.3244,
+          "delta_mean": 0.3899,
+          "ci_low": 0.0891,
+          "ci_high": 0.6965,
+          "boot_p": 0.0156,
+          "wilcoxon_p": 0.07812,
+          "frac_genes_new_wins": 0.7143,
+          "frac_genes_ref_wins": 0.2857,
+          "demeaned_new": 0.6354,
+          "demeaned_ref": 0.4774,
+          "demeaned_delta": 0.158,
+          "demeaned_ci": [
+            -0.0952,
+            0.4692
+          ],
+          "demeaned_p": 0.188
+        },
+        "SignFold_Full_vs_Actual_JENNIE": {
+          "n_genes": 7,
+          "mean_new": 0.7143,
+          "mean_ref": 0.3244,
+          "delta_mean": 0.3899,
+          "ci_low": 0.0891,
+          "ci_high": 0.6965,
+          "boot_p": 0.0156,
+          "wilcoxon_p": 0.07812,
+          "frac_genes_new_wins": 0.7143,
+          "frac_genes_ref_wins": 0.2857,
+          "demeaned_new": 0.6285,
+          "demeaned_ref": 0.4774,
+          "demeaned_delta": 0.151,
+          "demeaned_ci": [
+            -0.0863,
+            0.4633
+          ],
+          "demeaned_p": 0.18467
+        },
+        "SignFold_WithinGene_vs_ProteinMPNN_ctx_LLR": {
+          "n_genes": 7,
+          "mean_new": 0.5952,
+          "mean_ref": 0.4286,
+          "delta_mean": 0.1667,
+          "ci_low": 0.0476,
+          "ci_high": 0.3095,
+          "boot_p": 0.0384,
+          "wilcoxon_p": 0.25,
+          "frac_genes_new_wins": 0.4286,
+          "frac_genes_ref_wins": 0.0,
+          "demeaned_new": 0.5625,
+          "demeaned_ref": 0.4861,
+          "demeaned_delta": 0.0764,
+          "demeaned_ci": [
+            -0.0261,
+            0.1979
+          ],
+          "demeaned_p": 0.144
+        },
+        "SignFold_Site_vs_ProteinMPNN_ctx_LLR": {
+          "n_genes": 7,
+          "mean_new": 0.7143,
+          "mean_ref": 0.4286,
+          "delta_mean": 0.2857,
+          "ci_low": 0.0714,
+          "ci_high": 0.5714,
+          "boot_p": 0.0384,
+          "wilcoxon_p": 0.25,
+          "frac_genes_new_wins": 0.4286,
+          "frac_genes_ref_wins": 0.0,
+          "demeaned_new": 0.6354,
+          "demeaned_ref": 0.4861,
+          "demeaned_delta": 0.1493,
+          "demeaned_ci": [
+            -0.0319,
+            0.4339
+          ],
+          "demeaned_p": 0.11867
+        },
+        "SignFold_WithinGene_vs_AF2_neg_pLDDT": {
+          "n_genes": 7,
+          "mean_new": 0.5952,
+          "mean_ref": 0.3333,
+          "delta_mean": 0.2619,
+          "ci_low": -0.0238,
+          "ci_high": 0.5714,
+          "boot_p": 0.0804,
+          "wilcoxon_p": 0.1875,
+          "frac_genes_new_wins": 0.5714,
+          "frac_genes_ref_wins": 0.2857,
+          "demeaned_new": 0.5625,
+          "demeaned_ref": 0.4115,
+          "demeaned_delta": 0.151,
+          "demeaned_ci": [
+            -0.0231,
+            0.347
+          ],
+          "demeaned_p": 0.08933
+        },
+        "SignFold_WithinGene_vs_AlphaMissense": {
+          "n_genes": 7,
+          "mean_new": 0.5952,
+          "mean_ref": 0.5,
+          "delta_mean": 0.0952,
+          "ci_low": -0.2381,
+          "ci_high": 0.4762,
+          "boot_p": 0.7128,
+          "wilcoxon_p": 0.875,
+          "frac_genes_new_wins": 0.4286,
+          "frac_genes_ref_wins": 0.2857,
+          "demeaned_new": 0.5625,
+          "demeaned_ref": 0.5903,
+          "demeaned_delta": -0.0278,
+          "demeaned_ci": [
+            -0.1839,
+            0.1945
+          ],
+          "demeaned_p": 0.77133
+        },
+        "ProteinMPNN_ctx_LLR_vs_Actual_JENNIE": {
+          "n_genes": 7,
+          "mean_new": 0.4286,
+          "mean_ref": 0.3244,
+          "delta_mean": 0.1042,
+          "ci_low": -0.3333,
+          "ci_high": 0.5417,
+          "boot_p": 0.6744,
+          "wilcoxon_p": 0.60938,
+          "frac_genes_new_wins": 0.5714,
+          "frac_genes_ref_wins": 0.4286,
+          "demeaned_new": 0.4861,
+          "demeaned_ref": 0.4774,
+          "demeaned_delta": 0.0087,
+          "demeaned_ci": [
+            -0.3741,
+            0.3956
+          ],
+          "demeaned_p": 0.916
+        }
+      }
+    }
+  },
+  "hgmd_unseen_gene_pathogenicity": {
+    "all_positions": {
+      "n_variants": 2493,
+      "n_path": 408,
+      "n_genes": 139,
+      "scores": {
+        "Actual_JENNIE_path": {
+          "auroc": 0.6019,
+          "auprc": 0.2375
+        },
+        "ProteinMPNN_neg_ctx_LLR": {
+          "auroc": 0.6615,
+          "auprc": 0.2883
+        },
+        "ThermoMPNN_ddG": {
+          "auroc": 0.6408,
+          "auprc": 0.2813
+        },
+        "ESM2_neg_LLR": {
+          "auroc": 0.7227,
+          "auprc": 0.3554
+        },
+        "AlphaMissense": {
+          "auroc": 0.742,
+          "auprc": 0.3959
+        },
+        "SignFold_Path": {
+          "auroc": 0.769,
+          "auprc": 0.4402
+        }
+      },
+      "gene_cluster_tests": {
+        "SignFold_Path_vs_Actual_JENNIE_path": {
+          "auc_new": 0.769,
+          "auc_ref": 0.6019,
+          "delta": 0.1672,
+          "ci_low": 0.0707,
+          "ci_high": 0.2629,
+          "p_value": 0.0004,
+          "n_variants": 2493,
+          "n_genes": 139
+        },
+        "SignFold_Path_vs_ProteinMPNN_neg_ctx_LLR": {
+          "auc_new": 0.769,
+          "auc_ref": 0.6615,
+          "delta": 0.1075,
+          "ci_low": 0.077,
+          "ci_high": 0.1392,
+          "p_value": 0.0002,
+          "n_variants": 2493,
+          "n_genes": 139
+        },
+        "SignFold_Path_vs_ESM2_neg_LLR": {
+          "auc_new": 0.769,
+          "auc_ref": 0.7227,
+          "delta": 0.0463,
+          "ci_low": 0.0219,
+          "ci_high": 0.0687,
+          "p_value": 0.0002,
+          "n_variants": 2493,
+          "n_genes": 139
+        },
+        "SignFold_Path_vs_AlphaMissense": {
+          "auc_new": 0.769,
+          "auc_ref": 0.742,
+          "delta": 0.027,
+          "ci_low": 0.0043,
+          "ci_high": 0.0522,
+          "p_value": 0.0204,
+          "n_variants": 2493,
+          "n_genes": 139
+        }
+      }
+    },
+    "pos_le_1020_untruncated_jennie": {
+      "n_variants": 2445,
+      "n_path": 398,
+      "n_genes": 139,
+      "scores": {
+        "Actual_JENNIE_path": {
+          "auroc": 0.6076,
+          "auprc": 0.2393
+        },
+        "ProteinMPNN_neg_ctx_LLR": {
+          "auroc": 0.6633,
+          "auprc": 0.289
+        },
+        "ThermoMPNN_ddG": {
+          "auroc": 0.6416,
+          "auprc": 0.282
+        },
+        "ESM2_neg_LLR": {
+          "auroc": 0.7242,
+          "auprc": 0.3562
+        },
+        "AlphaMissense": {
+          "auroc": 0.7383,
+          "auprc": 0.3904
+        },
+        "SignFold_Path": {
+          "auroc": 0.7694,
+          "auprc": 0.4396
+        }
+      },
+      "gene_cluster_tests": {
+        "SignFold_Path_vs_Actual_JENNIE_path": {
+          "auc_new": 0.7694,
+          "auc_ref": 0.6076,
+          "delta": 0.1618,
+          "ci_low": 0.0649,
+          "ci_high": 0.2593,
+          "p_value": 0.0012,
+          "n_variants": 2445,
+          "n_genes": 139
+        },
+        "SignFold_Path_vs_ProteinMPNN_neg_ctx_LLR": {
+          "auc_new": 0.7694,
+          "auc_ref": 0.6633,
+          "delta": 0.1061,
+          "ci_low": 0.0747,
+          "ci_high": 0.1384,
+          "p_value": 0.0002,
+          "n_variants": 2445,
+          "n_genes": 139
+        },
+        "SignFold_Path_vs_ESM2_neg_LLR": {
+          "auc_new": 0.7694,
+          "auc_ref": 0.7242,
+          "delta": 0.0452,
+          "ci_low": 0.0206,
+          "ci_high": 0.0685,
+          "p_value": 0.0002,
+          "n_variants": 2445,
+          "n_genes": 139
+        },
+        "SignFold_Path_vs_AlphaMissense": {
+          "auc_new": 0.7694,
+          "auc_ref": 0.7383,
+          "delta": 0.0311,
+          "ci_low": 0.009,
+          "ci_high": 0.0559,
+          "p_value": 0.0044,
+          "n_variants": 2445,
+          "n_genes": 139
+        }
+      }
+    }
+  },
+  "proteingym_dms": {
+    "KCNE1_HUMAN_Muhammad_2023_function": {
+      "gene": "KCNE1",
+      "unseen_in_glof": false,
+      "n_scored": 975,
+      "n_gof": 98,
+      "n_lof": 147,
+      "dir_auroc": {
+        "Actual_JENNIE": 0.5105,
+        "ProteinMPNN_ctx_LLR": 0.6229,
+        "ThermoMPNN_neg_ddG": 0.7357,
+        "AF2_neg_pLDDT": 0.7279,
+        "ESM2_LLR": 0.916,
+        "ZeroShot_3DStruct": 0.7588,
+        "SignFold_WithinGene": 0.6163,
+        "SignFold_Site": 0.796,
+        "SignFold_Full": 0.7956
+      },
+      "path_auroc": {
+        "Actual_JENNIE": 0.6634,
+        "ProteinMPNN_neg_ctx": 0.5656,
+        "ESM2_neg_LLR": 0.8262,
+        "SignFold_Path": 0.8354
+      },
+      "spearman_vs_dms_score": {
+        "Actual_JENNIE_dir": 0.1733,
+        "ProteinMPNN_ctx_LLR": 0.1389,
+        "SignFold_WithinGene": 0.1415,
+        "ESM2_LLR": 0.6293
+      }
+    },
+    "MK01_HUMAN_Brenan_2016": {
+      "gene": "MAPK1",
+      "unseen_in_glof": false,
+      "n_scored": 1400,
+      "n_gof": 140,
+      "n_lof": 210,
+      "dir_auroc": {
+        "Actual_JENNIE": 0.5182,
+        "ProteinMPNN_ctx_LLR": 0.4559,
+        "ThermoMPNN_neg_ddG": 0.5264,
+        "AF2_neg_pLDDT": 0.5133,
+        "ESM2_LLR": 0.4998,
+        "ZeroShot_3DStruct": 0.52,
+        "SignFold_WithinGene": 0.4098,
+        "SignFold_Site": 0.4216,
+        "SignFold_Full": 0.4218
+      },
+      "path_auroc": {
+        "Actual_JENNIE": 0.5208,
+        "ProteinMPNN_neg_ctx": 0.4925,
+        "ESM2_neg_LLR": 0.5709,
+        "SignFold_Path": 0.6094
+      },
+      "spearman_vs_dms_score": {
+        "Actual_JENNIE_dir": -0.0218,
+        "ProteinMPNN_ctx_LLR": -0.0277,
+        "SignFold_WithinGene": -0.0894,
+        "ESM2_LLR": 0.0669
+      }
+    },
+    "PTEN_HUMAN_Mighell_2018": {
+      "gene": "PTEN",
+      "unseen_in_glof": false,
+      "n_scored": 1400,
+      "n_gof": 140,
+      "n_lof": 210,
+      "dir_auroc": {
+        "Actual_JENNIE": 0.572,
+        "ProteinMPNN_ctx_LLR": 0.8781,
+        "ThermoMPNN_neg_ddG": 0.9039,
+        "AF2_neg_pLDDT": 0.8214,
+        "ESM2_LLR": 0.9222,
+        "ZeroShot_3DStruct": 0.9322,
+        "SignFold_WithinGene": 0.9397,
+        "SignFold_Site": 0.9365,
+        "SignFold_Full": 0.9364
+      },
+      "path_auroc": {
+        "Actual_JENNIE": 0.6654,
+        "ProteinMPNN_neg_ctx": 0.802,
+        "ESM2_neg_LLR": 0.8731,
+        "SignFold_Path": 0.9169
+      },
+      "spearman_vs_dms_score": {
+        "Actual_JENNIE_dir": 0.1198,
+        "ProteinMPNN_ctx_LLR": 0.5151,
+        "SignFold_WithinGene": 0.6046,
+        "ESM2_LLR": 0.6143
+      }
+    },
+    "SRC_HUMAN_Ahler_2019": {
+      "gene": "SRC",
+      "unseen_in_glof": false,
+      "n_scored": 1238,
+      "n_gof": 124,
+      "n_lof": 186,
+      "dir_auroc": {
+        "Actual_JENNIE": 0.6208,
+        "ProteinMPNN_ctx_LLR": 0.6557,
+        "ThermoMPNN_neg_ddG": 0.6212,
+        "AF2_neg_pLDDT": 0.443,
+        "ESM2_LLR": 0.912,
+        "ZeroShot_3DStruct": 0.6426,
+        "SignFold_WithinGene": 0.66,
+        "SignFold_Site": 0.6809,
+        "SignFold_Full": 0.681
+      },
+      "path_auroc": {
+        "Actual_JENNIE": 0.4742,
+        "ProteinMPNN_neg_ctx": 0.6826,
+        "ESM2_neg_LLR": 0.9064,
+        "SignFold_Path": 0.9067
+      },
+      "spearman_vs_dms_score": {
+        "Actual_JENNIE_dir": 0.1194,
+        "ProteinMPNN_ctx_LLR": 0.2654,
+        "SignFold_WithinGene": 0.2319,
+        "ESM2_LLR": 0.6415
+      }
+    },
+    "VKOR1_HUMAN_Chiasson_2020_activity": {
+      "gene": "VKORC1",
+      "unseen_in_glof": true,
+      "n_scored": 697,
+      "n_gof": 70,
+      "n_lof": 105,
+      "dir_auroc": {
+        "Actual_JENNIE": 0.4555,
+        "ProteinMPNN_ctx_LLR": 0.623,
+        "ThermoMPNN_neg_ddG": 0.6585,
+        "AF2_neg_pLDDT": 0.6318,
+        "ESM2_LLR": 0.8197,
+        "ZeroShot_3DStruct": 0.6974,
+        "SignFold_WithinGene": 0.715,
+        "SignFold_Site": 0.7282,
+        "SignFold_Full": 0.7289
+      },
+      "path_auroc": {
+        "Actual_JENNIE": 0.5103,
+        "ProteinMPNN_neg_ctx": 0.5947,
+        "ESM2_neg_LLR": 0.7439,
+        "SignFold_Path": 0.7542
+      },
+      "spearman_vs_dms_score": {
+        "Actual_JENNIE_dir": -0.0072,
+        "ProteinMPNN_ctx_LLR": 0.1775,
+        "SignFold_WithinGene": 0.2522,
+        "ESM2_LLR": 0.4137
+      }
+    }
+  }
+}
