@@ -477,7 +477,6 @@ def run_component_ablations(glof: pd.DataFrame, vecs_glof: Dict[str, np.ndarray]
     folds = glof["fold_gene"].to_numpy(dtype=np.int32)
     genes = glof["GENE_SYMBOL"].to_numpy()
 
-    from scripts_helper_weights import dummy if False else None  # inline helper below
     def gene_weights(g_arr, yd_arr):
         s = pd.Series(g_arr)
         cnt = s.map(s.value_counts()).to_numpy(dtype=np.float64)
