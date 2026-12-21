@@ -153,6 +153,71 @@ def paired_gene_cluster_bootstrap_auc_diff(
     }
 
 
+def paired_gene_cluster_bootstrap_metric_diff(
+    y: np.ndarray,
+    s_new: np.ndarray,
+    s_ref: np.ndarray,
+    genes: np.ndarray,
+    metric: str = "auroc",
+    equal_gene_weight: bool = False,
+    n_boot: int = 5000,
+    seed: int = 42,
+) -> Dict[str, float]:
+    """gene-clustered paired bootstrap for auroc or auprc with optional equal weight per gene.
+
+    resamples whole genes with replacement so variants sharing a gene are never treated
+    as independent. when equal_gene_weight=True, each variant in gene g receives weight
+    1 / n_g so every unseen gene contributes equally rather than letting 2-3 giant genes
+    dominate the pooled metric.
+    """
+    y = np.asarray(y, dtype=np.int32)
+    s_new = np.asarray(s_new, dtype=np.float64)
+    s_ref = np.asarray(s_ref, dtype=np.float64)
+    genes = np.asarray(genes)
+    m = ~np.isnan(s_new) & ~np.isnan(s_ref)
+    y, s_new, s_ref, genes = y[m], s_new[m], s_ref[m], genes[m]
+    if len(np.unique(y)) < 2:
+        return {"val_new": float("nan"), "val_ref": float("nan"), "delta": float("nan"), "ci_low": float("nan"), "ci_high": float("nan"), "p_value": float("nan")}
+
+    fn = roc_auc_score if metric == "auroc" else average_precision_score
+    ug = np.unique(genes)
+    g2idx = {g: np.where(genes == g)[0] for g in ug}
+    w_all = np.ones(len(y), dtype=np.float64)
+    if equal_gene_weight:
+        for g, idx in g2idx.items():
+            w_all[idx] = 1.0 / len(idx)
+
+    val_new = float(fn(y, s_new, sample_weight=w_all if equal_gene_weight else None))
+    val_ref = float(fn(y, s_ref, sample_weight=w_all if equal_gene_weight else None))
+    delta = val_new - val_ref
+
+    rng = np.random.default_rng(seed)
+    diffs: List[float] = []
+    for _ in range(n_boot):
+        draw = rng.choice(ug, size=len(ug), replace=True)
+        idx = np.concatenate([g2idx[g] for g in draw])
+        yy = y[idx]
+        if yy.min() == yy.max():
+            continue
+        ww = w_all[idx] if equal_gene_weight else None
+        diffs.append(float(fn(yy, s_new[idx], sample_weight=ww) - fn(yy, s_ref[idx], sample_weight=ww)))
+
+    arr = np.asarray(diffs, dtype=np.float64)
+    p_le = float(np.mean(arr <= 0.0))
+    p_ge = float(np.mean(arr >= 0.0))
+    p_val = min(1.0, 2.0 * min(p_le, p_ge))
+    return {
+        "val_new": round(val_new, 4),
+        "val_ref": round(val_ref, 4),
+        "delta": round(delta, 4),
+        "ci_low": round(float(np.percentile(arr, 2.5)), 4),
+        "ci_high": round(float(np.percentile(arr, 97.5)), 4),
+        "p_value": round(float(max(p_val, 1.0 / (len(arr) + 1))), 5),
+        "n_variants": int(len(y)),
+        "n_genes": int(len(ug)),
+    }
+
+
 def paired_within_gene_comparison(
     y_dir: np.ndarray,
     s_new: np.ndarray,
@@ -299,8 +364,11 @@ def evaluate_within_gene_bidirectional(
     s_dm = np.concatenate(demeaned_s)
 
     try:
-        _, w_p = wilcoxon(arr - 0.5, alternative="greater")
-        w_p = float(w_p)
+        if np.any(arr != 0.5):
+            _, w_p = wilcoxon(arr - 0.5, alternative="greater")
+            w_p = float(w_p)
+        else:
+            w_p = 1.0
     except Exception:
         w_p = float("nan")
 

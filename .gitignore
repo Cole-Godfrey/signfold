@@ -22,6 +22,9 @@ data/features/
 *.lgb.txt
 *.lgb.json
 !artifacts/models/manifest.json
+!artifacts/models/gnomad_v4_lookup.parquet
+!artifacts/models/portable_v3/
+!artifacts/models/portable_v3/**
 !results/**/*.json
 !results/**/*.csv
 !results/**/*.md

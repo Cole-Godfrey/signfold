@@ -21,14 +21,23 @@ def build_biophysical_rationale(feat: Dict[str, float], ref_aa: str, alt_aa: str
 
     ddg = float(feat.get("ddg_pred", 0.0))
     esm_llr = float(feat.get("esm2_wt_llr", 0.0))
+    saprot_llr = float(feat.get("saprot_llr", esm_llr))
     rsa = float(feat.get("rsa", 0.0))
     plddt = float(feat.get("plddt", 0.0))
     cn8 = float(feat.get("cn8", 0.0))
-    resid = float(feat.get("resid_evol_minus_ddg_z", 0.0))
+    resid = float(feat.get("contrast_ev_minus_ddg_z", feat.get("resid_evol_minus_ddg_z", 0.0)))
     hinge_pct = float(feat.get("gnm_hinge_strain_pct", 0.5))
     prs_pct = float(feat.get("gnm_prs_eff_pct", 0.5))
     pocket_pct = float(feat.get("pocket_concavity_pct", 0.5))
     distal_kl = float(feat.get("allo_kl_distal", 0.0))
+    pesto_prot = float(feat.get("pesto_prot", 0.0))
+    pesto_lig = float(feat.get("pesto_lig", 0.0))
+    pesto_ion = float(feat.get("pesto_ion", 0.0))
+    pesto_dna = float(feat.get("pesto_dna", 0.0))
+    pesto_lip = float(feat.get("pesto_lip", 0.0))
+    d_func = float(feat.get("up_dist3d_any_func", 40.0))
+    d_bind = float(feat.get("up_dist3d_bind", 40.0))
+    is_tm = float(feat.get("up_is_tm", 0.0))
 
     # 1. thermodynamic fold stability vs evolutionary constraint (core physics axis)
     if ddg >= 1.5:
@@ -36,17 +45,39 @@ def build_biophysical_rationale(feat: Dict[str, float], ref_aa: str, alt_aa: str
             f"strongly destabilizes the 3d protein fold (thermompnn ddg = {ddg:+.2f} kcal/mol), "
             f"characteristic of misfolding or degradation driven loss-of-function."
         )
-    elif ddg <= 0.75 and esm_llr <= -4.0:
+    elif ddg <= 0.75 and (esm_llr <= -4.0 or saprot_llr <= -4.0):
         reasons.append(
             f"preserves thermodynamic fold stability (ddg = {ddg:+.2f} kcal/mol) despite strong "
-            f"evolutionary constraint (esm-2 llr = {esm_llr:.2f}, fold-vs-function residual = {resid:+.2f} sd), "
+            f"evolutionary constraint (esm-2 llr = {esm_llr:.2f}, saprot llr = {saprot_llr:.2f}, fold-vs-function residual = {resid:+.2f} sd), "
             f"a hallmark functional-switch or gain-of-function signature."
         )
     else:
         reasons.append(
             f"moderate stability impact (thermompnn ddg = {ddg:+.2f} kcal/mol) and evolutionary shift "
-            f"(esm-2 llr = {esm_llr:.2f}, fold-vs-function residual = {resid:+.2f} sd)."
+            f"(esm-2 llr = {esm_llr:.2f}, saprot llr = {saprot_llr:.2f}, fold-vs-function residual = {resid:+.2f} sd)."
         )
+
+    # 2. 3d quaternary interfaceome (pesto 5-channel) & uniprot wild-type 3d functional-site proximity
+    ifaces = []
+    if pesto_prot >= 0.45:
+        ifaces.append(f"protein-protein ({pesto_prot:.2f})")
+    if pesto_lig >= 0.45:
+        ifaces.append(f"small-molecule ligand ({pesto_lig:.2f})")
+    if pesto_ion >= 0.45:
+        ifaces.append(f"ion ({pesto_ion:.2f})")
+    if pesto_dna >= 0.45:
+        ifaces.append(f"dna/rna ({pesto_dna:.2f})")
+    if pesto_lip >= 0.45:
+        ifaces.append(f"lipid membrane ({pesto_lip:.2f})")
+    if ifaces:
+        reasons.append(
+            f"sits directly on a predicted 3d quaternary binding interface in pesto: {', '.join(ifaces)}."
+        )
+    if d_func <= 8.0:
+        detail = f"binding site {d_bind:.1f}a" if d_bind <= 8.0 else f"annotated wild-type functional site {d_func:.1f}a"
+        reasons.append(f"lies within 8a in 3d space of an annotated uniprot functional switch ({detail}).")
+    if is_tm > 0.5:
+        reasons.append("positioned inside a transmembrane helix, a recurrent locus for channel gating and receptor activation switches.")
 
     # 2. 3d structural microenvironment & burial
     if rsa < 0.12 and cn8 >= 10:
@@ -133,14 +164,16 @@ def render_variant_html_report(
     metrics_rows = [
         ("thermompnn folding ddg", f"{feat.get('ddg_pred', 0.0):+.2f} kcal/mol", "positive = destabilizes fold (lof bias)"),
         ("proteinmpnn 3d inverse-folding llr", f"{feat.get('mpnn_ctx_llr', 0.0):+.2f}", "higher = 3d backbone tolerates mutant side chain (gof bias)"),
+        ("saprot 650m structure-aware llr", f"{feat.get('saprot_llr', feat.get('esm2_wt_llr', 0.0)):.2f}", "3di+aa joint structural-evolutionary log-likelihood"),
         ("esm-2 evolutionary llr", f"{feat.get('esm2_wt_llr', 0.0):.2f}", "more negative = stronger evolutionary constraint"),
+        ("pesto 3d interface max (prot/lig/ion/dna)", f"{feat.get('pesto_any_max', 0.0):.2f} ({feat.get('pesto_prot', 0.0):.2f}/{feat.get('pesto_lig', 0.0):.2f}/{feat.get('pesto_ion', 0.0):.2f}/{feat.get('pesto_dna', 0.0):.2f})", "predicted 3d quaternary binding probability"),
+        ("uniprot 3d distance to functional site", f"{feat.get('up_dist3d_any_func', 40.0):.1f} a", "euclidean distance to nearest wild-type active/binding/ptm/disulfide site"),
         ("relative solvent accessibility", f"{feat.get('rsa', 0.0):.2f}", "0 = buried core, >0.25 = exposed surface"),
         ("alphafold2 plddt", f"{feat.get('plddt', 0.0):.1f}", "local structural order confidence (0-100)"),
         ("8a c-beta contact density", f"{feat.get('cn8', 0.0):.0f}", "local 3d packing coordination number"),
         ("gnm hinge strain percentile", f"{feat.get('gnm_hinge_strain_pct', 0.5)*100:.0f}%", "mechanical hinge shear across slow modes"),
         ("gnm prs allosteric effectiveness", f"{feat.get('gnm_prs_eff_pct', 0.5)*100:.0f}%", "global conformational response broadcast"),
         ("pocket concavity percentile", f"{feat.get('pocket_concavity_pct', 0.5)*100:.0f}%", "exposed concave cleft geometry"),
-        ("distal 3d esm-2 perturbation", f"{feat.get('allo_dh_distal', 0.0):.3f}", "mean representation shift >=16a from site"),
     ]
     rows_html = "\n".join(
         f"<tr><td>{html.escape(k)}</td><td><code>{html.escape(v)}</code></td><td class='muted'>{html.escape(d)}</td></tr>"

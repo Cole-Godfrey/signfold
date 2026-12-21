@@ -9,15 +9,20 @@ the calibrated signfold hybrid ensemble and mondrian conformal calibrator.
 
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import joblib
 import numpy as np
+import pandas as pd
 import requests
 import torch
 import torch.nn.functional as F
@@ -122,11 +127,164 @@ def fetch_alphafold_pdb(uniprot_id: str, cache_dir: Path = DEFAULT_CACHE_DIR) ->
     raise FileNotFoundError(f"no alphafold2 pdb available for uniprot '{uniprot_id}'")
 
 
+def fetch_uniprot_physical_sites(
+    uniprot_id: str,
+    cache_dir: Path = DEFAULT_CACHE_DIR,
+) -> Dict[str, List[List[int]]]:
+    """fetch strictly wild-type physical uniprot annotations (zero disease/variant fields)."""
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    cache_file = cache_dir / f"uniprot_phys_{uniprot_id}.json"
+    if cache_file.exists():
+        return json.loads(cache_file.read_text())
+
+    fields = (
+        "accession,ft_act_site,ft_binding,ft_disulfid,ft_transmem,ft_intramem,ft_topo_dom,"
+        "ft_mod_res,ft_domain,ft_region,ft_coiled,ft_dna_bind,ft_zn_fing,"
+        "ft_signal,ft_propep,ft_lipid,ft_carbohyd,ft_motif"
+    )
+    phys_feats: Dict[str, List[List[int]]] = {}
+    try:
+        r = requests.get(
+            f"https://rest.uniprot.org/uniprotkb/{uniprot_id}.json",
+            params={"fields": fields},
+            timeout=30,
+        )
+        if r.status_code == 200:
+            entry = r.json()
+            topo_ext: List[List[int]] = []
+            topo_cyt: List[List[int]] = []
+            for ft in entry.get("features", []):
+                ftype = ft.get("type", "")
+                loc = ft.get("location", {})
+                s_val = loc.get("start", {}).get("value")
+                e_val = loc.get("end", {}).get("value")
+                if s_val is None or e_val is None:
+                    continue
+                s_i, e_i = int(s_val), int(e_val)
+                if ftype == "Topological domain":
+                    desc = str(ft.get("description", "")).lower()
+                    if "extracellular" in desc or "lumenal" in desc:
+                        topo_ext.append([s_i, e_i])
+                    elif "cytoplasmic" in desc:
+                        topo_cyt.append([s_i, e_i])
+                else:
+                    phys_feats.setdefault(ftype, []).append([s_i, e_i])
+            if topo_ext:
+                phys_feats["Topo_Extracellular"] = topo_ext
+            if topo_cyt:
+                phys_feats["Topo_Cytoplasmic"] = topo_cyt
+    except Exception:
+        pass
+    cache_file.write_text(json.dumps(phys_feats))
+    return phys_feats
+
+
+def _compute_uniprot_3d_site_features(
+    resnums: np.ndarray,
+    ca: np.ndarray,
+    phys: Dict[str, List[List[int]]],
+) -> Tuple[Dict[str, np.ndarray], Dict[str, float]]:
+    """compute per-residue flags and exact 3d euclidean distances to wild-type physical sites."""
+    L = len(resnums)
+    r_to_i = {int(r): i for i, r in enumerate(resnums)}
+
+    def range_indices(types: List[str]) -> np.ndarray:
+        idxs = set()
+        for t in types:
+            for s, e in phys.get(t, []):
+                for p in range(int(s), int(e) + 1):
+                    if p in r_to_i:
+                        idxs.add(r_to_i[p])
+        return np.array(sorted(idxs), dtype=np.int32)
+
+    def dist_and_flag(idxs: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+        flag = np.zeros(L, dtype=np.float32)
+        if len(idxs) == 0:
+            return flag, np.full(L, 40.0, dtype=np.float32), np.zeros(L, dtype=np.float32)
+        flag[idxs] = 1.0
+        tree = cKDTree(ca[idxs])
+        d, _ = tree.query(ca, k=1)
+        d = np.clip(d.astype(np.float32), 0.0, 40.0)
+        return flag, d, (d <= 8.0).astype(np.float32)
+
+    act_i = range_indices(["Active site"])
+    bind_i = range_indices(["Binding site"])
+    dis_i = range_indices(["Disulfide bond"])
+    ptm_i = range_indices(["Modified residue", "Glycosylation", "Lipidation"])
+    tm_i = range_indices(["Transmembrane", "Intramembrane"])
+    ext_i = range_indices(["Topo_Extracellular"])
+    cyt_i = range_indices(["Topo_Cytoplasmic"])
+    dna_i = range_indices(["DNA binding", "Zinc finger"])
+    coil_i = range_indices(["Coiled coil"])
+    dom_i = range_indices(["Domain"])
+    sig_i = range_indices(["Signal", "Propeptide"])
+    mot_i = range_indices(["Motif", "Region"])
+
+    is_act, d_act, n8_act = dist_and_flag(act_i)
+    is_bind, d_bind, n8_bind = dist_and_flag(bind_i)
+    is_dis, d_dis, n8_dis = dist_and_flag(dis_i)
+    is_ptm, d_ptm, n8_ptm = dist_and_flag(ptm_i)
+    is_tm, d_tm, _ = dist_and_flag(tm_i)
+    is_dna, d_dna, _ = dist_and_flag(dna_i)
+    is_ext = np.zeros(L, dtype=np.float32); is_ext[ext_i] = 1.0
+    is_cyt = np.zeros(L, dtype=np.float32); is_cyt[cyt_i] = 1.0
+    is_coil = np.zeros(L, dtype=np.float32); is_coil[coil_i] = 1.0
+    is_dom = np.zeros(L, dtype=np.float32); is_dom[dom_i] = 1.0
+    is_sig = np.zeros(L, dtype=np.float32); is_sig[sig_i] = 1.0
+    is_mot = np.zeros(L, dtype=np.float32); is_mot[mot_i] = 1.0
+
+    any_func = np.unique(np.concatenate([act_i, bind_i, dis_i, ptm_i, dna_i])) if any(len(a) > 0 for a in [act_i, bind_i, dis_i, ptm_i, dna_i]) else np.array([], dtype=np.int32)
+    _, d_any_func, n8_any_func = dist_and_flag(any_func)
+
+    bounds = []
+    for s, e in phys.get("Domain", []):
+        bounds.extend([int(s), int(e)])
+    if bounds:
+        b_arr = np.array(bounds, dtype=np.float32)
+        d_dom_b = np.clip(np.min(np.abs(resnums[:, None].astype(np.float32) - b_arr[None, :]), axis=1), 0.0, 200.0).astype(np.float32)
+    else:
+        d_dom_b = np.full(L, 200.0, dtype=np.float32)
+
+    site_dict = {
+        "up_is_act": is_act, "up_dist3d_act": d_act, "up_near8_act": n8_act,
+        "up_is_bind": is_bind, "up_dist3d_bind": d_bind, "up_near8_bind": n8_bind,
+        "up_is_disulf": is_dis, "up_dist3d_disulf": d_dis, "up_near8_disulf": n8_dis,
+        "up_is_ptm": is_ptm, "up_dist3d_ptm": d_ptm, "up_near8_ptm": n8_ptm,
+        "up_is_tm": is_tm, "up_dist3d_tm": d_tm,
+        "up_is_dna_znf": is_dna, "up_dist3d_dna_znf": d_dna,
+        "up_is_extracell": is_ext, "up_is_cytoplasm": is_cyt,
+        "up_is_coiled": is_coil, "up_is_domain": is_dom,
+        "up_is_sig_propep": is_sig, "up_is_motif_reg": is_mot,
+        "up_dist3d_any_func": d_any_func, "up_near8_any_func": n8_any_func,
+        "up_dist1d_dom_bound": d_dom_b,
+    }
+    prot_sum = {
+        "prot_up_n_act": float(len(act_i)),
+        "prot_up_n_bind": float(len(bind_i)),
+        "prot_up_n_disulf": float(len(phys.get("Disulfide bond", []))),
+        "prot_up_n_ptm": float(len(ptm_i)),
+        "prot_up_frac_tm": float(is_tm.mean()),
+        "prot_up_n_tm_helices": float(len(phys.get("Transmembrane", []))),
+        "prot_up_frac_extracell": float(is_ext.mean()),
+        "prot_up_frac_cytoplasm": float(is_cyt.mean()),
+        "prot_up_frac_dna_znf": float(is_dna.mean()),
+        "prot_up_frac_coiled": float(is_coil.mean()),
+        "prot_up_frac_domain": float(is_dom.mean()),
+        "prot_up_has_signal": float(len(phys.get("Signal", [])) > 0),
+    }
+    return site_dict, prot_sum
+
+
 class _LGBMJsonForest:
     """pure-python/numpy lightgbm binary tree evaluator avoiding macos libomp collisions."""
 
     def __init__(self, json_path: Path):
-        data = json.loads(json_path.read_text())
+        if str(json_path).endswith(".gz") or (not json_path.exists() and Path(f"{json_path}.gz").exists()):
+            p = json_path if str(json_path).endswith(".gz") else Path(f"{json_path}.gz")
+            with gzip.open(p, "rt", encoding="utf-8") as f:
+                data = json.load(f)
+        else:
+            data = json.loads(json_path.read_text())
         self.trees = [t["tree_structure"] for t in data["tree_info"]]
 
     @staticmethod
@@ -176,18 +334,52 @@ class SignFoldPredictor:
                 f"signfold model manifest not found at {manifest_path}; run training or pass --artifact-dir"
             )
         self.manifest = json.loads(manifest_path.read_text())
+        self.version = str(self.manifest.get("version", "1.0"))
         self.site_cols: List[str] = self.manifest["site_cols"]
-        self.gene_cols: List[str] = self.manifest["gene_cols"]
+        self.prot_cols: List[str] = self.manifest.get("prot_cols", self.manifest.get("gene_cols", []))
+        self.gnomad_cols: List[str] = self.manifest.get("gnomad_cols", [])
+        self.gene_cols: List[str] = self.manifest.get("gene_cols", self.prot_cols)
+        self.rel_cols: List[str] = self.manifest.get("rel_cols", self.site_cols)
         self.fusion = self.manifest["fusion"]
         self.calibrators = {
             k: MondrianConformalCalibrator.from_dict(v)
             for k, v in self.manifest["conformal_calibrators"].items()
         }
 
+        # optional bundled gnomAD v4.1 unsupervised human gene constraint table
+        self.gnomad_map: Dict[str, Dict[str, float]] = {}
+        gn_path = self.artifact_dir / "gnomad_v4_lookup.parquet"
+        if gn_path.exists():
+            gdf = pd.read_parquet(gn_path)
+            if "gene" in gdf.columns:
+                self.gnomad_map = gdf.set_index("gene").to_dict("index")
+
         # load gbdt + pairwise + gene-prior models (prefer zero-pickle, zero-libomp portable format)
-        self.version = str(self.manifest.get("version", "1.0"))
         portable_dir = self.artifact_dir / self.manifest.get("portable_dir", "portable_models")
-        if portable_dir.is_dir() and (portable_dir / "linear_transforms.npz").exists():
+        if self.version.startswith("3") and portable_dir.is_dir() and (portable_dir / "linear_v3.npz").exists():
+            from catboost import CatBoostClassifier, CatBoostRanker
+
+            lin = np.load(portable_dir / "linear_v3.npz", allow_pickle=False)
+            cb_rank = CatBoostRanker(); cb_rank.load_model(str(portable_dir / "site_pair_cat.cbm"))
+            cb_site = CatBoostClassifier(); cb_site.load_model(str(portable_dir / "site_cat.cbm"))
+            cb_path = CatBoostClassifier(); cb_path.load_model(str(portable_dir / "path_cat.cbm"))
+            cb_gp_nogn = CatBoostClassifier(); cb_gp_nogn.load_model(str(portable_dir / "gp_nogn_cat.cbm"))
+            cb_gp_full = CatBoostClassifier(); cb_gp_full.load_model(str(portable_dir / "gp_full_cat.cbm"))
+            self.gbdt = {
+                "portable_v3": True,
+                "site_pair_cat": cb_rank,
+                "site_cat": cb_site,
+                "site_pair_lgb": _LGBMJsonForest(portable_dir / "site_pair_lgb.lgb.json"),
+                "site_lgb": _LGBMJsonForest(portable_dir / "site_lgb.lgb.json"),
+                "path_cat": cb_path,
+                "path_lgb": _LGBMJsonForest(portable_dir / "path_lgb.lgb.json"),
+                "gp_nogn_cat": cb_gp_nogn,
+                "gp_nogn_lgb": _LGBMJsonForest(portable_dir / "gp_nogn_lgb.lgb.json"),
+                "gp_full_cat": cb_gp_full,
+                "gp_full_lgb": _LGBMJsonForest(portable_dir / "gp_full_lgb.lgb.json"),
+                **{k: lin[k] for k in lin.files},
+            }
+        elif portable_dir.is_dir() and (portable_dir / "linear_transforms.npz").exists():
             from catboost import CatBoostClassifier, CatBoostRanker
 
             lin = np.load(portable_dir / "linear_transforms.npz", allow_pickle=False)
@@ -209,9 +401,9 @@ class SignFoldPredictor:
         else:
             self.gbdt = joblib.load(self.artifact_dir / self.manifest["gbdt_bundle"])
 
-        # load 5-fold 3d microenvironment neural ensemble checkpoints
+        # load optional neural ensemble checkpoints (used in v1/v2; v3 uses pure zero-pickle portable ensembles)
         self.nn_models: List[Dict[str, Any]] = []
-        for entry in self.manifest["nn_checkpoints"]:
+        for entry in self.manifest.get("nn_checkpoints", []):
             if isinstance(entry, dict):
                 pt_path = self.artifact_dir / entry["pt"]
                 svd_path = self.artifact_dir / entry["svd"]
@@ -256,6 +448,10 @@ class SignFoldPredictor:
 
         self.thermompnn_dir = Path(thermompnn_dir) if thermompnn_dir else self._find_thermompnn_dir()
         self._thermo_model = None
+        self._pesto_model = None
+        self._saprot_tok = None
+        self._saprot_model = None
+        self._saprot_aa_3di_ids = None
         self._esm_tok = None
         self._esm_model = None
         self._esm_aa_ids = None
@@ -319,6 +515,332 @@ class SignFoldPredictor:
                 dtype=torch.long,
             )
 
+    def _run_pesto_on_pdb(
+        self,
+        pdb_file: Path,
+        resnums_3d: np.ndarray,
+        ca_3d: np.ndarray,
+    ) -> Tuple[Dict[str, np.ndarray], Dict[str, float]]:
+        """run pesto 5-channel 3d quaternary interfaceome with automatic numpy 2.x shim."""
+        ch_names = ["prot", "dna", "ion", "lig", "lip"]
+        L3 = len(resnums_3d)
+        zeros_site = {
+            "pesto_any_max": np.zeros(L3, dtype=np.float32),
+            "pesto_nonprot_max": np.zeros(L3, dtype=np.float32),
+            "pesto_any_shell8": np.zeros(L3, dtype=np.float32),
+            "pesto_any_z": np.zeros(L3, dtype=np.float32),
+            "pesto_any_pct": np.zeros(L3, dtype=np.float32),
+            "pesto_nonprot_z": np.zeros(L3, dtype=np.float32),
+            "pesto_nonprot_pct": np.zeros(L3, dtype=np.float32),
+        }
+        zeros_prot = {"prot_pesto_any_mean": 0.0, "prot_pesto_any_frac50": 0.0}
+        for c in ch_names:
+            for suf in ("", "_z", "_pct", "_shell8"):
+                zeros_site[f"pesto_{c}{suf}"] = np.zeros(L3, dtype=np.float32)
+            for suf in ("_mean", "_p90", "_frac50"):
+                zeros_prot[f"prot_pesto_{c}{suf}"] = 0.0
+
+        try:
+            for _a, _t in [("object", object), ("float", float), ("int", int), ("bool", bool)]:
+                if not hasattr(np, _a):
+                    setattr(np, _a, _t)
+            pesto_root = None
+            for cand in [Path("/content/PeSTo"), self.cache_dir / "PeSTo", Path.cwd() / "PeSTo"]:
+                if (cand / "model" / "save" / "i_v4_1_2021-09-07_11-21" / "model_ckpt.pt").exists():
+                    pesto_root = cand
+                    break
+            if pesto_root is None:
+                pesto_root = self.cache_dir / "PeSTo"
+                subprocess.run(["git", "clone", "--depth", "1", "https://github.com/LBM-EPFL/PeSTo.git", str(pesto_root)], check=True)
+            save_path = pesto_root / "model" / "save" / "i_v4_1_2021-09-07_11-21"
+            for p in (str(pesto_root), str(save_path)):
+                if p not in sys.path:
+                    sys.path.insert(0, p)
+
+            from config import config_model
+            from model import Model as PeSToModel
+            from src.data_encoding import encode_features, encode_structure, extract_topology
+            from src.dataset import StructuresDataset
+            from src.structure import concatenate_chains
+
+            if self._pesto_model is None:
+                pm = PeSToModel(config_model)
+                pm.load_state_dict(torch.load(save_path / "model_ckpt.pt", map_location="cpu", weights_only=False))
+                self._pesto_model = pm.to(self.device if self.device.type == "cuda" else torch.device("cpu")).eval()
+
+            ds = StructuresDataset([str(pdb_file)], with_preprocessing=True)
+            subunits, _ = ds[0]
+            st = concatenate_chains(subunits)
+            X, M = encode_structure(st)
+            q = encode_features(st)[0]
+            run_dev = self.device if (self.device.type == "cuda" and st["xyz"].shape[0] <= 24000) else torch.device("cpu")
+            self._pesto_model.to(run_dev)
+            with torch.inference_mode():
+                Xg = X.to(run_dev)
+                ids_topk, _, _, _, _ = extract_topology(Xg, 64)
+                if run_dev.type == "cuda":
+                    with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                        z = self._pesto_model(Xg, ids_topk, q.to(run_dev), M.float().to(run_dev))
+                else:
+                    z = self._pesto_model(Xg, ids_topk, q.to(run_dev), M.float().to(run_dev))
+                probs = torch.sigmoid(z.float()).cpu().numpy().astype(np.float32)
+
+            resids_atom = st["resid"]
+            first_atoms = np.argmax(M.numpy(), axis=0)
+            pesto_resnums = resids_atom[first_atoms].astype(np.int32)
+            pr_map = {int(r): i for i, r in enumerate(pesto_resnums)}
+            aligned = np.zeros((L3, 5), dtype=np.float32)
+            for i, r in enumerate(resnums_3d):
+                if int(r) in pr_map and pr_map[int(r)] < len(probs):
+                    aligned[i] = probs[pr_map[int(r)]]
+
+            tree_ca = cKDTree(ca_3d)
+            shell8 = aligned.copy()
+            for i, js in enumerate(tree_ca.query_ball_tree(tree_ca, r=8.0)):
+                oth = [j for j in js if j != i]
+                if oth:
+                    shell8[i] = aligned[oth].mean(axis=0)
+
+            p_any = aligned.max(axis=1)
+            p_nonprot = aligned[:, 1:].max(axis=1)
+            az, ap = within_protein_normalize(p_any)
+            nz, npct = within_protein_normalize(p_nonprot)
+            out_s = {
+                "pesto_any_max": p_any, "pesto_nonprot_max": p_nonprot,
+                "pesto_any_shell8": shell8.max(axis=1),
+                "pesto_any_z": az, "pesto_any_pct": ap,
+                "pesto_nonprot_z": nz, "pesto_nonprot_pct": npct,
+            }
+            out_p = {"prot_pesto_any_mean": float(p_any.mean()), "prot_pesto_any_frac50": float((p_any >= 0.5).mean())}
+            for ci, cname in enumerate(ch_names):
+                v = aligned[:, ci]
+                z_v, p_v = within_protein_normalize(v)
+                out_s[f"pesto_{cname}"] = v
+                out_s[f"pesto_{cname}_z"] = z_v
+                out_s[f"pesto_{cname}_pct"] = p_v
+                out_s[f"pesto_{cname}_shell8"] = shell8[:, ci]
+                out_p[f"prot_pesto_{cname}_mean"] = float(v.mean())
+                out_p[f"prot_pesto_{cname}_p90"] = float(np.percentile(v, 90))
+                out_p[f"prot_pesto_{cname}_frac50"] = float((v >= 0.5).mean())
+            return out_s, out_p
+        except Exception:
+            return zeros_site, zeros_prot
+
+    def _run_saprot_on_pdb(
+        self,
+        pdb_file: Path,
+        resnums_3d: np.ndarray,
+        plddt: np.ndarray,
+    ) -> Optional[Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]]:
+        """run foldseek 3di + saprot 650m af2 if foldseek binary is available; otherwise return None."""
+        fs_bin = shutil.which("foldseek")
+        if fs_bin is None:
+            for cand in [Path("/content/foldseek/bin/foldseek"), self.cache_dir / "foldseek" / "bin" / "foldseek"]:
+                if cand.exists():
+                    fs_bin = str(cand)
+                    break
+        if fs_bin is None:
+            return None
+        try:
+            with tempfile.TemporaryDirectory() as td:
+                out_tsv = Path(td) / "out.tsv"
+                subprocess.run([fs_bin, "structureto3didescriptor", str(pdb_file), str(out_tsv), "-v", "0"], check=True)
+                line = out_tsv.read_text().strip().splitlines()[0]
+                parts = line.split("\t")
+                fs_aa, fs_3di = parts[1], parts[2].lower()
+
+            if self._saprot_model is None:
+                from transformers import AutoModelForMaskedLM, AutoTokenizer
+                sname = "westlake-repl/SaProt_650M_AF2"
+                self._saprot_tok = AutoTokenizer.from_pretrained(sname)
+                dtype = torch.bfloat16 if self.device.type == "cuda" else torch.float32
+                self._saprot_model = AutoModelForMaskedLM.from_pretrained(sname, torch_dtype=dtype).to(self.device).eval()
+                vocab = self._saprot_tok.get_vocab()
+                s3di_chars = list("acdefghiklmnpqrstvwy#")
+                ids = torch.zeros((20, len(s3di_chars)), dtype=torch.long, device=self.device)
+                for ai, aa in enumerate(AA_LIST):
+                    for sj, sc in enumerate(s3di_chars):
+                        ids[ai, sj] = vocab.get(f"{aa}{sc}", self._saprot_tok.unk_token_id)
+                self._saprot_aa_3di_ids = ids
+
+            s3di_to_col = {c: j for j, c in enumerate("acdefghiklmnpqrstvwy#")}
+            L = min(len(fs_aa), len(fs_3di), len(resnums_3d))
+            masked_3di = [fs_3di[i] if (plddt[i] >= 70.0 and fs_3di[i] in s3di_to_col) else "#" for i in range(L)]
+            sa_tokens = [f"{(fs_aa[i] if fs_aa[i] in AA_TO_IDX else 'A')}{masked_3di[i]}" for i in range(L)]
+
+            marg_lp = np.zeros((L, 20), dtype=np.float32)
+            fix_lp = np.zeros((L, 20), dtype=np.float32)
+            cnt = np.zeros(L, dtype=np.float32)
+            win, stride = 512, 384
+            starts = [0] if L <= win else list(range(0, max(1, L - win + 1), stride))
+            if L > win and starts[-1] + win < L:
+                starts.append(L - win)
+            with torch.inference_mode():
+                for st in starts:
+                    en = min(L, st + win)
+                    enc = self._saprot_tok("".join(sa_tokens[st:en]), return_tensors="pt", add_special_tokens=True)
+                    enc = {k: v.to(self.device) for k, v in enc.items()}
+                    logits = self._saprot_model(**enc).logits[0, 1:1 + (en - st)].float()
+                    lp_v = F.log_softmax(logits, dim=-1)
+                    sub_lp = lp_v[:, self._saprot_aa_3di_ids]
+                    m_lp = F.log_softmax(torch.logsumexp(sub_lp, dim=-1), dim=-1).cpu().numpy()
+                    s_cols = torch.tensor([s3di_to_col[masked_3di[st + k]] for k in range(en - st)], device=self.device)
+                    f_lp = F.log_softmax(sub_lp[torch.arange(en - st, device=self.device), :, s_cols], dim=-1).cpu().numpy()
+                    marg_lp[st:en] += m_lp
+                    fix_lp[st:en] += f_lp
+                    cnt[st:en] += 1.0
+            marg_lp /= np.maximum(cnt[:, None], 1.0)
+            fix_lp /= np.maximum(cnt[:, None], 1.0)
+            wt_i = np.clip([AA_TO_IDX.get(a, 0) for a in fs_aa[:L]], 0, 19)
+            wt_m = marg_lp[np.arange(L), wt_i]
+            ent = -(np.exp(marg_lp) * marg_lp).sum(axis=1).astype(np.float32)
+            site_mean = (((marg_lp.sum(axis=1) - wt_m) / 19.0) - wt_m).astype(np.float32)
+            return marg_lp, fix_lp, ent, site_mean
+        except Exception:
+            return None
+
+    def predict_v3_from_features(
+        self,
+        site_feat_dict: Dict[str, float],
+        prot_feat_dict: Dict[str, float],
+        h_prot_mean: np.ndarray,
+        h_prot_std: np.ndarray,
+        ref_aa: str,
+        pos: int,
+        alt_aa: str,
+        gene: str = "",
+        uniprot_id: str = "",
+        gnomad_feat_dict: Optional[Dict[str, float]] = None,
+        alpha: float = 0.10,
+    ) -> Dict[str, Any]:
+        """run calibrated zero-pickle signfold v3.0 inference from precomputed feature dicts."""
+        eps = 1e-5
+        x_site = np.array([[float(site_feat_dict.get(c, 0.0)) for c in self.site_cols]], dtype=np.float32)
+        x_site = np.nan_to_num(x_site, nan=0.0, posinf=0.0, neginf=0.0)
+
+        sc_scale = np.where(self.gbdt["site_sc_scale"] > 1e-8, self.gbdt["site_sc_scale"], 1.0)
+        x_site_s = np.clip((x_site - self.gbdt["site_sc_mean"]) / sc_scale, -6.0, 6.0).astype(np.float32)
+        rel_idx = self.gbdt["rel_idx"].astype(np.int64)
+
+        # 5 trained site experts + 3 zero-shot foundation axes
+        s_clogit = float((x_site_s @ self.gbdt["w_clogit"])[0])
+        s_pcat = float(self.gbdt["site_pair_cat"].predict(x_site, thread_count=1)[0])
+        s_plgb = float(logit(np.clip(self.gbdt["site_pair_lgb"].predict_proba_row(x_site[:, rel_idx]), eps, 1 - eps)))
+        s_slgb = float(logit(np.clip(self.gbdt["site_lgb"].predict_proba_row(x_site), eps, 1 - eps)))
+        s_scat = float(logit(np.clip(self.gbdt["site_cat"].predict_proba(x_site, thread_count=1)[0, 1], eps, 1 - eps)))
+        z_mpnn = float(site_feat_dict.get("mpnn_ctx_llr_z_prot", 0.0))
+        z_saprot = float(site_feat_dict.get("saprot_llr_z_prot", site_feat_dict.get("esm2_llr_z_prot", 0.0)))
+        z_esm2 = float(site_feat_dict.get("esm2_llr_z_prot", 0.0))
+
+        # pathogenicity ensemble (lgbm json + catboost)
+        p_pl = self.gbdt["path_lgb"].predict_proba_row(x_site)
+        p_pc = float(self.gbdt["path_cat"].predict_proba(x_site, thread_count=1)[0, 1])
+        p_path = float(expit(0.5 * logit(np.clip(p_pl, eps, 1 - eps)) + 0.5 * logit(np.clip(p_pc, eps, 1 - eps))))
+
+        # multi-modal gene priors (3d+plm without gnomad, and full with gnomad v4.1)
+        gn = gnomad_feat_dict if gnomad_feat_dict is not None else self.gnomad_map.get(gene, {})
+        hm = np.nan_to_num(np.asarray(h_prot_mean, dtype=np.float32).reshape(1, -1), nan=0.0)
+        hs = np.nan_to_num(np.asarray(h_prot_std, dtype=np.float32).reshape(1, -1), nan=0.0)
+        hm_n = hm / np.maximum(np.linalg.norm(hm, axis=1, keepdims=True), 1e-6)
+        hs_n = hs / np.maximum(np.linalg.norm(hs, axis=1, keepdims=True), 1e-6)
+        h_a = np.concatenate([hm_n, hs_n * 0.6], axis=1)
+
+        def eval_gp(prefix: str, cols: List[str]) -> float:
+            vals = []
+            for c in cols:
+                v = prot_feat_dict.get(c, gn.get(c, np.nan))
+                vals.append(float(v) if v is not None else np.nan)
+            xr = np.array([vals], dtype=np.float32)
+            med = self.gbdt[f"{prefix}_medians"]
+            xi = np.where(np.isnan(xr), med[None, :], xr)
+            sc_s = np.where(self.gbdt[f"{prefix}_sc_scale"] > 1e-8, self.gbdt[f"{prefix}_sc_scale"], 1.0)
+            xs = np.clip((xi - self.gbdt[f"{prefix}_sc_mean"]) / sc_s, -5.0, 5.0).astype(np.float32)
+            z_lr = np.concatenate([xs * 0.40, hm_n, hs_n * 0.55], axis=1)
+            gt = np.concatenate([xr, (h_a @ self.gbdt[f"{prefix}_svd_comp"].T).astype(np.float32)], axis=1)
+            p1 = float(expit((z_lr @ self.gbdt[f"{prefix}_lr1_w"])[0] + self.gbdt[f"{prefix}_lr1_b"][0]))
+            p2 = float(expit((z_lr @ self.gbdt[f"{prefix}_lr2_w"])[0] + self.gbdt[f"{prefix}_lr2_b"][0]))
+            p3 = float(self.gbdt[f"{prefix}_cat"].predict_proba(gt, thread_count=1)[0, 1])
+            p4 = float(self.gbdt[f"{prefix}_lgb"].predict_proba_row(gt))
+            l_ens = (
+                0.25 * float(logit(np.clip(p1, eps, 1 - eps)))
+                + 0.15 * float(logit(np.clip(p2, eps, 1 - eps)))
+                + 0.35 * float(logit(np.clip(p3, eps, 1 - eps)))
+                + 0.25 * float(logit(np.clip(p4, eps, 1 - eps)))
+            )
+            return float(expit(l_ens))
+
+        p_gp_nogn = eval_gp("gp_nogn", self.prot_cols)
+        p_gp_full = eval_gp("gp_full", self.prot_cols + self.gnomad_cols)
+
+        # strict non-negative convex fusion
+        raw_vec = np.array([
+            s_clogit, s_pcat, s_plgb, s_slgb, s_scat, z_mpnn, z_saprot, z_esm2,
+            float(logit(np.clip(p_gp_nogn, eps, 1 - eps))),
+            float(logit(np.clip(p_gp_full, eps, 1 - eps))),
+        ], dtype=np.float64)
+        mus = np.asarray(self.fusion["mus"], dtype=np.float64)
+        sds = np.asarray(self.fusion["sds"], dtype=np.float64)
+        z_vec = (raw_vec - mus) / np.maximum(sds, 1e-6)
+
+        w_wg = np.asarray(self.fusion["w_wg"], dtype=np.float64)
+        w_site = np.asarray(self.fusion["w_site"], dtype=np.float64)
+        w_fn = np.asarray(self.fusion["w_full_nogn"], dtype=np.float64)
+        w_fu = np.asarray(self.fusion["w_full"], dtype=np.float64)
+
+        s_wg = float(z_vec[:8] @ w_wg)
+        p_gof_wg = float(expit(float(self.fusion["aw"]) * s_wg + float(self.fusion["bw"])))
+        l_site = float(z_vec[:8] @ w_site + float(self.fusion["b_site"]))
+        p_gof_site = float(expit(l_site))
+        p_gof_full_nogn = float(expit(float(np.array([l_site, z_vec[8]]) @ w_fn + float(self.fusion["b_full_nogn"]))))
+        p_gof_full = float(expit(float(np.array([l_site, z_vec[9]]) @ w_fu + float(self.fusion["b_full"]))))
+
+        cal_key = f"alpha_{alpha:.2f}"
+        if cal_key not in self.calibrators:
+            cal_key = sorted(self.calibrators.keys())[0]
+        cal = self.calibrators[cal_key]
+        if p_path < 0.35:
+            call = "NEUTRAL"
+        else:
+            _, _, calls = cal.predict_sets(np.array([p_gof_full]))
+            call = calls[0]
+
+        p_neu = 1.0 - p_path
+        p_gof = p_path * p_gof_full
+        p_lof = p_path * (1.0 - p_gof_full)
+
+        return {
+            "version": self.version,
+            "gene": gene,
+            "uniprot_id": uniprot_id,
+            "variant": f"{ref_aa}{pos}{alt_aa}",
+            "position": int(pos),
+            "ref_aa": ref_aa,
+            "alt_aa": alt_aa,
+            "p_pathogenic": round(p_path, 4),
+            "p_gof_within_gene": round(p_gof_wg, 4),
+            "p_gof_site": round(p_gof_site, 4),
+            "p_gof_full_no_gnomad": round(p_gof_full_nogn, 4),
+            "p_gof_full": round(p_gof_full, 4),
+            "p_gof_gene_prior": round(p_gp_full, 4),
+            "p_gof_gene_prior_no_gnomad": round(p_gp_nogn, 4),
+            "p_neutral": round(p_neu, 4),
+            "p_lof": round(p_lof, 4),
+            "p_gof": round(p_gof, 4),
+            "conformal_alpha": float(cal.alpha),
+            "conformal_call": call,
+            "rationale": build_biophysical_rationale(site_feat_dict, ref_aa, alt_aa, pos),
+            "biophysics": {
+                k: round(float(site_feat_dict.get(k, 0.0)), 4)
+                for k in [
+                    "ddg_pred", "mpnn_ctx_llr", "saprot_llr", "esm2_wt_llr",
+                    "contrast_ev_minus_ddg_z", "pesto_any_max", "pesto_prot", "pesto_lig",
+                    "pesto_ion", "pesto_dna", "up_dist3d_any_func", "up_dist3d_bind",
+                    "rsa", "plddt", "cn8", "gnm_hinge_strain_pct", "gnm_prs_eff_pct",
+                    "pocket_concavity_pct",
+                ]
+            },
+        }
+
     def predict_from_precomputed_features(
         self,
         site_feat_dict: Dict[str, float],
@@ -339,6 +861,20 @@ class SignFoldPredictor:
         h_prot_std: Optional[np.ndarray] = None,
     ) -> Dict[str, Any]:
         """run calibrated hybrid signfold inference from an already extracted feature packet."""
+        if self.version.startswith("3"):
+            hs = h_prot_std if h_prot_std is not None else np.zeros_like(h_prot_mean)
+            return self.predict_v3_from_features(
+                site_feat_dict=site_feat_dict,
+                prot_feat_dict=gene_feat_dict,
+                h_prot_mean=h_prot_mean,
+                h_prot_std=hs,
+                ref_aa=ref_aa,
+                pos=pos,
+                alt_aa=alt_aa,
+                gene=gene,
+                uniprot_id=uniprot_id,
+                alpha=alpha,
+            )
         x_site_raw = np.array([[float(site_feat_dict.get(c, 0.0)) for c in self.site_cols]], dtype=np.float32)
         x_gene_raw = np.array([[float(gene_feat_dict.get(c, 0.0)) for c in self.gene_cols]], dtype=np.float32)
         x_site_raw = np.nan_to_num(x_site_raw, nan=0.0, posinf=0.0, neginf=0.0)
@@ -712,6 +1248,13 @@ class SignFoldPredictor:
 
         pdb_file = Path(pdb_path) if pdb_path else fetch_alphafold_pdb(uniprot_id, cache_dir=self.cache_dir)
         self._ensure_foundation_models()
+
+        if self.version.startswith("3"):
+            return self._predict_variant_v3(
+                ref_aa=ref_aa, pos=pos, alt_aa=alt_aa, gene=gene,
+                uniprot_id=uniprot_id, sequence=sequence, pdb_file=pdb_file,
+                alpha=alpha, html_out=html_out,
+            )
 
         # 1. extract 3d geometry, shrake-rupley rsa, gnm elastic network dynamics, and contact topology
         d3d = extract_protein_3d_features(pdb_file)
@@ -1112,6 +1655,313 @@ class SignFoldPredictor:
             alpha=alpha,
         )
 
+        if html_out is not None:
+            render_variant_html_report(res, pdb_file.read_text(), html_out)
+            res["html_report"] = str(html_out)
+        return res
+
+    def _predict_variant_v3(
+        self,
+        ref_aa: str,
+        pos: int,
+        alt_aa: str,
+        gene: str,
+        uniprot_id: str,
+        sequence: str,
+        pdb_file: Path,
+        alpha: float = 0.10,
+        html_out: Optional[str | Path] = None,
+    ) -> Dict[str, Any]:
+        """compute all 6 signfold v3.0 biophysical modalities with per-protein disk caching."""
+        from protein_mpnn_utils import alt_parse_PDB, cat_neighbors_nodes, gather_nodes, tied_featurize
+        from transfer_model import ALPHABET
+
+        mpnn_map = {a: i for i, a in enumerate(ALPHABET[:20])}
+
+        # 1. 3d geometry, rsa, gnm, contact graph, and wild-type uniprot 3d functional-site distances
+        d3d = extract_protein_3d_features(pdb_file)
+        norm_keys = [
+            "plddt", "plddt_grad", "rsa", "rsa_shell8_mean", "cn8", "cn12", "cn8_long",
+            "hse_ratio", "dir_occlusion", "depth_to_surface", "dist_centroid_norm", "pocket_concavity",
+            "gnm_msf_slow", "gnm_hinge_strain", "gnm_prs_eff", "gnm_prs_sens",
+            "graph_clustering", "graph_closeness", "graph_betweenness", "graph_pagerank", "graph_long_range_ratio",
+        ]
+        for k in norm_keys:
+            z, pct = within_protein_normalize(d3d[k])
+            d3d[f"{k}_z"] = z
+            d3d[f"{k}_pct"] = pct
+
+        phys = fetch_uniprot_physical_sites(uniprot_id, cache_dir=self.cache_dir)
+        up_site, up_prot = _compute_uniprot_3d_site_features(d3d["resnums"], d3d["CA"], phys)
+        d3d.update(up_site)
+
+        r3_map = {int(r): i for i, r in enumerate(d3d["resnums"])}
+        if pos not in r3_map:
+            raise ValueError(f"residue {pos} not present in pdb '{pdb_file}'")
+        i3 = r3_map[pos]
+
+        # 2. pesto 5-channel 3d quaternary interfaceome
+        pesto_s, pesto_p = self._run_pesto_on_pdb(pdb_file, d3d["resnums"], d3d["CA"])
+
+        # 3. vectorized thermompnn ddg + strictly masked-self proteinmpnn
+        pdb_dict = alt_parse_PDB(str(pdb_file), "A")[0]
+        L_pdb = len(pdb_dict["seq"])
+        tf_out = tied_featurize([pdb_dict], self.device, None, None, None, None, None, None, ca_only=False)
+        X, S, mask, _, chain_M, chain_enc = tf_out[0], tf_out[1], tf_out[2], tf_out[3], tf_out[4], tf_out[5]
+        residue_idx = tf_out[12]
+
+        pm = self._thermo_model.prot_mpnn
+        with torch.inference_mode():
+            all_hid, mpnn_emb_s, _ = pm(X, S, mask, chain_M, residue_idx, chain_enc, None)
+            mpnn_hid = torch.cat(all_hid[:self._thermo_model.num_final_layers], dim=-1)
+            lin_all = torch.cat([mpnn_hid[0], mpnn_emb_s[0]], dim=-1)
+            if self._thermo_model.lightattn:
+                x_in = lin_all.unsqueeze(-1)
+                o = self._thermo_model.light_attention.dropout(self._thermo_model.light_attention.feature_convolution(x_in))
+                att = self._thermo_model.light_attention.attention_convolution(x_in)
+                lin_all = (o * self._thermo_model.light_attention.softmax(att)).squeeze(-1)
+            raw_ddg = self._thermo_model.ddg_out(self._thermo_model.both_out(lin_all).unsqueeze(-1)).squeeze(-1)
+            wt_idx_t = S[0].long()
+            ddg_mat = (raw_ddg - raw_ddg[torch.arange(L_pdb, device=self.device), wt_idx_t].unsqueeze(-1))[:, :20].float().cpu().numpy()
+
+            E, E_idx = pm.features(X, mask, residue_idx, chain_enc)
+            h_V_enc = torch.zeros((E.shape[0], E.shape[1], E.shape[-1]), device=self.device)
+            h_E = pm.W_e(E)
+            m_att = mask.unsqueeze(-1) * gather_nodes(mask.unsqueeze(-1), E_idx).squeeze(-1)
+            for layer in pm.encoder_layers:
+                h_V_enc, h_E = layer(h_V_enc, h_E, E_idx, mask, m_att)
+
+            h_EXV_zero = cat_neighbors_nodes(h_V_enc, cat_neighbors_nodes(torch.zeros_like(h_V_enc), h_E, E_idx), E_idx)
+            h_bb = h_V_enc
+            for layer in pm.decoder_layers:
+                h_bb = layer(h_bb, h_EXV_zero, mask)
+            logp_bb = F.log_softmax(pm.W_out(h_bb)[0], dim=-1)[:, :20].float().cpu().numpy()
+
+            h_ES = cat_neighbors_nodes(pm.W_s(S), h_E, E_idx)
+            self_i = torch.arange(L_pdb, device=self.device).view(1, L_pdb, 1)
+            m_ns = (E_idx != self_i).float().unsqueeze(-1)
+            m_1d = mask.view(1, L_pdb, 1, 1)
+            h_ctx = h_V_enc
+            for layer in pm.decoder_layers:
+                h_ESV = (m_1d * m_ns) * cat_neighbors_nodes(h_ctx, h_ES, E_idx) + (m_1d * (1.0 - m_ns)) * h_EXV_zero
+                h_ctx = layer(h_ctx, h_ESV, mask)
+            logp_ctx = F.log_softmax(pm.W_out(h_ctx)[0], dim=-1)[:, :20].float().cpu().numpy()
+
+        wt_i_arr = np.clip([mpnn_map.get(a, 0) for a in pdb_dict["seq"]], 0, 19)
+        ddg_site_mean = np.array([np.delete(ddg_mat[i], wt_i_arr[i]).mean() for i in range(L_pdb)], dtype=np.float32)
+        ddg_site_fd = np.array([(np.delete(ddg_mat[i], wt_i_arr[i]) > 1.0).mean() for i in range(L_pdb)], dtype=np.float32)
+        p_bb = np.exp(logp_bb - np.logaddexp.reduce(logp_bb, axis=1, keepdims=True))
+        p_ctx = np.exp(logp_ctx - np.logaddexp.reduce(logp_ctx, axis=1, keepdims=True))
+        bb_ent = -(p_bb * np.log(np.clip(p_bb, 1e-12, 1.0))).sum(axis=1).astype(np.float32)
+        ctx_ent = -(p_ctx * np.log(np.clip(p_ctx, 1e-12, 1.0))).sum(axis=1).astype(np.float32)
+        ctx_wt_lp = logp_ctx[np.arange(L_pdb), wt_i_arr].astype(np.float32)
+
+        tree_ca = cKDTree(d3d["CA"])
+        ddg_shell8 = ddg_site_mean.copy()
+        for i, js in enumerate(tree_ca.query_ball_tree(tree_ca, r=8.0)):
+            oth = [j for j in js if j != i and j < L_pdb]
+            if oth and i < L_pdb:
+                ddg_shell8[i] = float(ddg_site_mean[oth].mean())
+
+        dsm_z, dsm_pct = within_protein_normalize(ddg_site_mean)
+        ds8_z, _ = within_protein_normalize(ddg_shell8)
+        bbe_z, _ = within_protein_normalize(bb_ent)
+        ctxe_z, _ = within_protein_normalize(ctx_ent)
+        all_ddg = ddg_mat.ravel()
+        ddg_med = float(np.median(all_ddg))
+        q75, q25 = np.percentile(all_ddg, [75, 25])
+        ddg_sc = max((q75 - q25) / 1.349, float(np.std(all_ddg)), 0.1)
+        ctx_all = (logp_ctx - ctx_wt_lp[:, None]).ravel()
+        ctx_med, ctx_std = float(np.median(ctx_all)), max(float(np.std(ctx_all)), 0.1)
+
+        # 4. full-length tiled esm-2 650m wt profile + protein mean/std embeddings
+        L_seq = len(sequence)
+        win, stride = 512, 384
+        starts = [0] if L_seq <= win else list(range(0, max(1, L_seq - win + 1), stride))
+        if L_seq > win and starts[-1] + win < L_seq:
+            starts.append(L_seq - win)
+        lp_sum = np.zeros((L_seq, 20), dtype=np.float32)
+        h_sum = np.zeros((L_seq, 1280), dtype=np.float32)
+        cnt = np.zeros(L_seq, dtype=np.float32)
+        with torch.inference_mode():
+            for st in starts:
+                en = min(L_seq, st + win)
+                enc = self._esm_tok([sequence[st:en]], return_tensors="pt", add_special_tokens=True)
+                enc = {k: v.to(self.device) for k, v in enc.items()}
+                out = self._esm_model(**enc, output_hidden_states=True)
+                Lw = en - st
+                h_sum[st:en] += out.hidden_states[-1][0, 1:1 + Lw].float().cpu().numpy()
+                lp_sum[st:en] += F.log_softmax(out.logits[0, 1:1 + Lw].index_select(-1, self._esm_aa_ids).float(), dim=-1).cpu().numpy()
+                cnt[st:en] += 1.0
+        h_full = h_sum / np.maximum(cnt[:, None], 1.0)
+        esm_lp = lp_sum / np.maximum(cnt[:, None], 1.0)
+        h_prot_mean = h_full.mean(axis=0).astype(np.float32)
+        h_prot_std = h_full.std(axis=0).astype(np.float32)
+
+        wt_e_arr = np.clip([AA_TO_IDX.get(a, 0) for a in sequence], 0, 19)
+        wt_e_lp = esm_lp[np.arange(L_seq), wt_e_arr]
+        esm_ent = -(np.exp(esm_lp) * esm_lp).sum(axis=1).astype(np.float32)
+        esm_sm = (((esm_lp.sum(axis=1) - wt_e_lp) / 19.0) - wt_e_lp).astype(np.float32)
+        esm_ent_z, _ = within_protein_normalize(esm_ent)
+        esm_sm_z, _ = within_protein_normalize(esm_sm)
+        esm_med, esm_std = float(np.median(esm_sm)), max(float(np.std(esm_sm)), 0.2)
+
+        esm_on_3d = np.array([esm_sm[int(r) - 1] if 1 <= int(r) <= L_seq else esm_med for r in d3d["resnums"]], dtype=np.float32)
+        esm_sh8 = esm_on_3d.copy()
+        for i, js in enumerate(tree_ca.query_ball_tree(tree_ca, r=8.0)):
+            oth = [j for j in js if j != i]
+            if oth:
+                esm_sh8[i] = float(esm_on_3d[oth].mean())
+        esm_sh8_z, _ = within_protein_normalize(esm_sh8)
+
+        # 5. foldseek 3di + saprot 650m af2 (if foldseek binary available; graceful esm-2 fallback otherwise)
+        sa_pack = self._run_saprot_on_pdb(pdb_file, d3d["resnums"], d3d["plddt"])
+
+        # assemble exact site_feat & prot_feat dicts matching v3_02 schema
+        ri_e, ai_e = AA_TO_IDX[ref_aa], AA_TO_IDX[alt_aa]
+        ri_m, ai_m = mpnn_map[ref_aa], mpnn_map[alt_aa]
+        ie = pos - 1
+        is_ = min(i3, L_pdb - 1)
+
+        site_feat: Dict[str, float] = {}
+        for k, arr in d3d.items():
+            if isinstance(arr, np.ndarray) and arr.ndim == 1 and len(arr) == len(d3d["resnums"]) and np.issubdtype(arr.dtype, np.number):
+                site_feat[k] = float(arr[i3])
+        site_feat["contrast_plddt_minus_shell8"] = site_feat["plddt"] - site_feat.get("plddt_shell8_mean", site_feat["plddt"])
+        site_feat["contrast_rsa_minus_shell8"] = site_feat["rsa"] - site_feat.get("rsa_shell8_mean", site_feat["rsa"])
+        for k, arr in pesto_s.items():
+            site_feat[k] = float(arr[i3])
+
+        ddg_v = float(ddg_mat[is_, ai_m])
+        ddg_z = float(np.clip((ddg_v - ddg_med) / ddg_sc, -6.0, 6.0))
+        bb_llr = float(logp_bb[is_, ai_m] - logp_bb[is_, ri_m])
+        ctx_llr = float(logp_ctx[is_, ai_m] - logp_ctx[is_, ri_m])
+        ctx_z = float(np.clip((ctx_llr - ctx_med) / ctx_std, -6.0, 6.0))
+        site_feat.update({
+            "ddg_pred": ddg_v, "ddg_abs": abs(ddg_v), "ddg_z_prot": ddg_z,
+            "ddg_rel_site": ddg_v - float(ddg_site_mean[is_]),
+            "ddg_site_mean": float(ddg_site_mean[is_]), "ddg_site_mean_z": float(dsm_z[is_]),
+            "ddg_site_mean_pct": float(dsm_pct[is_]), "ddg_site_fd": float(ddg_site_fd[is_]),
+            "ddg_shell8_z": float(ds8_z[is_]),
+            "contrast_ddg_minus_shell8": float(ddg_site_mean[is_] - ddg_shell8[is_]),
+            "mpnn_bb_llr": bb_llr, "mpnn_ctx_llr": ctx_llr, "mpnn_ctx_llr_z_prot": ctx_z,
+            "mpnn_ctx_minus_bb": ctx_llr - bb_llr,
+            "bb_ent_z": float(bbe_z[is_]), "ctx_ent_z": float(ctxe_z[is_]),
+        })
+
+        esm_llr = float(esm_lp[ie, ai_e] - esm_lp[ie, ri_e])
+        esm_z = float(np.clip((esm_llr - esm_med) / esm_std, -6.0, 6.0))
+        site_feat.update({
+            "esm2_wt_llr": esm_llr, "esm2_llr_z_prot": esm_z,
+            "esm2_site_mean_llr": float(esm_sm[ie]), "esm2_site_mean_z": float(esm_sm_z[ie]),
+            "esm2_llr_rel_site": esm_llr - float(esm_sm[ie]),
+            "esm2_ent": float(esm_ent[ie]), "esm2_ent_z": float(esm_ent_z[ie]),
+            "esm2_shell8_z": float(esm_sh8_z[i3]), "esm2_site_minus_shell8": float(esm_sm[ie] - esm_sh8[i3]),
+        })
+
+        sa_prot_meta = {"prot_saprot_ent_mean": float(esm_ent.mean()), "prot_saprot_llr_mean": float(esm_sm.mean())}
+        if sa_pack is not None and i3 < len(sa_pack[0]):
+            sa_mlp, sa_flp, sa_ent, sa_sm = sa_pack
+            sa_ent_z, _ = within_protein_normalize(sa_ent)
+            sa_sm_z, _ = within_protein_normalize(sa_sm)
+            sa_med, sa_std = float(np.median(sa_sm)), max(float(np.std(sa_sm)), 0.2)
+            sa_on_3d = np.array([sa_sm[k] if k < len(sa_sm) else sa_med for k in range(len(d3d["resnums"]))], dtype=np.float32)
+            sa_sh8 = sa_on_3d.copy()
+            for i, js in enumerate(tree_ca.query_ball_tree(tree_ca, r=8.0)):
+                oth = [j for j in js if j != i]
+                if oth:
+                    sa_sh8[i] = float(sa_on_3d[oth].mean())
+            sa_sh8_z, _ = within_protein_normalize(sa_sh8)
+            sa_llr = float(sa_mlp[i3, ai_e] - sa_mlp[i3, ri_e])
+            sa_fllr = float(sa_flp[i3, ai_e] - sa_flp[i3, ri_e])
+            sa_z = float(np.clip((sa_llr - sa_med) / sa_std, -6.0, 6.0))
+            site_feat.update({
+                "saprot_llr": sa_llr, "saprot_fixed3di_llr": sa_fllr, "saprot_llr_z_prot": sa_z,
+                "saprot_site_mean_z": float(sa_sm_z[i3]), "saprot_llr_rel_site": sa_llr - float(sa_sm[i3]),
+                "saprot_ent_z": float(sa_ent_z[i3]), "saprot_3di_shift": sa_llr - sa_fllr,
+                "saprot_shell8_z": float(sa_sh8_z[i3]), "saprot_site_minus_shell8": float(sa_sm[i3] - sa_sh8[i3]),
+            })
+            sa_prot_meta = {"prot_saprot_ent_mean": float(sa_ent.mean()), "prot_saprot_llr_mean": float(sa_sm.mean())}
+        else:
+            site_feat.update({
+                "saprot_llr": esm_llr, "saprot_fixed3di_llr": esm_llr, "saprot_llr_z_prot": esm_z,
+                "saprot_site_mean_z": float(esm_sm_z[ie]), "saprot_llr_rel_site": 0.0,
+                "saprot_ent_z": float(esm_ent_z[ie]), "saprot_3di_shift": 0.0,
+                "saprot_shell8_z": float(esm_sh8_z[i3]), "saprot_site_minus_shell8": float(esm_sm[ie] - esm_sh8[i3]),
+            })
+
+        aa_f = compute_aa_substitution_features(ref_aa, alt_aa)
+        site_feat.update(aa_f)
+        mild = float(np.exp(-0.5 * (max(ddg_v, 0.0) / 1.2) ** 2))
+        ev_neg = max(0.0, -esm_llr)
+        sa_neg = max(0.0, -site_feat["saprot_llr"])
+        site_feat.update({
+            "inter_steric_clash": aa_f["aa_vol_delta"] * site_feat["cn8"],
+            "inter_pro_in_helix": aa_f["aa_to_pro"] * site_feat["is_helix"],
+            "inter_surf_cys_change": float(site_feat["rsa"] > 0.20) * (aa_f["aa_to_cys"] + aa_f["aa_from_cys"]),
+            "inter_charge_rev_mild": aa_f["aa_charge_reversal"] * mild,
+            "contrast_esm_minus_mpnn_z": esm_z - ctx_z,
+            "contrast_saprot_minus_mpnn_z": site_feat["saprot_llr_z_prot"] - ctx_z,
+            "contrast_esm_minus_saprot_z": esm_z - site_feat["saprot_llr_z_prot"],
+            "contrast_ev_minus_ddg_z": (-esm_z) - ddg_z,
+            "contrast_saprot_ev_minus_ddg_z": (-site_feat["saprot_llr_z_prot"]) - ddg_z,
+            "inter_pesto_prot_x_mild": site_feat["pesto_prot"] * mild,
+            "inter_pesto_ion_x_mild": site_feat["pesto_ion"] * mild,
+            "inter_pesto_lig_x_mild": site_feat["pesto_lig"] * mild,
+            "inter_pesto_dna_x_mild": site_feat["pesto_dna"] * mild,
+            "inter_pesto_lip_x_mild": site_feat["pesto_lip"] * mild,
+            "inter_pesto_any_x_mild_x_ev": site_feat["pesto_any_max"] * mild * ev_neg,
+            "inter_pesto_any_x_mild_x_sa": site_feat["pesto_any_max"] * mild * sa_neg,
+            "inter_func_prox_x_mild": float(np.exp(-site_feat["up_dist3d_any_func"] / 8.0)) * mild,
+            "inter_bind_prox_x_mild": float(np.exp(-site_feat["up_dist3d_bind"] / 8.0)) * mild,
+            "inter_disulf_prox_x_mild": float(np.exp(-site_feat["up_dist3d_disulf"] / 6.0)) * mild,
+            "inter_tm_x_mild": site_feat["up_is_tm"] * mild,
+            "inter_hinge_x_mild": site_feat["gnm_hinge_strain_pct"] * mild,
+            "zs_3d_struct_index": (
+                0.30 * ctx_z - 0.25 * ddg_z - 0.25 * site_feat["plddt_z"]
+                + 0.10 * site_feat["rsa_z"] - 0.10 * site_feat["cn8_z"] + 0.10 * site_feat["bb_ent_z"]
+            ),
+        })
+
+        prot_feat = {
+            "prot_len": float(L_seq),
+            "prot_esm2_ent_mean": float(esm_ent.mean()),
+            "prot_esm2_llr_mean": float(esm_sm.mean()),
+            "prot_plddt_mean": float(np.mean(d3d["plddt"])),
+            "prot_plddt_std": float(np.std(d3d["plddt"])),
+            "prot_frac_disordered": float(np.mean(d3d["plddt"] < 50.0)),
+            "prot_frac_high_conf": float(np.mean(d3d["plddt"] > 90.0)),
+            "prot_rsa_mean": float(np.mean(d3d["rsa"])),
+            "prot_frac_buried": float(np.mean(d3d["rsa"] < 0.15)),
+            "prot_cn8_mean": float(np.mean(d3d["cn8"])),
+            "prot_helix_frac": float(np.mean(d3d["is_helix"])),
+            "prot_sheet_frac": float(np.mean(d3d["is_sheet"])),
+            "prot_coil_frac": float(np.mean(d3d["is_coil"])),
+            "prot_gnm_msf_mean": float(np.mean(d3d["gnm_msf_slow"])),
+            "prot_gnm_hinge_std": float(np.std(d3d["gnm_hinge_strain"])),
+            "prot_betweenness_max": float(np.max(d3d["graph_betweenness"])),
+            "prot_long_range_mean": float(np.mean(d3d["graph_long_range_ratio"])),
+            "prot_ddg_mean": float(ddg_site_mean.mean()),
+            "prot_ddg_frac_destab": float(ddg_site_fd.mean()),
+            "prot_bb_ent_mean": float(bb_ent.mean()),
+            "prot_ctx_ent_mean": float(ctx_ent.mean()),
+            **up_prot,
+            **pesto_p,
+            **sa_prot_meta,
+        }
+
+        res = self.predict_v3_from_features(
+            site_feat_dict=site_feat,
+            prot_feat_dict=prot_feat,
+            h_prot_mean=h_prot_mean,
+            h_prot_std=h_prot_std,
+            ref_aa=ref_aa,
+            pos=pos,
+            alt_aa=alt_aa,
+            gene=gene,
+            uniprot_id=uniprot_id,
+            alpha=alpha,
+        )
         if html_out is not None:
             render_variant_html_report(res, pdb_file.read_text(), html_out)
             res["html_report"] = str(html_out)

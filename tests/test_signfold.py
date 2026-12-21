@@ -27,6 +27,7 @@ from signfold.cli import main as cli_main
 from signfold.metrics import (
     evaluate_within_gene_bidirectional,
     paired_gene_cluster_bootstrap_auc_diff,
+    paired_gene_cluster_bootstrap_metric_diff,
     paired_within_gene_comparison,
 )
 from signfold.models import CompactSignFold3D, SignFoldNet, within_gene_pairwise_rank_loss
@@ -102,8 +103,12 @@ def test_gene_clustered_bootstrap_and_paired_within_gene():
     s_good = y * 1.2 + rng.normal(0, 0.5, size=len(y))
     s_rand = rng.normal(0, 1.0, size=len(y))
     gc = paired_gene_cluster_bootstrap_auc_diff(y, s_good, s_rand, genes, n_boot=300, seed=1)
+    gc_eq = paired_gene_cluster_bootstrap_metric_diff(y, s_good, s_rand, genes, metric="auroc", equal_gene_weight=True, n_boot=300, seed=2)
+    gc_ap = paired_gene_cluster_bootstrap_metric_diff(y, s_good, s_rand, genes, metric="auprc", equal_gene_weight=True, n_boot=300, seed=3)
     wg = paired_within_gene_comparison(y, s_good, s_rand, genes, min_per_class=2, n_boot=300, seed=1)
     assert gc["n_genes"] == 20 and gc["delta"] > 0.25 and gc["p_value"] < 0.05
+    assert gc_eq["n_genes"] == 20 and gc_eq["delta"] > 0.25 and gc_eq["p_value"] < 0.05
+    assert gc_ap["n_genes"] == 20 and gc_ap["delta"] > 0.20 and gc_ap["p_value"] < 0.05
     assert wg["n_genes"] == 20 and wg["delta_mean"] > 0.25 and wg["wilcoxon_p"] < 0.01
 
 
@@ -183,8 +188,9 @@ def test_trained_checkpoint_inference_and_html_report(tmp_path: Path):
 
     assert cli_main(["info", "--artifact-dir", str(DEFAULT_ARTIFACT_DIR)]) == 0
     pred = SignFoldPredictor(artifact_dir=DEFAULT_ARTIFACT_DIR, device="cpu")
-    assert pred.version == "2.1"
-    assert len(pred.nn_models) == 5
+    assert pred.version in {"2.1", "3.0"}
+    if pred.version == "2.1":
+        assert len(pred.nn_models) == 5
 
     rng = np.random.default_rng(10)
     h_wt = rng.normal(0, 0.2, size=1280).astype(np.float32)
@@ -196,18 +202,22 @@ def test_trained_checkpoint_inference_and_html_report(tmp_path: Path):
     nbr_m = np.ones(K_NEIGHBORS, dtype=bool)
     gene_f = {c: 0.0 for c in pred.gene_cols}
 
-    # synthetic gof-like (intact fold, positive mpnn ctx llr, exposed) vs lof-like (destabilized buried core)
+    # synthetic gof-like (intact fold, positive mpnn ctx llr, interface/exposed) vs lof-like (destabilized buried core)
     gof_f = {
         "ddg_pred": -0.2, "ddg_z_prot": -1.5, "ddg_site_mean_z": -1.0,
-        "mpnn_ctx_llr": 1.0, "mpnn_ctx_llr_z_prot": 2.0, "esm2_wt_llr": -5.0,
+        "mpnn_ctx_llr": 1.0, "mpnn_ctx_llr_z_prot": 2.0, "esm2_wt_llr": -5.0, "esm2_llr_z_prot": -1.2,
+        "saprot_llr": -4.8, "saprot_llr_z_prot": -1.1,
+        "pesto_prot": 0.78, "pesto_lig": 0.62, "pesto_any_max": 0.78, "up_dist3d_any_func": 3.5, "up_dist3d_bind": 3.5,
         "rsa": 0.70, "rsa_z": 1.5, "plddt": 72.0, "plddt_z": -1.0, "cn8": 4.0, "cn8_z": -1.2,
-        "biophys_struct_gof_index_zs": 1.8,
+        "biophys_struct_gof_index_zs": 1.8, "zs_3d_struct_index": 1.8,
     }
     lof_f = {
         "ddg_pred": 3.4, "ddg_z_prot": 2.8, "ddg_site_mean_z": 2.0,
-        "mpnn_ctx_llr": -5.6, "mpnn_ctx_llr_z_prot": -2.5, "esm2_wt_llr": -11.0,
+        "mpnn_ctx_llr": -5.6, "mpnn_ctx_llr_z_prot": -2.5, "esm2_wt_llr": -11.0, "esm2_llr_z_prot": -2.5,
+        "saprot_llr": -10.5, "saprot_llr_z_prot": -2.4,
+        "pesto_prot": 0.02, "pesto_lig": 0.01, "pesto_any_max": 0.02, "up_dist3d_any_func": 32.0, "up_dist3d_bind": 35.0,
         "rsa": 0.01, "rsa_z": -1.5, "plddt": 98.0, "plddt_z": 1.2, "cn8": 15.0, "cn8_z": 1.8,
-        "biophys_struct_gof_index_zs": -2.2,
+        "biophys_struct_gof_index_zs": -2.2, "zs_3d_struct_index": -2.2,
     }
 
     r_gof = pred.predict_from_precomputed_features(

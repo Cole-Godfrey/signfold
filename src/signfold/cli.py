@@ -39,12 +39,15 @@ def main(argv: list[str] | None = None) -> int:
             print(f"manifest not found at {mpath}", file=sys.stderr)
             return 1
         data = json.loads(mpath.read_text())
-        print(json.dumps({
-            "n_site_features": len(data["site_cols"]),
-            "n_gene_features": len(data["gene_cols"]),
-            "n_nn_folds": len(data["nn_checkpoints"]),
+        info = {
+            "version": data.get("version", "1.0"),
+            "n_site_features": len(data.get("site_cols", [])),
+            "n_prot_features": len(data.get("prot_cols", data.get("gene_cols", []))),
+            "n_gnomad_features": len(data.get("gnomad_cols", [])),
+            "n_nn_folds": len(data.get("nn_checkpoints", [])),
             "conformal_calibrators": data["conformal_calibrators"],
-        }, indent=2))
+        }
+        print(json.dumps(info, indent=2))
         return 0
 
     if args.cmd == "predict":
