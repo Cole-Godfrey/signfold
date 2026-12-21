@@ -388,54 +388,67 @@ def step2_resolve_sequences() -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]
     return prots, glof, gera
 
 
-def fetch_alphafold_for_uniprot(uid: str, seq_len: int) -> Tuple[str, List[str]]:
-    """download alphafolddb pdb file(s) for a uniprot accession, including multi-fragments if long."""
-    # standard single-fragment fetch first (v6 then v4)
-    found: List[str] = []
+def step3_fetch_alphafold_pdbs(prots: pd.DataFrame) -> pd.DataFrame:
+    """fetch alphafolddb v6 3d pdbs politely with keep-alive pooling and 429 backoff."""
+    import threading
 
-    def try_frag(frag_idx: int) -> Optional[str]:
+    tls = threading.local()
+
+    def get_session() -> requests.Session:
+        if not hasattr(tls, "sess"):
+            s = requests.Session()
+            s.headers.update({"User-Agent": "SignFoldResearch/0.1 (academic-bioinformatics)"})
+            tls.sess = s
+        return tls.sess
+
+    def fetch_one_frag(uid: str, frag_idx: int) -> Optional[str]:
         for ver in ("v6", "v4"):
             fname = f"AF-{uid}-F{frag_idx}-model_{ver}.pdb"
             fpath = PDB_DIR / fname
-            if fpath.exists() and fpath.stat().st_size > 200:
+            if fpath.exists() and fpath.stat().st_size > 500:
                 return fname
+
+        sess = get_session()
         for ver in ("v6", "v4"):
             fname = f"AF-{uid}-F{frag_idx}-model_{ver}.pdb"
             url = f"https://alphafold.ebi.ac.uk/files/{fname}"
-            try:
-                r = requests.get(url, timeout=45)
-                if r.status_code == 200 and len(r.text) > 200 and "ATOM" in r.text[:4000]:
-                    (PDB_DIR / fname).write_text(r.text)
-                    return fname
-            except Exception:
-                pass
+            for attempt in range(5):
+                try:
+                    r = sess.get(url, timeout=45)
+                    if r.status_code == 200 and len(r.text) > 500 and "\nATOM " in r.text:
+                        (PDB_DIR / fname).write_text(r.text)
+                        return fname
+                    if r.status_code == 404:
+                        break  # try fallback version
+                    if r.status_code == 429 or r.status_code >= 500:
+                        time.sleep(min(20.0, 1.5 * (2 ** attempt)))
+                        continue
+                    break
+                except Exception:
+                    time.sleep(1.5 * (attempt + 1))
         return None
 
-    f1 = try_frag(1)
-    if f1:
-        found.append(f1)
-        # alphafolddb splits proteins > 2700 aa into 1400-aa tiles stepping by 200 aa
-        if seq_len > 2700:
-            # fetch evenly spaced fragments to cover the full protein length with minimal redundancy
-            n_frags = max(1, (seq_len - 1400 + 199) // 200 + 1)
-            # stepping by 6 tiles (1200 aa step) ensures 200 aa overlap between adjacent tiles
-            tile_indices = sorted(set(list(range(1, n_frags + 1, 6)) + [n_frags]))
-            for fi in tile_indices:
-                if fi == 1:
-                    continue
-                fk = try_frag(fi)
-                if fk:
-                    found.append(fk)
-    return uid, found
+    def fetch_protein(uid: str, seq_len: int) -> Tuple[str, List[str]]:
+        found: List[str] = []
+        f1 = fetch_one_frag(uid, 1)
+        if f1:
+            found.append(f1)
+            if seq_len > 2700:
+                n_frags = max(1, (seq_len - 1400 + 199) // 200 + 1)
+                tile_indices = sorted(set(list(range(1, n_frags + 1, 6)) + [n_frags]))
+                for fi in tile_indices:
+                    if fi == 1:
+                        continue
+                    fk = fetch_one_frag(uid, fi)
+                    if fk:
+                        found.append(fk)
+        return uid, found
 
-
-def step3_fetch_alphafold_pdbs(prots: pd.DataFrame) -> pd.DataFrame:
-    """parallel-download alphafold2 3d structures for all proteins."""
-    print(f"[3/5] fetching alphafold2 3d pdbs for {len(prots):,} unique proteins...", flush=True)
+    print(f"[3/5] fetching alphafold2 v6 3d pdbs for {len(prots):,} unique proteins (8 polite threads)...", flush=True)
     pdb_map: Dict[str, List[str]] = {}
     items = list(zip(prots["uniprot_id"], prots["seq_len"]))
-    with ThreadPoolExecutor(max_workers=20) as ex:
-        futs = {ex.submit(fetch_alphafold_for_uniprot, uid, slen): uid for uid, slen in items}
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        futs = {ex.submit(fetch_protein, uid, int(slen)): uid for uid, slen in items}
         for fut in tqdm(as_completed(futs), total=len(futs), desc="AF2 PDB"):
             uid, files = fut.result()
             pdb_map[uid] = files

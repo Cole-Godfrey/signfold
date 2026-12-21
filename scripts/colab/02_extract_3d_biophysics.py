@@ -18,8 +18,8 @@ import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
-# allow importing signfold from /content/signfold_src or repo src
-for cand in ["/content/signfold_src", "/content/src", str(Path(__file__).resolve().parents[2] / "src")]:
+# allow importing signfold from /content/project/src or repo src
+for cand in ["/content/project/src", "/content/src", str(Path(__file__).resolve().parents[2] / "src")]:
     if os.path.isdir(cand) and cand not in sys.path:
         sys.path.insert(0, cand)
 

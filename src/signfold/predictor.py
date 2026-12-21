@@ -1,0 +1,789 @@
+"""production inference engine for signfold: end-to-end prediction for any missense variant.
+
+given a gene symbol, uniprot id, or custom (sequence, pdb) plus one or more
+missense substitutions, resolves the canonical sequence and alphafold2 3d structure,
+computes exact 3d biophysics, gnm dynamics, thermompnn stability, proteinmpnn
+inverse folding, esm-2 alloperturb-3d, and 3d k-nn subgraph features, then runs
+the calibrated signfold hybrid ensemble and mondrian conformal calibrator.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import joblib
+import numpy as np
+import requests
+import torch
+import torch.nn.functional as F
+from scipy.spatial import cKDTree
+from scipy.special import expit, logit
+
+from signfold.biophysics import (
+    AA_LIST,
+    AA_TO_IDX,
+    compute_aa_substitution_features,
+    extract_protein_3d_features,
+    within_protein_normalize,
+)
+from signfold.conformal import MondrianConformalCalibrator
+from signfold.graph_features import (
+    K_NEIGHBORS,
+    assemble_protein_node_matrix,
+    extract_knn_subgraph,
+)
+from signfold.models import SignFoldNet
+from signfold.report import build_biophysical_rationale, render_variant_html_report
+
+DEFAULT_ARTIFACT_DIR = Path(__file__).resolve().parents[2] / "artifacts" / "models"
+DEFAULT_CACHE_DIR = Path.home() / ".cache" / "signfold"
+
+
+def parse_variant_string(variant: str) -> Tuple[str, int, str]:
+    """parse standard hgvs-style short missense notation such as R201H or p.R201H."""
+    v = variant.strip()
+    if v.startswith("p."):
+        v = v[2:]
+    m = re.match(r"^([A-Za-z])(\d+)([A-Za-z])$", v)
+    if not m:
+        raise ValueError(f"invalid missense variant format '{variant}'; expected e.g. R201H")
+    ref_aa = m.group(1).upper()
+    pos = int(m.group(2))
+    alt_aa = m.group(3).upper()
+    if ref_aa not in AA_TO_IDX or alt_aa not in AA_TO_IDX:
+        raise ValueError(f"unsupported amino acid in '{variant}'; expected standard 20 amino acids")
+    if ref_aa == alt_aa:
+        raise ValueError(f"synonymous substitution '{variant}' is not a missense variant")
+    return ref_aa, pos, alt_aa
+
+
+def resolve_uniprot_and_sequence(
+    gene: Optional[str] = None,
+    uniprot_id: Optional[str] = None,
+    cache_dir: Path = DEFAULT_CACHE_DIR,
+) -> Tuple[str, str, str]:
+    """resolve human reviewed uniprot accession, canonical gene symbol, and sequence."""
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    meta_file = cache_dir / "uniprot_lookup_cache.json"
+    cache = json.loads(meta_file.read_text()) if meta_file.exists() else {}
+
+    key = f"u:{uniprot_id}" if uniprot_id else f"g:{gene}"
+    if key in cache:
+        rec = cache[key]
+        return rec["uniprot_id"], rec["gene"], rec["sequence"]
+
+    if uniprot_id:
+        q = f"accession:{uniprot_id}"
+    elif gene:
+        q = f"gene_exact:{gene} AND organism_id:9606 AND reviewed:true"
+    else:
+        raise ValueError("must provide either gene or uniprot_id")
+
+    r = requests.get(
+        "https://rest.uniprot.org/uniprotkb/search",
+        params={"query": q, "format": "tsv", "fields": "accession,gene_names,sequence", "size": 5},
+        timeout=30,
+    )
+    r.raise_for_status()
+    lines = r.text.strip().split("\n")
+    if len(lines) < 2:
+        raise ValueError(f"could not resolve uniprot entry for query '{q}'")
+    parts = lines[1].split("\t")
+    uid = parts[0].strip()
+    gsym = (parts[1].split()[0].strip() if parts[1].strip() else (gene or uid))
+    seq = parts[2].strip()
+
+    cache[key] = {"uniprot_id": uid, "gene": gsym, "sequence": seq}
+    meta_file.write_text(json.dumps(cache, indent=2))
+    return uid, gsym, seq
+
+
+def fetch_alphafold_pdb(uniprot_id: str, cache_dir: Path = DEFAULT_CACHE_DIR) -> Path:
+    """fetch and cache alphafold2 v6 (or v4 fallback) pdb structure for a uniprot accession."""
+    pdb_dir = cache_dir / "pdb"
+    pdb_dir.mkdir(parents=True, exist_ok=True)
+    for ver in ("v6", "v4"):
+        p = pdb_dir / f"AF-{uniprot_id}-F1-model_{ver}.pdb"
+        if p.exists() and p.stat().st_size > 500:
+            return p
+
+    for ver in ("v6", "v4"):
+        url = f"https://alphafold.ebi.ac.uk/files/AF-{uniprot_id}-F1-model_{ver}.pdb"
+        r = requests.get(url, headers={"User-Agent": "SignFold/0.1"}, timeout=60)
+        if r.status_code == 200 and len(r.text) > 500 and "\nATOM " in r.text:
+            out = pdb_dir / f"AF-{uniprot_id}-F1-model_{ver}.pdb"
+            out.write_text(r.text)
+            return out
+    raise FileNotFoundError(f"no alphafold2 pdb available for uniprot '{uniprot_id}'")
+
+
+class SignFoldPredictor:
+    """deployable predictor loading trained signfold-3d + gbdt + conformal checkpoints."""
+
+    def __init__(
+        self,
+        artifact_dir: str | Path = DEFAULT_ARTIFACT_DIR,
+        thermompnn_dir: Optional[str | Path] = None,
+        cache_dir: str | Path = DEFAULT_CACHE_DIR,
+        device: Optional[str] = None,
+    ):
+        self.artifact_dir = Path(artifact_dir)
+        self.cache_dir = Path(cache_dir)
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+
+        if device is None:
+            if torch.cuda.is_available():
+                self.device = torch.device("cuda")
+            elif getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+                self.device = torch.device("mps")
+            else:
+                self.device = torch.device("cpu")
+        else:
+            self.device = torch.device(device)
+
+        manifest_path = self.artifact_dir / "manifest.json"
+        if not manifest_path.exists():
+            raise FileNotFoundError(
+                f"signfold model manifest not found at {manifest_path}; run training or pass --artifact-dir"
+            )
+        self.manifest = json.loads(manifest_path.read_text())
+        self.site_cols: List[str] = self.manifest["site_cols"]
+        self.gene_cols: List[str] = self.manifest["gene_cols"]
+        self.fusion = self.manifest["fusion"]
+        self.calibrators = {
+            k: MondrianConformalCalibrator.from_dict(v)
+            for k, v in self.manifest["conformal_calibrators"].items()
+        }
+
+        # load gbdt bundle
+        self.gbdt = joblib.load(self.artifact_dir / self.manifest["gbdt_bundle"])
+
+        # load 5-fold signfold-3d ensemble checkpoints
+        self.nn_models: List[Tuple[SignFoldNet, np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = []
+        for fn in self.manifest["nn_checkpoints"]:
+            ckpt = torch.load(self.artifact_dir / fn, map_location="cpu", weights_only=False)
+            net = SignFoldNet(
+                site_scalar_dim=int(ckpt["site_scalar_dim"]),
+                gene_scalar_dim=int(ckpt["gene_scalar_dim"]),
+                use_3d_graph=True,
+                use_esm_vecs=True,
+                d_model=192,
+                dropout=0.30,
+            )
+            net.load_state_dict(ckpt["state_dict"])
+            net.to(self.device).eval()
+            self.nn_models.append((
+                net,
+                ckpt["sc_site_mean"],
+                ckpt["sc_site_scale"],
+                ckpt["sc_gene_mean"],
+                ckpt["sc_gene_scale"],
+            ))
+
+        self.thermompnn_dir = Path(thermompnn_dir) if thermompnn_dir else self._find_thermompnn_dir()
+        self._thermo_model = None
+        self._esm_tok = None
+        self._esm_model = None
+        self._esm_aa_ids = None
+
+    def _find_thermompnn_dir(self) -> Optional[Path]:
+        for cand in [
+            Path("/content/ThermoMPNN"),
+            self.cache_dir / "ThermoMPNN",
+            Path.cwd() / "ThermoMPNN",
+        ]:
+            if (cand / "models" / "thermoMPNN_default.pt").exists():
+                return cand
+        return None
+
+    def _ensure_foundation_models(self) -> None:
+        """lazily load thermompnn and esm-2 650m only when computing fresh features."""
+        if self._thermo_model is None:
+            if self.thermompnn_dir is None:
+                # clone lightweight thermompnn repo into cache automatically
+                import subprocess
+                target = self.cache_dir / "ThermoMPNN"
+                subprocess.run(
+                    ["git", "clone", "--depth", "1", "https://github.com/Kuhlman-Lab/ThermoMPNN.git", str(target)],
+                    check=True,
+                )
+                self.thermompnn_dir = target
+            if str(self.thermompnn_dir) not in sys.path:
+                sys.path.insert(0, str(self.thermompnn_dir))
+            from omegaconf import OmegaConf
+            from transfer_model import TransferModel
+
+            cfg = OmegaConf.create({
+                "platform": {"thermompnn_dir": str(self.thermompnn_dir)},
+                "model": {
+                    "hidden_dims": [64, 32],
+                    "subtract_mut": True,
+                    "num_final_layers": 2,
+                    "freeze_weights": True,
+                    "load_pretrained": True,
+                    "lightattn": True,
+                    "lr_schedule": True,
+                },
+                "decoding_order": "left-to-right",
+            })
+            tm = TransferModel(cfg)
+            ckpt = torch.load(self.thermompnn_dir / "models" / "thermoMPNN_default.pt", map_location="cpu", weights_only=False)
+            sd = ckpt["state_dict"] if "state_dict" in ckpt else ckpt
+            clean_sd = {(k[6:] if k.startswith("model.") else k): v for k, v in sd.items()}
+            tm.load_state_dict(clean_sd, strict=False)
+            self._thermo_model = tm.to(self.device).eval()
+
+        if self._esm_model is None:
+            from transformers import AutoModelForMaskedLM, AutoTokenizer
+            name = "facebook/esm2_t33_650M_UR50D"
+            self._esm_tok = AutoTokenizer.from_pretrained(name)
+            dtype = torch.bfloat16 if self.device.type == "cuda" else torch.float32
+            self._esm_model = AutoModelForMaskedLM.from_pretrained(name, torch_dtype=dtype).to(self.device).eval()
+            self._esm_aa_ids = torch.tensor(
+                [self._esm_tok.convert_tokens_to_ids(a) for a in AA_LIST],
+                device=self.device,
+                dtype=torch.long,
+            )
+
+    def predict_from_precomputed_features(
+        self,
+        site_feat_dict: Dict[str, float],
+        gene_feat_dict: Dict[str, float],
+        h_wt_site: np.ndarray,
+        dh_site: np.ndarray,
+        dh_3d: np.ndarray,
+        h_prot_mean: np.ndarray,
+        nbr_nodes: np.ndarray,
+        nbr_edges: np.ndarray,
+        nbr_mask: np.ndarray,
+        ref_aa: str,
+        pos: int,
+        alt_aa: str,
+        gene: str = "",
+        uniprot_id: str = "",
+        alpha: float = 0.10,
+    ) -> Dict[str, Any]:
+        """run calibrated hybrid signfold inference from an already extracted feature packet."""
+        x_site_raw = np.array([[float(site_feat_dict.get(c, 0.0)) for c in self.site_cols]], dtype=np.float32)
+        x_gene_raw = np.array([[float(gene_feat_dict.get(c, 0.0)) for c in self.gene_cols]], dtype=np.float32)
+        x_site_raw = np.nan_to_num(x_site_raw, nan=0.0, posinf=0.0, neginf=0.0)
+        x_gene_raw = np.nan_to_num(x_gene_raw, nan=0.0, posinf=0.0, neginf=0.0)
+
+        hw = np.asarray(h_wt_site, dtype=np.float32).reshape(1, -1)
+        dh = np.asarray(dh_site, dtype=np.float32).reshape(1, -1)
+        d3 = np.asarray(dh_3d, dtype=np.float32).reshape(1, -1)
+        hp = np.asarray(h_prot_mean, dtype=np.float32).reshape(1, -1)
+
+        # 1. gbdt branch
+        xs_gb = np.concatenate([
+            x_site_raw,
+            self.gbdt["svd_wt"].transform(hw),
+            self.gbdt["svd_dh"].transform(dh),
+            self.gbdt["svd_3d"].transform(d3),
+        ], axis=1).astype(np.float32)
+        xg_gb = np.concatenate([x_gene_raw, self.gbdt["svd_gp"].transform(hp)], axis=1).astype(np.float32)
+
+        p_path_gb = float(self.gbdt["clf_path"].predict_proba(xs_gb)[0, 1])
+        p_sl = float(self.gbdt["clf_site_lgb"].predict_proba(xs_gb)[0, 1])
+        p_sc = float(self.gbdt["clf_site_cat"].predict_proba(xs_gb)[0, 1])
+        eps = 1e-5
+        l_site_gb = 0.5 * float(logit(np.clip(p_sl, eps, 1 - eps))) + 0.5 * float(logit(np.clip(p_sc, eps, 1 - eps)))
+
+        p_gp_lr = float(self.gbdt["lr_gp"].predict_proba(self.gbdt["sc_gp"].transform(xg_gb))[0, 1])
+        p_gp_cb = float(self.gbdt["cat_gp"].predict_proba(xg_gb)[0, 1])
+        p_gene_gb = 0.5 * p_gp_lr + 0.5 * p_gp_cb
+        l_gene_gb = float(logit(np.clip(p_gene_gb, eps, 1 - eps)))
+
+        # 2. signfold-3d neural 5-fold ensemble
+        p_path_nn_list, l_site_nn_list, l_gene_nn_list = [], [], []
+        t_hw = torch.from_numpy(hw).to(self.device)
+        t_dh = torch.from_numpy(dh).to(self.device)
+        t_d3 = torch.from_numpy(d3).to(self.device)
+        t_hp = torch.from_numpy(hp).to(self.device)
+        t_nd = torch.from_numpy(np.asarray(nbr_nodes, dtype=np.float32)[None, ...]).to(self.device)
+        t_ed = torch.from_numpy(np.asarray(nbr_edges, dtype=np.float32)[None, ...]).to(self.device)
+        t_mk = torch.from_numpy(np.asarray(nbr_mask, dtype=bool)[None, ...]).to(self.device)
+        t_mp = t_nd[:, 0, :128]
+
+        with torch.inference_mode():
+            for net, sm, ss, gm, gs in self.nn_models:
+                xs_n = np.clip((x_site_raw - sm) / np.where(ss > 1e-8, ss, 1.0), -6.0, 6.0).astype(np.float32)
+                xg_n = np.clip((x_gene_raw - gm) / np.where(gs > 1e-8, gs, 1.0), -6.0, 6.0).astype(np.float32)
+                out = net({
+                    "site_scalars": torch.from_numpy(xs_n).to(self.device),
+                    "gene_scalars": torch.from_numpy(xg_n).to(self.device),
+                    "h_wt_site": t_hw,
+                    "dh_site": t_dh,
+                    "dh_3d": t_d3,
+                    "h_prot_mean": t_hp,
+                    "nbr_nodes": t_nd,
+                    "nbr_edges": t_ed,
+                    "nbr_mask": t_mk,
+                    "mpnn_site": t_mp,
+                })
+                p_path_nn_list.append(float(torch.sigmoid(out["logit_path"]).item()))
+                l_site_nn_list.append(float(out["logit_site"].item()))
+                l_gene_nn_list.append(float(out["logit_gene"].item()))
+
+        p_path_nn = float(np.mean(p_path_nn_list))
+        l_site_nn = float(np.mean(l_site_nn_list))
+        l_gene_nn = float(np.mean(l_gene_nn_list))
+
+        # 3. calibrated bayes hybrid fusion
+        sc = self.fusion["site_coef"]
+        si = self.fusion["site_intercept"]
+        fc = self.fusion["full_coef"]
+        fi = self.fusion["full_intercept"]
+
+        p_path = float(expit(0.5 * logit(np.clip(p_path_nn, eps, 1 - eps)) + 0.5 * logit(np.clip(p_path_gb, eps, 1 - eps))))
+        p_gof_site = float(expit(sc[0] * l_site_nn + sc[1] * l_site_gb + si))
+        p_gof_full = float(expit(fc[0] * l_site_nn + fc[1] * l_site_gb + fc[2] * l_gene_nn + fc[3] * l_gene_gb + fi))
+        p_gof_gene_prior = float(expit(0.5 * l_gene_nn + 0.5 * l_gene_gb))
+
+        # 4. mondrian conformal clinical safety decision
+        cal_key = f"alpha_{alpha:.2f}"
+        if cal_key not in self.calibrators:
+            cal_key = sorted(self.calibrators.keys())[0]
+        cal = self.calibrators[cal_key]
+        if p_path < 0.35:
+            call = "NEUTRAL"
+        else:
+            _, _, calls = cal.predict_sets(np.array([p_gof_full]))
+            call = calls[0]
+
+        p_neu = 1.0 - p_path
+        p_gof = p_path * p_gof_full
+        p_lof = p_path * (1.0 - p_gof_full)
+
+        rationale = build_biophysical_rationale(site_feat_dict, ref_aa, alt_aa, pos)
+
+        return {
+            "gene": gene,
+            "uniprot_id": uniprot_id,
+            "variant": f"{ref_aa}{pos}{alt_aa}",
+            "position": int(pos),
+            "ref_aa": ref_aa,
+            "alt_aa": alt_aa,
+            "p_pathogenic": round(p_path, 4),
+            "p_gof_site": round(p_gof_site, 4),
+            "p_gof_full": round(p_gof_full, 4),
+            "p_gof_gene_prior": round(p_gof_gene_prior, 4),
+            "p_neutral": round(p_neu, 4),
+            "p_lof": round(p_lof, 4),
+            "p_gof": round(p_gof, 4),
+            "conformal_alpha": float(cal.alpha),
+            "conformal_call": call,
+            "rationale": rationale,
+            "biophysics": {
+                k: round(float(site_feat_dict.get(k, 0.0)), 4)
+                for k in [
+                    "ddg_pred", "esm2_wt_llr", "resid_evol_minus_ddg_z", "rsa", "plddt",
+                    "cn8", "gnm_hinge_strain_pct", "gnm_prs_eff_pct", "pocket_concavity_pct",
+                    "allo_dh_distal", "allo_kl_distal", "mpnn_ctx_llr",
+                ]
+            },
+        }
+
+    def predict_variant(
+        self,
+        variant: str,
+        gene: Optional[str] = None,
+        uniprot_id: Optional[str] = None,
+        pdb_path: Optional[str | Path] = None,
+        sequence: Optional[str] = None,
+        alpha: float = 0.10,
+        html_out: Optional[str | Path] = None,
+    ) -> Dict[str, Any]:
+        """full end-to-end prediction for a novel missense variant from sequence + 3d pdb."""
+        ref_aa, pos, alt_aa = parse_variant_string(variant)
+        if sequence is None or (uniprot_id is None and pdb_path is None):
+            uid, gsym, seq = resolve_uniprot_and_sequence(gene=gene, uniprot_id=uniprot_id, cache_dir=self.cache_dir)
+            uniprot_id = uniprot_id or uid
+            gene = gene or gsym
+            sequence = sequence or seq
+        else:
+            gene = gene or (uniprot_id or "custom")
+            uniprot_id = uniprot_id or gene
+
+        if pos < 1 or pos > len(sequence):
+            raise ValueError(f"position {pos} outside protein length {len(sequence)}")
+        if sequence[pos - 1] != ref_aa:
+            raise ValueError(
+                f"reference mismatch at {gene} position {pos}: expected '{ref_aa}' but sequence has '{sequence[pos - 1]}'"
+            )
+
+        pdb_file = Path(pdb_path) if pdb_path else fetch_alphafold_pdb(uniprot_id, cache_dir=self.cache_dir)
+        self._ensure_foundation_models()
+
+        # 1. extract 3d geometry, shrake-rupley rsa, gnm elastic network dynamics, and contact topology
+        d3d = extract_protein_3d_features(pdb_file)
+        norm_keys = [
+            "plddt", "plddt_grad", "rsa", "rsa_shell8_mean", "cn8", "cn12", "cn8_long",
+            "hse_ratio", "dir_occlusion", "depth_to_surface", "dist_centroid_norm", "pocket_concavity",
+            "gnm_msf_slow", "gnm_hinge_strain", "gnm_prs_eff", "gnm_prs_sens",
+            "graph_clustering", "graph_closeness", "graph_betweenness", "graph_pagerank", "graph_long_range_ratio",
+        ]
+        for k in norm_keys:
+            z, pct = within_protein_normalize(d3d[k])
+            d3d[f"{k}_z"] = z
+            d3d[f"{k}_pct"] = pct
+
+        r_map = {int(r): i for i, r in enumerate(d3d["resnums"])}
+        if pos not in r_map:
+            raise ValueError(f"residue {pos} not present in pdb '{pdb_file}'")
+        ridx = r_map[pos]
+
+        # 2. run vectorized thermompnn + proteinmpnn on pdb
+        from protein_mpnn_utils import alt_parse_PDB, cat_neighbors_nodes, gather_nodes, tied_featurize
+        from transfer_model import ALPHABET
+
+        mut_pdb = alt_parse_PDB(str(pdb_file), "A")
+        pdb_dict = mut_pdb[0]
+        L_pdb = len(pdb_dict["seq"])
+        tf_out = tied_featurize([pdb_dict], self.device, None, None, None, None, None, None, ca_only=False)
+        X, S, mask, _, chain_M, chain_enc = tf_out[0], tf_out[1], tf_out[2], tf_out[3], tf_out[4], tf_out[5]
+        residue_idx = tf_out[12]
+
+        pm = self._thermo_model.prot_mpnn
+        with torch.inference_mode():
+            all_hid, mpnn_emb_s, _ = pm(X, S, mask, chain_M, residue_idx, chain_enc, None)
+            mpnn_hid = torch.cat(all_hid[:self._thermo_model.num_final_layers], dim=-1)
+            lin_all = torch.cat([mpnn_hid[0], mpnn_emb_s[0]], dim=-1)
+            if self._thermo_model.lightattn:
+                x_in = lin_all.unsqueeze(-1)
+                o = self._thermo_model.light_attention.dropout(self._thermo_model.light_attention.feature_convolution(x_in))
+                att = self._thermo_model.light_attention.attention_convolution(x_in)
+                lin_all = (o * self._thermo_model.light_attention.softmax(att)).squeeze(-1)
+            raw_ddg = self._thermo_model.ddg_out(self._thermo_model.both_out(lin_all).unsqueeze(-1)).squeeze(-1)
+            wt_idx_t = S[0].long()
+            ddg_mat = (raw_ddg - raw_ddg[torch.arange(L_pdb, device=self.device), wt_idx_t].unsqueeze(-1))[:, :20].float().cpu().numpy()
+
+            E, E_idx = pm.features(X, mask, residue_idx, chain_enc)
+            h_V_enc = torch.zeros((E.shape[0], E.shape[1], E.shape[-1]), device=self.device)
+            h_E = pm.W_e(E)
+            m_att = mask.unsqueeze(-1) * gather_nodes(mask.unsqueeze(-1), E_idx).squeeze(-1)
+            for layer in pm.encoder_layers:
+                h_V_enc, h_E = layer(h_V_enc, h_E, E_idx, mask, m_att)
+
+            h_EXV_zero = cat_neighbors_nodes(h_V_enc, cat_neighbors_nodes(torch.zeros_like(h_V_enc), h_E, E_idx), E_idx)
+            h_bb = h_V_enc
+            for layer in pm.decoder_layers:
+                h_bb = layer(h_bb, h_EXV_zero, mask)
+            logp_bb = F.log_softmax(pm.W_out(h_bb)[0], dim=-1)[:, :20].float().cpu().numpy()
+
+            h_ES = cat_neighbors_nodes(pm.W_s(S), h_E, E_idx)
+            self_i = torch.arange(L_pdb, device=self.device).view(1, L_pdb, 1)
+            m_ns = (E_idx != self_i).float().unsqueeze(-1)
+            m_1d = mask.view(1, L_pdb, 1, 1)
+            h_ctx = h_V_enc
+            for layer in pm.decoder_layers:
+                h_ESV = (m_1d * m_ns) * cat_neighbors_nodes(h_ctx, h_ES, E_idx) + (m_1d * (1.0 - m_ns)) * h_EXV_zero
+                h_ctx = layer(h_ctx, h_ESV, mask)
+            logp_ctx = F.log_softmax(pm.W_out(h_ctx)[0], dim=-1)[:, :20].float().cpu().numpy()
+            mpnn_node_emb = h_V_enc[0].float().cpu().numpy()
+
+        mpnn_map = {a: i for i, a in enumerate(ALPHABET[:20])}
+        wt_i_arr = np.clip([mpnn_map.get(a, 0) for a in pdb_dict["seq"]], 0, 19)
+        ddg_site_mean = np.array([np.delete(ddg_mat[i], wt_i_arr[i]).mean() for i in range(L_pdb)], dtype=np.float32)
+        ddg_site_std = np.array([np.delete(ddg_mat[i], wt_i_arr[i]).std() for i in range(L_pdb)], dtype=np.float32)
+        ddg_site_max = np.array([np.delete(ddg_mat[i], wt_i_arr[i]).max() for i in range(L_pdb)], dtype=np.float32)
+        ddg_site_min = np.array([np.delete(ddg_mat[i], wt_i_arr[i]).min() for i in range(L_pdb)], dtype=np.float32)
+        ddg_site_fd = np.array([(np.delete(ddg_mat[i], wt_i_arr[i]) > 1.0).mean() for i in range(L_pdb)], dtype=np.float32)
+        ddg_site_fs = np.array([(np.delete(ddg_mat[i], wt_i_arr[i]) < -0.5).mean() for i in range(L_pdb)], dtype=np.float32)
+
+        p_bb = np.exp(logp_bb - np.logaddexp.reduce(logp_bb, axis=1, keepdims=True))
+        p_ctx = np.exp(logp_ctx - np.logaddexp.reduce(logp_ctx, axis=1, keepdims=True))
+        bb_ent = -(p_bb * np.log(np.clip(p_bb, 1e-12, 1.0))).sum(axis=1).astype(np.float32)
+        ctx_ent = -(p_ctx * np.log(np.clip(p_ctx, 1e-12, 1.0))).sum(axis=1).astype(np.float32)
+        bb_wt_lp = logp_bb[np.arange(L_pdb), wt_i_arr].astype(np.float32)
+        ctx_wt_lp = logp_ctx[np.arange(L_pdb), wt_i_arr].astype(np.float32)
+
+        ddg_shell8 = ddg_site_mean.copy()
+        tree_ca = cKDTree(d3d["CA"])
+        for i, js in enumerate(tree_ca.query_ball_tree(tree_ca, r=8.0)):
+            other = [j for j in js if j != i and j < L_pdb]
+            if other and i < L_pdb:
+                ddg_shell8[i] = float(ddg_site_mean[other].mean())
+
+        dsm_z, dsm_pct = within_protein_normalize(ddg_site_mean)
+        ds8_z, ds8_pct = within_protein_normalize(ddg_shell8)
+        bbe_z, bbe_pct = within_protein_normalize(bb_ent)
+        ctxe_z, ctxe_pct = within_protein_normalize(ctx_ent)
+
+        dstab = {
+            "resnums": d3d["resnums"][:L_pdb],
+            "mpnn_emb": mpnn_node_emb,
+            "ddg_site_mean": ddg_site_mean,
+            "ddg_site_frac_destab": ddg_site_fd,
+            "bb_entropy": bb_ent,
+            "ctx_entropy": ctx_ent,
+        }
+        r3, ca3, cb3, frames3, node_feats3 = assemble_protein_node_matrix(d3d, dstab)
+        nbr_nodes, nbr_edges, nbr_mask = extract_knn_subgraph(
+            ridx, r3, ca3, cb3, frames3, node_feats3, cKDTree(cb3), k=K_NEIGHBORS
+        )
+
+        # 3. run esm-2 matched-context wt + mutant alloperturb-3d
+        L_seq = len(sequence)
+        w0 = 0 if L_seq <= 512 else max(0, min(L_seq - 512, int(round((pos - 1 - 256) / 256) * 256)))
+        w1 = min(L_seq, w0 + 512)
+        wt_sub = sequence[w0:w1]
+        lp_i = pos - 1 - w0
+        mut_sub = wt_sub[:lp_i] + alt_aa + wt_sub[lp_i + 1:]
+
+        with torch.inference_mode():
+            enc = self._esm_tok([wt_sub, mut_sub], return_tensors="pt", padding=True, add_special_tokens=True)
+            enc = {k: v.to(self.device) for k, v in enc.items()}
+            out = self._esm_model(**enc, output_hidden_states=True)
+            Lw = len(wt_sub)
+            h_wt = out.hidden_states[-1][0, 1:1 + Lw].float()
+            h_mut = out.hidden_states[-1][1, 1:1 + Lw].float()
+            lp_wt = F.log_softmax(out.logits[0, 1:1 + Lw].index_select(-1, self._esm_aa_ids).float(), dim=-1)
+            lp_mut = F.log_softmax(out.logits[1, 1:1 + Lw].index_select(-1, self._esm_aa_ids).float(), dim=-1)
+
+        p_wt = torch.exp(lp_wt)
+        h_prot_mean = h_wt.mean(dim=0).cpu().numpy()
+        dh = h_mut - h_wt
+        dh_norms = torch.linalg.norm(dh, dim=-1)
+        kl_vec = (p_wt * (lp_wt - lp_mut)).sum(dim=-1).clamp(min=0.0)
+
+        ri_e, ai_e = AA_TO_IDX[ref_aa], AA_TO_IDX[alt_aa]
+        wt_ids_w = torch.tensor([AA_TO_IDX.get(a, 0) for a in wt_sub], device=self.device)
+        wt_lp_self = lp_wt[torch.arange(Lw, device=self.device), wt_ids_w]
+        site_mean_llr_all = ((lp_wt.sum(dim=-1) - wt_lp_self) / 19.0) - wt_lp_self
+        ent_wt = -(p_wt * lp_wt).sum(dim=-1)
+
+        all_llr_mat = lp_wt - wt_lp_self.unsqueeze(-1)
+        win_llr_med = float(all_llr_mat.median().item())
+        win_llr_std = max(float(all_llr_mat.std().item()), 0.1)
+        sm_np = site_mean_llr_all.cpu().numpy()
+        en_np = ent_wt.cpu().numpy()
+        sm_z, sm_pct = within_protein_normalize(sm_np)
+        en_z, en_pct = within_protein_normalize(en_np)
+
+        # 3d distance matrix inside window
+        ca_map = {int(r): xyz for r, xyz in zip(d3d["resnums"], d3d["CA"])}
+        coords = np.full((Lw, 3), np.nan, dtype=np.float32)
+        for k in range(Lw):
+            if (w0 + k + 1) in ca_map:
+                coords[k] = ca_map[w0 + k + 1]
+        vc = torch.tensor(~np.isnan(coords[:, 0]), device=self.device)
+        ct = torch.tensor(np.nan_to_num(coords), device=self.device)
+        dmat = torch.where(vc.unsqueeze(0) & vc.unsqueeze(1), torch.cdist(ct, ct), torch.full((Lw, Lw), 1e6, device=self.device))
+        d_row = dmat[lp_i]
+        s_sep = (torch.arange(Lw, device=self.device) - lp_i).abs()
+
+        def smean(t, m):
+            return float(t[m].mean().item()) if bool(m.any().item()) else 0.0
+
+        def smax(t, m):
+            return float(t[m].max().item()) if bool(m.any().item()) else 0.0
+
+        m_sl = (s_sep >= 1) & (s_sep <= 5)
+        m_3d8 = (d_row < 8.0) & (s_sep > 5)
+        m_3d10 = (d_row < 10.0) & (s_sep >= 1)
+        m_3d16 = (d_row >= 8.0) & (d_row < 16.0) & (s_sep >= 1)
+        m_dist = (d_row >= 16.0) & (d_row < 1e5)
+
+        dh_site_norm = float(dh_norms[lp_i].item())
+        dh_seq_local = smean(dh_norms, m_sl)
+        dh_3d8 = smean(dh_norms, m_3d8)
+        dh_distal = smean(dh_norms, m_dist)
+        kl_seq_local = smean(kl_vec, m_sl)
+        kl_distal = smean(kl_vec, m_dist)
+        dh_3d_vec = (dh[m_3d10].mean(dim=0) if bool(m_3d10.any().item()) else dh[lp_i]).cpu().numpy()
+
+        # assemble full site & gene feature dicts matching training schema
+        site_feat: Dict[str, float] = {}
+        for k, arr in d3d.items():
+            if isinstance(arr, np.ndarray) and arr.ndim == 1 and len(arr) == len(d3d["resnums"]) and np.issubdtype(arr.dtype, np.number):
+                site_feat[k] = float(arr[ridx])
+        aa_f = compute_aa_substitution_features(ref_aa, alt_aa)
+        site_feat.update(aa_f)
+
+        rsa_v, cn8_v = site_feat["rsa"], site_feat["cn8"]
+        site_feat["inter_steric_clash"] = aa_f["aa_vol_delta"] * cn8_v
+        site_feat["inter_core_to_polar"] = float(rsa_v < 0.15) * max(0.0, -aa_f["aa_hydro_delta"])
+        site_feat["inter_core_charge_gain"] = float(rsa_v < 0.15) * aa_f["aa_charge_gain"]
+        site_feat["inter_surface_charge_rev"] = float(rsa_v > 0.25) * aa_f["aa_charge_reversal"]
+        site_feat["inter_pro_in_helix"] = aa_f["aa_to_pro"] * site_feat["is_helix"]
+        site_feat["inter_gly_in_helix"] = aa_f["aa_to_gly"] * site_feat["is_helix"]
+        site_feat["inter_surf_cys_change"] = float(rsa_v > 0.20) * (aa_f["aa_to_cys"] + aa_f["aa_from_cys"])
+        site_feat["inter_hinge_charge_change"] = site_feat["gnm_hinge_strain_pct"] * aa_f["aa_charge_abs_delta"]
+        site_feat["inter_pocket_vol_change"] = site_feat["pocket_concavity_pct"] * aa_f["aa_vol_abs_delta"]
+
+        # stability features
+        ai_m, ri_m = mpnn_map[alt_aa], mpnn_map[ref_aa]
+        ddg_v = float(ddg_mat[ridx, ai_m])
+        all_ddg = ddg_mat.ravel()
+        p_med = float(np.median(all_ddg))
+        q75, q25 = np.percentile(all_ddg, [75, 25])
+        p_sc = max((q75 - q25) / 1.349, float(np.std(all_ddg)), 0.1)
+        ctx_llr_flat = (logp_ctx - ctx_wt_lp[:, None]).ravel()
+        bb_llr = float(logp_bb[ridx, ai_m] - logp_bb[ridx, ri_m])
+        ctx_llr = float(logp_ctx[ridx, ai_m] - logp_ctx[ridx, ri_m])
+
+        site_feat.update({
+            "ddg_pred": ddg_v,
+            "ddg_abs": abs(ddg_v),
+            "ddg_is_destab": float(ddg_v > 1.0),
+            "ddg_is_mild": float(abs(ddg_v) <= 0.75),
+            "ddg_rel_site": ddg_v - float(ddg_site_mean[ridx]),
+            "ddg_rank_site": float((ddg_mat[ridx] < ddg_v).mean()),
+            "ddg_z_prot": float(np.clip((ddg_v - p_med) / p_sc, -6.0, 6.0)),
+            "mpnn_bb_llr": bb_llr,
+            "mpnn_ctx_llr": ctx_llr,
+            "mpnn_ctx_llr_z_prot": float(np.clip((ctx_llr - float(np.median(ctx_llr_flat))) / max(float(np.std(ctx_llr_flat)), 0.1), -6.0, 6.0)),
+            "mpnn_bb_alt_prob": float(np.exp(logp_bb[ridx, ai_m])),
+            "mpnn_ctx_alt_prob": float(np.exp(logp_ctx[ridx, ai_m])),
+            "mpnn_ctx_minus_bb_llr": ctx_llr - bb_llr,
+            "ddg_site_mean": float(ddg_site_mean[ridx]),
+            "ddg_site_std": float(ddg_site_std[ridx]),
+            "ddg_site_max": float(ddg_site_max[ridx]),
+            "ddg_site_min": float(ddg_site_min[ridx]),
+            "ddg_site_frac_destab": float(ddg_site_fd[ridx]),
+            "ddg_site_frac_stab": float(ddg_site_fs[ridx]),
+            "ddg_shell8_mean": float(ddg_shell8[ridx]),
+            "ddg_site_mean_z": float(dsm_z[ridx]),
+            "ddg_site_mean_pct": float(dsm_pct[ridx]),
+            "ddg_shell8_z": float(ds8_z[ridx]),
+            "ddg_shell8_pct": float(ds8_pct[ridx]),
+            "bb_wt_logp": float(bb_wt_lp[ridx]),
+            "bb_entropy": float(bb_ent[ridx]),
+            "bb_ent_z": float(bbe_z[ridx]),
+            "bb_ent_pct": float(bbe_pct[ridx]),
+            "ctx_wt_logp": float(ctx_wt_lp[ridx]),
+            "ctx_entropy": float(ctx_ent[ridx]),
+            "ctx_ent_z": float(ctxe_z[ridx]),
+            "ctx_ent_pct": float(ctxe_pct[ridx]),
+        })
+
+        wt_llr = float((lp_wt[lp_i, ai_e] - lp_wt[lp_i, ri_e]).item())
+        mut_ctx_llr = float((lp_mut[lp_i, ai_e] - lp_mut[lp_i, ri_e]).item())
+        wt_rank = float((lp_wt[lp_i] > lp_wt[lp_i, ri_e]).sum().item() + 1)
+        alt_rank = float((lp_wt[lp_i] > lp_wt[lp_i, ai_e]).sum().item() + 1)
+        evol_sh8 = smean(site_mean_llr_all, (d_row < 8.0) & (s_sep >= 1))
+
+        site_feat.update({
+            "esm2_wt_llr": wt_llr,
+            "esm2_mut_ctx_llr": mut_ctx_llr,
+            "esm2_llr_asym": mut_ctx_llr - wt_llr,
+            "esm2_wt_logp": float(lp_wt[lp_i, ri_e].item()),
+            "esm2_alt_logp": float(lp_wt[lp_i, ai_e].item()),
+            "esm2_wt_prob": float(p_wt[lp_i, ri_e].item()),
+            "esm2_alt_prob": float(p_wt[lp_i, ai_e].item()),
+            "esm2_top1_prob": float(p_wt[lp_i].max().item()),
+            "esm2_wt_rank": wt_rank,
+            "esm2_alt_rank": alt_rank,
+            "esm2_is_wt_consensus": float(wt_rank == 1.0),
+            "esm2_to_consensus": float(alt_rank == 1.0),
+            "esm2_entropy": float(en_np[lp_i]),
+            "esm2_ent_z": float(en_z[lp_i]),
+            "esm2_ent_pct": float(en_pct[lp_i]),
+            "esm2_site_mean_llr": float(sm_np[lp_i]),
+            "esm2_site_mean_z": float(sm_z[lp_i]),
+            "esm2_site_mean_pct": float(sm_pct[lp_i]),
+            "esm2_llr_rel_site": wt_llr - float(sm_np[lp_i]),
+            "esm2_llr_z_prot": float(np.clip((wt_llr - win_llr_med) / win_llr_std, -6.0, 6.0)),
+            "esm2_evol_shell8_mean": evol_sh8,
+            "esm2_ent_shell8_mean": smean(ent_wt, (d_row < 8.0) & (s_sep >= 1)),
+            "esm2_evol_site_minus_shell": float(sm_np[lp_i]) - evol_sh8,
+            "allo_dh_site_norm": dh_site_norm,
+            "allo_dh_site_rel": dh_site_norm / max(float(torch.linalg.norm(h_wt[lp_i]).item()), 1e-6),
+            "allo_site_cos": float(F.cosine_similarity(h_wt[lp_i].unsqueeze(0), h_mut[lp_i].unsqueeze(0)).item()),
+            "allo_dh_seq_local": dh_seq_local,
+            "allo_dh_3d8": dh_3d8,
+            "allo_dh_3d8_max": smax(dh_norms, m_3d8),
+            "allo_dh_3d16": smean(dh_norms, m_3d16),
+            "allo_dh_distal": dh_distal,
+            "allo_dh_distal_max": smax(dh_norms, m_dist),
+            "allo_dh_win_mean": float(dh_norms.mean().item()),
+            "allo_prop_3d8_vs_site": dh_3d8 / (dh_site_norm + 1e-6),
+            "allo_prop_distal_vs_site": dh_distal / (dh_site_norm + 1e-6),
+            "allo_prop_3d8_vs_seq": dh_3d8 / (dh_seq_local + 1e-6),
+            "allo_prop_distal_vs_seq": dh_distal / (dh_seq_local + 1e-6),
+            "allo_kl_site": float(kl_vec[lp_i].item()),
+            "allo_kl_seq_local": kl_seq_local,
+            "allo_kl_3d8": smean(kl_vec, m_3d8),
+            "allo_kl_3d16": smean(kl_vec, m_3d16),
+            "allo_kl_distal": kl_distal,
+            "allo_kl_total_other": float((kl_vec.sum() - kl_vec[lp_i]).item()),
+            "allo_kl_distal_ratio": kl_distal / (kl_seq_local + 1e-6),
+        })
+
+        # orthogonal fold-vs-function residuals
+        ev_v = -wt_llr
+        ev_vz = -site_feat["esm2_llr_z_prot"]
+        ev_sz = -site_feat["esm2_site_mean_z"]
+        ddg_z = site_feat["ddg_z_prot"]
+        mild = float(np.exp(-0.5 * (max(ddg_v, 0.0) / 1.2) ** 2))
+        site_feat.update({
+            "resid_evol_minus_ddg_z": ev_vz - ddg_z,
+            "resid_site_evol_minus_stab_z": ev_sz - site_feat["ddg_site_mean_z"],
+            "resid_evol_minus_mpnn_z": ev_vz - (-site_feat["mpnn_ctx_llr_z_prot"]),
+            "resid_evol_minus_burial_z": ev_sz - site_feat["cn8_z"],
+            "resid_evol_plus_rsa_z": ev_sz + site_feat["rsa_z"],
+            "resid_evol_minus_plddt_z": ev_sz - site_feat["plddt_z"],
+            "resid_evol_x_mild_ddg": ev_v * mild,
+            "resid_evol_over_ddg": ev_v / (max(ddg_v, 0.0) + 1.0),
+            "resid_allo_distal_minus_ddg": float(np.log1p(dh_distal)) - 0.5 * ddg_z,
+            "resid_kl_distal_minus_ddg": float(np.log1p(kl_distal * 100.0)) - 0.5 * ddg_z,
+            "resid_hinge_x_evol": site_feat["gnm_hinge_strain_pct"] * ev_v,
+            "resid_prs_x_mild_ddg": site_feat["gnm_prs_eff_pct"] * mild,
+            "resid_pocket_x_evol": site_feat["pocket_concavity_pct"] * ev_v,
+            "resid_betweenness_x_mild_ddg": site_feat["graph_betweenness_pct"] * mild,
+            "resid_surf_cys_x_evol": site_feat["inter_surf_cys_change"] * ev_v,
+            "resid_charge_rev_x_mild": site_feat["aa_charge_reversal"] * mild,
+        })
+
+        gene_feat = {
+            "protein_len": float(L_seq),
+            "prot_len": float(L_seq),
+            "prot_plddt_mean": float(np.mean(d3d["plddt"])),
+            "prot_plddt_std": float(np.std(d3d["plddt"])),
+            "prot_frac_disordered": float(np.mean(d3d["plddt"] < 50.0)),
+            "prot_frac_high_conf": float(np.mean(d3d["plddt"] > 90.0)),
+            "prot_rsa_mean": float(np.mean(d3d["rsa"])),
+            "prot_frac_buried": float(np.mean(d3d["rsa"] < 0.15)),
+            "prot_cn8_mean": float(np.mean(d3d["cn8"])),
+            "prot_helix_frac": float(np.mean(d3d["is_helix"])),
+            "prot_sheet_frac": float(np.mean(d3d["is_sheet"])),
+            "prot_coil_frac": float(np.mean(d3d["is_coil"])),
+            "prot_gnm_msf_mean": float(np.mean(d3d["gnm_msf_slow"])),
+            "prot_gnm_hinge_std": float(np.std(d3d["gnm_hinge_strain"])),
+            "prot_betweenness_max": float(np.max(d3d["graph_betweenness"])),
+            "prot_long_range_mean": float(np.mean(d3d["graph_long_range_ratio"])),
+            "prot_ddg_mean": float(ddg_site_mean.mean()),
+            "prot_ddg_frac_destab": float(ddg_site_fd.mean()),
+            "prot_bb_ent_mean": float(bb_ent.mean()),
+            "prot_esm2_ent_mean": float(en_np.mean()),
+            "prot_esm2_llr_mean": float(sm_np.mean()),
+        }
+
+        res = self.predict_from_precomputed_features(
+            site_feat_dict=site_feat,
+            gene_feat_dict=gene_feat,
+            h_wt_site=h_wt[lp_i].cpu().numpy(),
+            dh_site=dh[lp_i].cpu().numpy(),
+            dh_3d=dh_3d_vec,
+            h_prot_mean=h_prot_mean,
+            nbr_nodes=nbr_nodes,
+            nbr_edges=nbr_edges,
+            nbr_mask=nbr_mask,
+            ref_aa=ref_aa,
+            pos=pos,
+            alt_aa=alt_aa,
+            gene=gene,
+            uniprot_id=uniprot_id,
+            alpha=alpha,
+        )
+
+        if html_out is not None:
+            render_variant_html_report(res, pdb_file.read_text(), html_out)
+            res["html_report"] = str(html_out)
+        return res
