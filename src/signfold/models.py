@@ -254,6 +254,71 @@ class SignFoldNet(nn.Module):
         }
 
 
+class CompactSignFold3D(nn.Module):
+    """anti-overfit se(3)-invariant 3d microenvironment graph transformer.
+
+    uses compact in-fold svd-64 local esm-2 perturbation projections (192 dims
+    instead of 3,840 raw dims) plus se(3)-invariant 3d k-nn attention to prevent
+    memorization of ~1,600 training genes while maximizing biophysical generalization.
+    """
+
+    def __init__(
+        self,
+        site_scalar_dim: int,
+        svd_esm_dim: int = 192,
+        nbr_node_dim: int = 148,
+        nbr_edge_dim: int = 24,
+        d_model: int = 160,
+        dropout: float = 0.30,
+    ):
+        super().__init__()
+        self.site_enc = nn.Sequential(
+            nn.LayerNorm(site_scalar_dim),
+            nn.Linear(site_scalar_dim, d_model),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            ResidualGatedMLP(d_model, d_model, dropout=dropout),
+        )
+        self.esm_enc = nn.Sequential(
+            nn.LayerNorm(svd_esm_dim),
+            nn.Dropout(dropout),
+            nn.Linear(svd_esm_dim, d_model),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+        )
+        self.graph_3d = Local3DMicroenvironmentAttention(
+            node_in_dim=nbr_node_dim,
+            edge_in_dim=nbr_edge_dim,
+            d_model=d_model,
+            n_heads=4,
+            dropout=dropout,
+        )
+        self.fusion = nn.Sequential(
+            nn.Linear(d_model * 3, d_model),
+            nn.LayerNorm(d_model),
+            nn.SiLU(),
+            nn.Dropout(dropout),
+            ResidualGatedMLP(d_model, d_model, dropout=dropout),
+        )
+        self.site_dir_head = nn.Linear(d_model, 1)
+        self.path_head = nn.Sequential(
+            nn.Linear(d_model, d_model // 2),
+            nn.SiLU(),
+            nn.Dropout(dropout * 0.5),
+            nn.Linear(d_model // 2, 1),
+        )
+
+    def forward(self, batch: Dict[str, torch.Tensor]) -> Dict[str, torch.Tensor]:
+        h_s = self.site_enc(batch["site_scalars"])
+        h_e = self.esm_enc(batch["esm_svd"])
+        h_g = self.graph_3d(batch["nbr_nodes"], batch["nbr_edges"], batch["nbr_mask"])
+        h = self.fusion(torch.cat([h_s, h_e, h_g], dim=-1))
+        return {
+            "logit_site": self.site_dir_head(h).squeeze(-1),
+            "logit_path": self.path_head(h).squeeze(-1),
+        }
+
+
 def within_gene_pairwise_rank_loss(
     logits: torch.Tensor,
     y_dir: torch.Tensor,

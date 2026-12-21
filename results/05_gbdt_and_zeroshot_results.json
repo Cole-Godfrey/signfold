@@ -1,0 +1,494 @@
+{
+  "zero_shot_and_published": {
+    "AlphaMissense (published)": {
+      "path_auroc": 0.9205,
+      "dir_auroc_raw": 0.5762,
+      "dir_auroc_oriented": 0.5762,
+      "dir_auprc": 0.151,
+      "within_gene_mean_raw": 0.4537,
+      "within_gene_mean_oriented": 0.5463,
+      "within_gene_ge5_oriented": 0.5353,
+      "within_gene_demeaned_oriented": 0.5297,
+      "n_eval": 23573
+    },
+    "ESM-1v LLR (published)": {
+      "path_auroc": 0.8709,
+      "dir_auroc_raw": 0.4853,
+      "dir_auroc_oriented": 0.5147,
+      "dir_auprc": 0.119,
+      "within_gene_mean_raw": 0.5385,
+      "within_gene_mean_oriented": 0.5385,
+      "within_gene_ge5_oriented": 0.5616,
+      "within_gene_demeaned_oriented": 0.5355,
+      "n_eval": 23709
+    },
+    "ESM-2 LLR (published)": {
+      "path_auroc": 0.8678,
+      "dir_auroc_raw": 0.5901,
+      "dir_auroc_oriented": 0.5901,
+      "dir_auprc": 0.157,
+      "within_gene_mean_raw": 0.563,
+      "within_gene_mean_oriented": 0.563,
+      "within_gene_ge5_oriented": 0.5546,
+      "within_gene_demeaned_oriented": 0.5462,
+      "n_eval": 23709
+    },
+    "ESM-3 1.4B LLR (published)": {
+      "path_auroc": 0.8342,
+      "dir_auroc_raw": 0.5775,
+      "dir_auroc_oriented": 0.5775,
+      "dir_auprc": 0.1506,
+      "within_gene_mean_raw": 0.6176,
+      "within_gene_mean_oriented": 0.6176,
+      "within_gene_ge5_oriented": 0.5812,
+      "within_gene_demeaned_oriented": 0.5535,
+      "n_eval": 23709
+    },
+    "ESM-IF1 LLR (published)": {
+      "path_auroc": 0.7512,
+      "dir_auroc_raw": 0.5925,
+      "dir_auroc_oriented": 0.5925,
+      "dir_auprc": 0.1463,
+      "within_gene_mean_raw": 0.5965,
+      "within_gene_mean_oriented": 0.5965,
+      "within_gene_ge5_oriented": 0.5953,
+      "within_gene_demeaned_oriented": 0.5522,
+      "n_eval": 23607
+    },
+    "Evo2-1B LLR (published)": {
+      "path_auroc": 0.6908,
+      "dir_auroc_raw": 0.4502,
+      "dir_auroc_oriented": 0.5498,
+      "dir_auprc": 0.1028,
+      "within_gene_mean_raw": 0.4781,
+      "within_gene_mean_oriented": 0.5219,
+      "within_gene_ge5_oriented": 0.5244,
+      "within_gene_demeaned_oriented": 0.5032,
+      "n_eval": 23645
+    },
+    "AF2 pLDDT (published)": {
+      "path_auroc": 0.7783,
+      "dir_auroc_raw": 0.6045,
+      "dir_auroc_oriented": 0.6045,
+      "dir_auprc": 0.1409,
+      "within_gene_mean_raw": 0.6503,
+      "within_gene_mean_oriented": 0.6503,
+      "within_gene_ge5_oriented": 0.5906,
+      "within_gene_demeaned_oriented": 0.5652,
+      "n_eval": 23607
+    },
+    "Zero-Shot: ESM-2 LLR (ours, 100% len)": {
+      "path_auroc": 0.8625,
+      "dir_auroc_raw": 0.5987,
+      "dir_auroc_oriented": 0.5987,
+      "dir_auprc": 0.1572,
+      "within_gene_mean_raw": 0.5651,
+      "within_gene_mean_oriented": 0.5651,
+      "within_gene_ge5_oriented": 0.5783,
+      "within_gene_demeaned_oriented": 0.5515,
+      "n_eval": 23709
+    },
+    "Zero-Shot: ThermoMPNN -ddG (ours)": {
+      "path_auroc": 0.7439,
+      "dir_auroc_raw": 0.5719,
+      "dir_auroc_oriented": 0.5719,
+      "dir_auprc": 0.1363,
+      "within_gene_mean_raw": 0.5852,
+      "within_gene_mean_oriented": 0.5852,
+      "within_gene_ge5_oriented": 0.5946,
+      "within_gene_demeaned_oriented": 0.5585,
+      "n_eval": 23709
+    },
+    "Zero-Shot: ProteinMPNN ctx LLR (ours)": {
+      "path_auroc": 0.7652,
+      "dir_auroc_raw": 0.5704,
+      "dir_auroc_oriented": 0.5704,
+      "dir_auprc": 0.144,
+      "within_gene_mean_raw": 0.6496,
+      "within_gene_mean_oriented": 0.6496,
+      "within_gene_ge5_oriented": 0.6332,
+      "within_gene_demeaned_oriented": 0.5836,
+      "n_eval": 23709
+    },
+    "Zero-Shot: 3D-Struct GOF Index (ours!)": {
+      "path_auroc": 0.7652,
+      "dir_auroc_raw": 0.5854,
+      "dir_auroc_oriented": 0.5854,
+      "dir_auprc": 0.1461,
+      "within_gene_mean_raw": 0.6292,
+      "within_gene_mean_oriented": 0.6292,
+      "within_gene_ge5_oriented": 0.6407,
+      "within_gene_demeaned_oriented": 0.5785,
+      "n_eval": 23709
+    },
+    "Zero-Shot: Full Biophys GOF Index (ours!)": {
+      "path_auroc": 0.8625,
+      "dir_auroc_raw": 0.5819,
+      "dir_auroc_oriented": 0.5819,
+      "dir_auprc": 0.1455,
+      "within_gene_mean_raw": 0.613,
+      "within_gene_mean_oriented": 0.613,
+      "within_gene_ge5_oriented": 0.6166,
+      "within_gene_demeaned_oriented": 0.5735,
+      "n_eval": 23709
+    },
+    "gera_zero_shot": {
+      "AlphaMissense": {
+        "all": 0.5047,
+        "unseen152": 0.4486,
+        "within_gene76": 0.4676,
+        "within_gene_dm": 0.449
+      },
+      "ThermoMPNN -ddG": {
+        "all": 0.6229,
+        "unseen152": 0.6014,
+        "within_gene76": 0.5709,
+        "within_gene_dm": 0.5831
+      },
+      "ProteinMPNN ctx LLR": {
+        "all": 0.6397,
+        "unseen152": 0.6306,
+        "within_gene76": 0.5944,
+        "within_gene_dm": 0.5832
+      },
+      "ESM2 +LLR": {
+        "all": 0.5955,
+        "unseen152": 0.6177,
+        "within_gene76": 0.5891,
+        "within_gene_dm": 0.5739
+      },
+      "3D-Struct GOF Index (ours)": {
+        "all": 0.6637,
+        "unseen152": 0.6297,
+        "within_gene76": 0.599,
+        "within_gene_dm": 0.5874
+      },
+      "Full Biophys GOF Index (ours)": {
+        "all": 0.6617,
+        "unseen152": 0.6304,
+        "within_gene76": 0.6009,
+        "within_gene_dm": 0.5926
+      }
+    }
+  },
+  "gene_disjoint_cv": {
+    "JENNIE_repro (WT-mean GBDT)": {
+      "path_auroc": 0.7576,
+      "path_auprc": 0.5536,
+      "dir_auroc_pooled": 0.7392,
+      "dir_auroc_ci": [
+        0.7293,
+        0.7489
+      ],
+      "dir_auroc_fold_mean": 0.7196,
+      "dir_auroc_fold_std": 0.0839,
+      "dir_auprc": 0.2871,
+      "within_gene_mean_auroc": 0.5,
+      "within_gene_weighted_auroc": 0.5,
+      "within_gene_ge3_auroc": 0.5,
+      "within_gene_ge5_auroc": 0.5,
+      "within_gene_demeaned_auroc": 0.5103,
+      "within_gene_wilcoxon_p": NaN,
+      "gera_all_auroc": 0.8222,
+      "gera_unseen152_auroc": 0.6566,
+      "gera_within_gene_auroc": 0.5
+    },
+    "SignFold-GenePrior-2581d": {
+      "path_auroc": 0.9364,
+      "path_auprc": 0.8821,
+      "dir_auroc_pooled": 0.7621,
+      "dir_auroc_ci": [
+        0.7517,
+        0.7717
+      ],
+      "dir_auroc_fold_mean": 0.7392,
+      "dir_auroc_fold_std": 0.1163,
+      "dir_auprc": 0.3589,
+      "within_gene_mean_auroc": 0.4999,
+      "within_gene_weighted_auroc": 0.4999,
+      "within_gene_ge3_auroc": 0.4998,
+      "within_gene_ge5_auroc": 0.4997,
+      "within_gene_demeaned_auroc": 0.5702,
+      "within_gene_wilcoxon_p": 0.8413447460685429,
+      "gera_all_auroc": 0.7863,
+      "gera_unseen152_auroc": 0.6604,
+      "gera_within_gene_auroc": 0.5003
+    },
+    "SignFold-Pairwise-CondLogit": {
+      "path_auroc": 0.9364,
+      "path_auprc": 0.8821,
+      "dir_auroc_pooled": 0.5571,
+      "dir_auroc_ci": [
+        0.5465,
+        0.5677
+      ],
+      "dir_auroc_fold_mean": 0.5634,
+      "dir_auroc_fold_std": 0.0355,
+      "dir_auprc": 0.127,
+      "within_gene_mean_auroc": 0.6024,
+      "within_gene_weighted_auroc": 0.6038,
+      "within_gene_ge3_auroc": 0.5823,
+      "within_gene_ge5_auroc": 0.6407,
+      "within_gene_demeaned_auroc": 0.5547,
+      "within_gene_wilcoxon_p": 0.00032117165649610035,
+      "gera_all_auroc": 0.5776,
+      "gera_unseen152_auroc": 0.553,
+      "gera_within_gene_auroc": 0.5885
+    },
+    "SignFold-Pairwise-CatRank": {
+      "path_auroc": 0.9364,
+      "path_auprc": 0.8821,
+      "dir_auroc_pooled": 0.5849,
+      "dir_auroc_ci": [
+        0.5739,
+        0.596
+      ],
+      "dir_auroc_fold_mean": 0.5728,
+      "dir_auroc_fold_std": 0.0591,
+      "dir_auprc": 0.148,
+      "within_gene_mean_auroc": 0.6249,
+      "within_gene_weighted_auroc": 0.6255,
+      "within_gene_ge3_auroc": 0.5935,
+      "within_gene_ge5_auroc": 0.6295,
+      "within_gene_demeaned_auroc": 0.5677,
+      "within_gene_wilcoxon_p": 5.379140550024707e-05,
+      "gera_all_auroc": 0.6884,
+      "gera_unseen152_auroc": 0.6555,
+      "gera_within_gene_auroc": 0.6453
+    },
+    "SignFold-PureWithinGene-Ens": {
+      "path_auroc": 0.9364,
+      "path_auprc": 0.8821,
+      "dir_auroc_pooled": 0.5431,
+      "dir_auroc_ci": [
+        0.5326,
+        0.553
+      ],
+      "dir_auroc_fold_mean": 0.5701,
+      "dir_auroc_fold_std": 0.039,
+      "dir_auprc": 0.124,
+      "within_gene_mean_auroc": 0.6179,
+      "within_gene_weighted_auroc": 0.631,
+      "within_gene_ge3_auroc": 0.6119,
+      "within_gene_ge5_auroc": 0.6316,
+      "within_gene_demeaned_auroc": 0.5681,
+      "within_gene_wilcoxon_p": 0.00013732591310812374,
+      "gera_all_auroc": 0.6851,
+      "gera_unseen152_auroc": 0.65,
+      "gera_within_gene_auroc": 0.6118
+    },
+    "SignFold-GBDT-Site-Centered": {
+      "path_auroc": 0.9364,
+      "path_auprc": 0.8821,
+      "dir_auroc_pooled": 0.6804,
+      "dir_auroc_ci": [
+        0.6704,
+        0.6893
+      ],
+      "dir_auroc_fold_mean": 0.6956,
+      "dir_auroc_fold_std": 0.0609,
+      "dir_auprc": 0.1918,
+      "within_gene_mean_auroc": 0.6305,
+      "within_gene_weighted_auroc": 0.6452,
+      "within_gene_ge3_auroc": 0.5942,
+      "within_gene_ge5_auroc": 0.5993,
+      "within_gene_demeaned_auroc": 0.5875,
+      "within_gene_wilcoxon_p": 3.7899910594969495e-05,
+      "gera_all_auroc": 0.8019,
+      "gera_unseen152_auroc": 0.6422,
+      "gera_within_gene_auroc": 0.6392
+    },
+    "SignFold-GBDT-FullBayes": {
+      "path_auroc": 0.9364,
+      "path_auprc": 0.8821,
+      "dir_auroc_pooled": 0.7722,
+      "dir_auroc_ci": [
+        0.7625,
+        0.7806
+      ],
+      "dir_auroc_fold_mean": 0.7601,
+      "dir_auroc_fold_std": 0.1133,
+      "dir_auprc": 0.3254,
+      "within_gene_mean_auroc": 0.6352,
+      "within_gene_weighted_auroc": 0.6496,
+      "within_gene_ge3_auroc": 0.6149,
+      "within_gene_ge5_auroc": 0.6115,
+      "within_gene_demeaned_auroc": 0.5804,
+      "within_gene_wilcoxon_p": 1.1908583711537413e-05,
+      "gera_all_auroc": 0.83,
+      "gera_unseen152_auroc": 0.68,
+      "gera_within_gene_auroc": 0.6297
+    },
+    "paired_tests": {
+      "full_bayes_vs_jennie_all_dir": {
+        "auc_new": 0.7722,
+        "auc_ref": 0.7392,
+        "delta": 0.033,
+        "ci_low": 0.025,
+        "ci_high": 0.0411,
+        "p_value": 0.000999000999000999,
+        "n": 23709
+      }
+    }
+  },
+  "family_disjoint_cv": {
+    "JENNIE_repro (WT-mean GBDT)": {
+      "path_auroc": 0.6958,
+      "path_auprc": 0.4868,
+      "dir_auroc_pooled": 0.61,
+      "dir_auroc_ci": [
+        0.5986,
+        0.6213
+      ],
+      "dir_auroc_fold_mean": 0.6418,
+      "dir_auroc_fold_std": 0.0843,
+      "dir_auprc": 0.1922,
+      "within_gene_mean_auroc": 0.5,
+      "within_gene_weighted_auroc": 0.5,
+      "within_gene_ge3_auroc": 0.5,
+      "within_gene_ge5_auroc": 0.5,
+      "within_gene_demeaned_auroc": 0.5782,
+      "within_gene_wilcoxon_p": NaN,
+      "gera_all_auroc": 0.8372,
+      "gera_unseen152_auroc": 0.6537,
+      "gera_within_gene_auroc": 0.5
+    },
+    "SignFold-GenePrior-2581d": {
+      "path_auroc": 0.9297,
+      "path_auprc": 0.8648,
+      "dir_auroc_pooled": 0.6961,
+      "dir_auroc_ci": [
+        0.685,
+        0.7063
+      ],
+      "dir_auroc_fold_mean": 0.6824,
+      "dir_auroc_fold_std": 0.0707,
+      "dir_auprc": 0.2344,
+      "within_gene_mean_auroc": 0.5,
+      "within_gene_weighted_auroc": 0.5,
+      "within_gene_ge3_auroc": 0.5,
+      "within_gene_ge5_auroc": 0.5,
+      "within_gene_demeaned_auroc": 0.3876,
+      "within_gene_wilcoxon_p": NaN,
+      "gera_all_auroc": 0.7871,
+      "gera_unseen152_auroc": 0.6541,
+      "gera_within_gene_auroc": 0.5008
+    },
+    "SignFold-Pairwise-CondLogit": {
+      "path_auroc": 0.9297,
+      "path_auprc": 0.8648,
+      "dir_auroc_pooled": 0.5483,
+      "dir_auroc_ci": [
+        0.5377,
+        0.5592
+      ],
+      "dir_auroc_fold_mean": 0.5586,
+      "dir_auroc_fold_std": 0.0197,
+      "dir_auprc": 0.1291,
+      "within_gene_mean_auroc": 0.594,
+      "within_gene_weighted_auroc": 0.5958,
+      "within_gene_ge3_auroc": 0.5691,
+      "within_gene_ge5_auroc": 0.6202,
+      "within_gene_demeaned_auroc": 0.5448,
+      "within_gene_wilcoxon_p": 0.0009191640749840808,
+      "gera_all_auroc": 0.5848,
+      "gera_unseen152_auroc": 0.549,
+      "gera_within_gene_auroc": 0.5735
+    },
+    "SignFold-Pairwise-CatRank": {
+      "path_auroc": 0.9297,
+      "path_auprc": 0.8648,
+      "dir_auroc_pooled": 0.5847,
+      "dir_auroc_ci": [
+        0.5719,
+        0.5961
+      ],
+      "dir_auroc_fold_mean": 0.5897,
+      "dir_auroc_fold_std": 0.0427,
+      "dir_auprc": 0.1568,
+      "within_gene_mean_auroc": 0.6012,
+      "within_gene_weighted_auroc": 0.6135,
+      "within_gene_ge3_auroc": 0.5922,
+      "within_gene_ge5_auroc": 0.6018,
+      "within_gene_demeaned_auroc": 0.5622,
+      "within_gene_wilcoxon_p": 0.0008993628584628243,
+      "gera_all_auroc": 0.6821,
+      "gera_unseen152_auroc": 0.6343,
+      "gera_within_gene_auroc": 0.6407
+    },
+    "SignFold-PureWithinGene-Ens": {
+      "path_auroc": 0.9297,
+      "path_auprc": 0.8648,
+      "dir_auroc_pooled": 0.5438,
+      "dir_auroc_ci": [
+        0.5325,
+        0.5561
+      ],
+      "dir_auroc_fold_mean": 0.5762,
+      "dir_auroc_fold_std": 0.052,
+      "dir_auprc": 0.1408,
+      "within_gene_mean_auroc": 0.6134,
+      "within_gene_weighted_auroc": 0.6327,
+      "within_gene_ge3_auroc": 0.6115,
+      "within_gene_ge5_auroc": 0.6224,
+      "within_gene_demeaned_auroc": 0.5539,
+      "within_gene_wilcoxon_p": 0.0003927682034719237,
+      "gera_all_auroc": 0.6771,
+      "gera_unseen152_auroc": 0.6362,
+      "gera_within_gene_auroc": 0.6009
+    },
+    "SignFold-GBDT-Site-Centered": {
+      "path_auroc": 0.9297,
+      "path_auprc": 0.8648,
+      "dir_auroc_pooled": 0.5858,
+      "dir_auroc_ci": [
+        0.5735,
+        0.5976
+      ],
+      "dir_auroc_fold_mean": 0.6386,
+      "dir_auroc_fold_std": 0.0404,
+      "dir_auprc": 0.1523,
+      "within_gene_mean_auroc": 0.6239,
+      "within_gene_weighted_auroc": 0.6288,
+      "within_gene_ge3_auroc": 0.5902,
+      "within_gene_ge5_auroc": 0.5882,
+      "within_gene_demeaned_auroc": 0.5707,
+      "within_gene_wilcoxon_p": 3.677253268956197e-05,
+      "gera_all_auroc": 0.8005,
+      "gera_unseen152_auroc": 0.6544,
+      "gera_within_gene_auroc": 0.6304
+    },
+    "SignFold-GBDT-FullBayes": {
+      "path_auroc": 0.9297,
+      "path_auprc": 0.8648,
+      "dir_auroc_pooled": 0.6795,
+      "dir_auroc_ci": [
+        0.6667,
+        0.6896
+      ],
+      "dir_auroc_fold_mean": 0.7081,
+      "dir_auroc_fold_std": 0.0662,
+      "dir_auprc": 0.2144,
+      "within_gene_mean_auroc": 0.6333,
+      "within_gene_weighted_auroc": 0.6405,
+      "within_gene_ge3_auroc": 0.6062,
+      "within_gene_ge5_auroc": 0.6032,
+      "within_gene_demeaned_auroc": 0.5694,
+      "within_gene_wilcoxon_p": 1.1305259081294488e-05,
+      "gera_all_auroc": 0.8322,
+      "gera_unseen152_auroc": 0.6872,
+      "gera_within_gene_auroc": 0.6188
+    },
+    "paired_tests": {
+      "full_bayes_vs_jennie_all_dir": {
+        "auc_new": 0.6795,
+        "auc_ref": 0.61,
+        "delta": 0.0694,
+        "ci_low": 0.0589,
+        "ci_high": 0.0797,
+        "p_value": 0.000999000999000999,
+        "n": 23709
+      }
+    }
+  }
+}

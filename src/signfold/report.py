@@ -111,6 +111,7 @@ def render_variant_html_report(
     alpha = float(result.get("conformal_alpha", 0.10))
 
     p_path = float(result.get("p_pathogenic", 0.0))
+    p_wg = float(result.get("p_gof_within_gene", result.get("p_gof_site", 0.5)))
     p_site = float(result.get("p_gof_site", 0.5))
     p_full = float(result.get("p_gof_full", 0.5))
     p_gene = float(result.get("p_gof_gene_prior", 0.5))
@@ -131,8 +132,8 @@ def render_variant_html_report(
 
     metrics_rows = [
         ("thermompnn folding ddg", f"{feat.get('ddg_pred', 0.0):+.2f} kcal/mol", "positive = destabilizes fold (lof bias)"),
+        ("proteinmpnn 3d inverse-folding llr", f"{feat.get('mpnn_ctx_llr', 0.0):+.2f}", "higher = 3d backbone tolerates mutant side chain (gof bias)"),
         ("esm-2 evolutionary llr", f"{feat.get('esm2_wt_llr', 0.0):.2f}", "more negative = stronger evolutionary constraint"),
-        ("fold-vs-function residual", f"{feat.get('resid_evol_minus_ddg_z', 0.0):+.2f} sd", "positive = constrained yet fold-intact (gof bias)"),
         ("relative solvent accessibility", f"{feat.get('rsa', 0.0):.2f}", "0 = buried core, >0.25 = exposed surface"),
         ("alphafold2 plddt", f"{feat.get('plddt', 0.0):.1f}", "local structural order confidence (0-100)"),
         ("8a c-beta contact density", f"{feat.get('cn8', 0.0):.0f}", "local 3d packing coordination number"),
@@ -195,8 +196,9 @@ def render_variant_html_report(
       </div>
       <div class="metric">
         <div class="muted">within-gene site gof</div>
-        <div class="val">{p_site:.3f}</div>
-        <div class="bar-bg"><div class="bar-fill" style="width:{p_site*100:.1f}%;background:#c084fc;"></div></div>
+        <div class="val">{p_wg:.3f}</div>
+        <div class="bar-bg"><div class="bar-fill" style="width:{p_wg*100:.1f}%;background:#c084fc;"></div></div>
+        <div class="muted" style="margin-top:4px;">site hybrid: {p_site:.3f}</div>
       </div>
       <div class="metric">
         <div class="muted">full bayes gof | path</div>

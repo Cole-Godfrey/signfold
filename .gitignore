@@ -17,7 +17,11 @@ data/features/
 *.ckpt
 *.h5
 *.npz
-!artifacts/models/config.json
+*.joblib
+*.cbm
+*.lgb.txt
+*.lgb.json
+!artifacts/models/manifest.json
 !results/**/*.json
 !results/**/*.csv
 !results/**/*.md

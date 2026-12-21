@@ -1,0 +1,14 @@
+{
+  "n_proteins": 2961,
+  "n_proteins_with_pdb": 2636,
+  "n_glof_total": 112399,
+  "n_glof_seq_match": 103497,
+  "n_glof_seq_and_pdb": 81382,
+  "n_glof_gof_aligned": 2729,
+  "n_glof_lof_aligned": 20981,
+  "n_glof_neutral_aligned": 57672,
+  "n_glof_bidir_genes": 96,
+  "n_gera_aligned": 3691,
+  "n_gera_unseen_gene_aligned": 458,
+  "n_dms_rows": 60234
+}

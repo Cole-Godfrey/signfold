@@ -37,7 +37,7 @@ from signfold.graph_features import (
     assemble_protein_node_matrix,
     extract_knn_subgraph,
 )
-from signfold.models import SignFoldNet
+from signfold.models import CompactSignFold3D, SignFoldNet
 from signfold.report import build_biophysical_rationale, render_variant_html_report
 
 DEFAULT_ARTIFACT_DIR = Path(__file__).resolve().parents[2] / "artifacts" / "models"
@@ -122,6 +122,30 @@ def fetch_alphafold_pdb(uniprot_id: str, cache_dir: Path = DEFAULT_CACHE_DIR) ->
     raise FileNotFoundError(f"no alphafold2 pdb available for uniprot '{uniprot_id}'")
 
 
+class _LGBMJsonForest:
+    """pure-python/numpy lightgbm binary tree evaluator avoiding macos libomp collisions."""
+
+    def __init__(self, json_path: Path):
+        data = json.loads(json_path.read_text())
+        self.trees = [t["tree_structure"] for t in data["tree_info"]]
+
+    @staticmethod
+    def _eval_tree(node: Dict[str, Any], row: np.ndarray) -> float:
+        while "leaf_value" not in node:
+            v = float(row[node["split_feature"]])
+            if np.isnan(v):
+                go_left = bool(node.get("default_left", True))
+            else:
+                go_left = v <= float(node["threshold"])
+            node = node["left_child"] if go_left else node["right_child"]
+        return float(node["leaf_value"])
+
+    def predict_proba_row(self, x_2d: np.ndarray) -> float:
+        row = np.asarray(x_2d, dtype=np.float64).reshape(-1)
+        margin = sum(self._eval_tree(t, row) for t in self.trees)
+        return float(expit(margin))
+
+
 class SignFoldPredictor:
     """deployable predictor loading trained signfold-3d + gbdt + conformal checkpoints."""
 
@@ -160,30 +184,75 @@ class SignFoldPredictor:
             for k, v in self.manifest["conformal_calibrators"].items()
         }
 
-        # load gbdt bundle
-        self.gbdt = joblib.load(self.artifact_dir / self.manifest["gbdt_bundle"])
+        # load gbdt + pairwise + gene-prior models (prefer zero-pickle, zero-libomp portable format)
+        self.version = str(self.manifest.get("version", "1.0"))
+        portable_dir = self.artifact_dir / self.manifest.get("portable_dir", "portable_models")
+        if portable_dir.is_dir() and (portable_dir / "linear_transforms.npz").exists():
+            from catboost import CatBoostClassifier, CatBoostRanker
 
-        # load 5-fold signfold-3d ensemble checkpoints
-        self.nn_models: List[Tuple[SignFoldNet, np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = []
-        for fn in self.manifest["nn_checkpoints"]:
-            ckpt = torch.load(self.artifact_dir / fn, map_location="cpu", weights_only=False)
-            net = SignFoldNet(
-                site_scalar_dim=int(ckpt["site_scalar_dim"]),
-                gene_scalar_dim=int(ckpt["gene_scalar_dim"]),
-                use_3d_graph=True,
-                use_esm_vecs=True,
-                d_model=192,
-                dropout=0.30,
-            )
-            net.load_state_dict(ckpt["state_dict"])
-            net.to(self.device).eval()
-            self.nn_models.append((
-                net,
-                ckpt["sc_site_mean"],
-                ckpt["sc_site_scale"],
-                ckpt["sc_gene_mean"],
-                ckpt["sc_gene_scale"],
-            ))
+            lin = np.load(portable_dir / "linear_transforms.npz", allow_pickle=False)
+            cb_site = CatBoostClassifier()
+            cb_site.load_model(str(portable_dir / "clf_site_cat.cbm"))
+            cb_rank = CatBoostRanker()
+            cb_rank.load_model(str(portable_dir / "cb_rank.cbm"))
+            cb_gp = CatBoostClassifier()
+            cb_gp.load_model(str(portable_dir / "cat_gp.cbm"))
+            self.gbdt = {
+                "portable": True,
+                "clf_path_forest": _LGBMJsonForest(portable_dir / "clf_path.lgb.json"),
+                "clf_site_lgb_forest": _LGBMJsonForest(portable_dir / "clf_site_lgb.lgb.json"),
+                "clf_site_cat": cb_site,
+                "cb_rank": cb_rank,
+                "cat_gp": cb_gp,
+                **{k: lin[k] for k in lin.files},
+            }
+        else:
+            self.gbdt = joblib.load(self.artifact_dir / self.manifest["gbdt_bundle"])
+
+        # load 5-fold 3d microenvironment neural ensemble checkpoints
+        self.nn_models: List[Dict[str, Any]] = []
+        for entry in self.manifest["nn_checkpoints"]:
+            if isinstance(entry, dict):
+                pt_path = self.artifact_dir / entry["pt"]
+                svd_path = self.artifact_dir / entry["svd"]
+                ckpt = torch.load(pt_path, map_location="cpu", weights_only=False)
+                net = CompactSignFold3D(
+                    site_scalar_dim=int(ckpt["site_scalar_dim"]),
+                    svd_esm_dim=192,
+                    d_model=160,
+                    dropout=0.32,
+                )
+                net.load_state_dict(ckpt["state_dict"])
+                net.to(self.device).eval()
+                self.nn_models.append({
+                    "kind": "compact",
+                    "net": net,
+                    "sc_site_mean": ckpt["sc_site_mean"],
+                    "sc_site_scale": ckpt["sc_site_scale"],
+                    "platt_site": ckpt["platt_site"],
+                    "platt_path": ckpt["platt_path"],
+                    "svd_pack": joblib.load(svd_path),
+                })
+            else:
+                ckpt = torch.load(self.artifact_dir / entry, map_location="cpu", weights_only=False)
+                net = SignFoldNet(
+                    site_scalar_dim=int(ckpt["site_scalar_dim"]),
+                    gene_scalar_dim=int(ckpt["gene_scalar_dim"]),
+                    use_3d_graph=True,
+                    use_esm_vecs=True,
+                    d_model=192,
+                    dropout=0.30,
+                )
+                net.load_state_dict(ckpt["state_dict"])
+                net.to(self.device).eval()
+                self.nn_models.append({
+                    "kind": "full3d",
+                    "net": net,
+                    "sc_site_mean": ckpt["sc_site_mean"],
+                    "sc_site_scale": ckpt["sc_site_scale"],
+                    "sc_gene_mean": ckpt["sc_gene_mean"],
+                    "sc_gene_scale": ckpt["sc_gene_scale"],
+                })
 
         self.thermompnn_dir = Path(thermompnn_dir) if thermompnn_dir else self._find_thermompnn_dir()
         self._thermo_model = None
@@ -282,99 +351,291 @@ class SignFoldPredictor:
         dh = np.asarray(dh_site, dtype=np.float32).reshape(1, -1)
         d3 = np.asarray(dh_3d, dtype=np.float32).reshape(1, -1)
 
-        # 1. gbdt, pairwise within-gene rankers, and 2,581-d full-spectrum gene prior
-        xs_gb = np.concatenate([
-            x_site_raw,
-            self.gbdt["svd_wt"].transform(hw),
-            self.gbdt["svd_dh"].transform(dh),
-            self.gbdt["svd_3d"].transform(d3),
-        ], axis=1).astype(np.float32)
-
+        # 1. gbdt, pairwise within-gene rankers, and gene prior
         eps = 1e-5
-        p_path_gb = float(self.gbdt["clf_path"].predict_proba(xs_gb)[0, 1])
-        p_sl = float(self.gbdt["clf_site_lgb"].predict_proba(xs_gb)[0, 1])
-        p_sc = float(self.gbdt["clf_site_cat"].predict_proba(xs_gb)[0, 1])
-        l_sl = float(logit(np.clip(p_sl, eps, 1 - eps)))
-        l_sc = float(logit(np.clip(p_sc, eps, 1 - eps)))
+        if self.version == "2.1":
+            # v2.1: full SignFoldNet 3d k-nn transformer + 2,581-d full-spectrum gene prior + strict non-negative convex bayes fusion
+            if self.gbdt.get("portable"):
+                xs_gb = np.concatenate([
+                    x_site_raw,
+                    hw @ self.gbdt["svd_wt_comp"].T,
+                    dh @ self.gbdt["svd_dh_comp"].T,
+                    d3 @ self.gbdt["svd_3d_comp"].T,
+                ], axis=1).astype(np.float32)
 
-        # within-gene pairwise experts
-        xs_pair_s = np.clip(self.gbdt["sc_pair"].transform(xs_gb), -6.0, 6.0).astype(np.float32)
-        s_pr = float((xs_pair_s @ self.gbdt["lr_pair_w"])[0])
-        s_cb = float(self.gbdt["cb_rank"].predict(xs_gb)[0])
-        s_zs = float(site_feat_dict.get("biophys_gof_index_zs", 0.0))
-        pn = self.gbdt["pair_norm"]
-        z_pr = (s_pr - pn["mu_pr"]) / pn["sd_pr"]
-        z_cb = (s_cb - pn["mu_cb"]) / pn["sd_cb"]
-        z_zs = (s_zs - pn["mu_zs"]) / pn["sd_zs"]
+                p_path_gb = self.gbdt["clf_path_forest"].predict_proba_row(xs_gb)
+                p_sl = self.gbdt["clf_site_lgb_forest"].predict_proba_row(xs_gb)
+                l_path_gb = float(logit(np.clip(p_path_gb, eps, 1 - eps)))
+                l_sl = float(logit(np.clip(p_sl, eps, 1 - eps)))
+                l_sc = float(logit(np.clip(self.gbdt["clf_site_cat"].predict_proba(xs_gb, thread_count=1)[0, 1], eps, 1 - eps)))
 
-        p_pw = float(self.gbdt["cal_pw"].predict_proba(np.array([[z_pr, z_cb, z_zs]]))[0, 1])
-        p_se = float(self.gbdt["cal_se"].predict_proba(np.array([[l_sl, l_sc, z_pr, z_cb, z_zs]]))[0, 1])
-        l_pw_gb = float(logit(np.clip(p_pw, eps, 1 - eps)))
-        l_site_gb = float(logit(np.clip(p_se, eps, 1 - eps)))
+                ps = np.where(self.gbdt["sc_pair_scale"] > 1e-8, self.gbdt["sc_pair_scale"], 1.0)
+                xs_pair_s = np.clip((xs_gb - self.gbdt["sc_pair_mean"]) / ps, -6.0, 6.0).astype(np.float32)
+                s_pr = float((xs_pair_s @ self.gbdt["lr_pair_w"])[0])
+                s_cb = float(self.gbdt["cb_rank"].predict(xs_gb, thread_count=1)[0])
+                s_zs = float(site_feat_dict.get("biophys_struct_gof_index_zs", 0.0))
 
-        # full-spectrum 2581-d gene prior
-        xg_s = np.clip(self.gbdt["sc_gp"].transform(x_gene_raw), -5.0, 5.0).astype(np.float32)
-        hp_n = hp / np.maximum(np.linalg.norm(hp, axis=1, keepdims=True), 1e-6)
-        hs_n = hs / np.maximum(np.linalg.norm(hs, axis=1, keepdims=True), 1e-6)
-        z_gp = np.concatenate([xg_s * 0.25, hp_n, hs_n], axis=1)
-        g_cb = np.concatenate([xg_s, self.gbdt["svd_gp"].transform(np.concatenate([hp_n, hs_n], axis=1))], axis=1)
-        p1 = float(self.gbdt["lr_gp_strong"].predict_proba(z_gp)[0, 1])
-        p2 = float(self.gbdt["lr_gp_med"].predict_proba(z_gp)[0, 1])
-        p3 = float(self.gbdt["cat_gp"].predict_proba(g_cb)[0, 1])
-        l_gene_gb = (
-            0.40 * float(logit(np.clip(p1, eps, 1 - eps)))
-            + 0.35 * float(logit(np.clip(p2, eps, 1 - eps)))
-            + 0.25 * float(logit(np.clip(p3, eps, 1 - eps)))
-        )
+                gs_scale = np.where(self.gbdt["sc_gp_scale"] > 1e-8, self.gbdt["sc_gp_scale"], 1.0)
+                xg_s = np.clip((x_gene_raw - self.gbdt["sc_gp_mean"]) / gs_scale, -5.0, 5.0).astype(np.float32)
+                hp_n = hp / np.maximum(np.linalg.norm(hp, axis=1, keepdims=True), 1e-6)
+                hs_n = hs / np.maximum(np.linalg.norm(hs, axis=1, keepdims=True), 1e-6)
+                z_gp = np.concatenate([xg_s * 0.25, hp_n, hs_n], axis=1)
+                g_cb = np.concatenate([xg_s, np.concatenate([hp_n, hs_n], axis=1) @ self.gbdt["svd_gp_comp"].T], axis=1)
+                p1 = float(expit((z_gp @ self.gbdt["lr_gp_strong_w"])[0] + self.gbdt["lr_gp_strong_b"][0]))
+                p2 = float(expit((z_gp @ self.gbdt["lr_gp_med_w"])[0] + self.gbdt["lr_gp_med_b"][0]))
+                p3 = float(self.gbdt["cat_gp"].predict_proba(g_cb, thread_count=1)[0, 1])
+            else:
+                xs_gb = np.concatenate([
+                    x_site_raw,
+                    self.gbdt["svd_wt"].transform(hw),
+                    self.gbdt["svd_dh"].transform(dh),
+                    self.gbdt["svd_3d"].transform(d3),
+                ], axis=1).astype(np.float32)
 
-        # 2. signfold-3d neural 5-fold ensemble
-        p_path_nn_list, l_site_nn_list, l_gene_nn_list = [], [], []
-        t_hw = torch.from_numpy(hw).to(self.device)
-        t_dh = torch.from_numpy(dh).to(self.device)
-        t_d3 = torch.from_numpy(d3).to(self.device)
-        t_hp = torch.from_numpy(hp).to(self.device)
-        t_nd = torch.from_numpy(np.asarray(nbr_nodes, dtype=np.float32)[None, ...]).to(self.device)
-        t_ed = torch.from_numpy(np.asarray(nbr_edges, dtype=np.float32)[None, ...]).to(self.device)
-        t_mk = torch.from_numpy(np.asarray(nbr_mask, dtype=bool)[None, ...]).to(self.device)
-        t_mp = t_nd[:, 0, :128]
+                l_path_gb = float(logit(np.clip(self.gbdt["clf_path"].predict_proba(xs_gb)[0, 1], eps, 1 - eps)))
+                l_sl = float(logit(np.clip(self.gbdt["clf_site_lgb"].predict_proba(xs_gb)[0, 1], eps, 1 - eps)))
+                l_sc = float(logit(np.clip(self.gbdt["clf_site_cat"].predict_proba(xs_gb)[0, 1], eps, 1 - eps)))
 
-        with torch.inference_mode():
-            for net, sm, ss, gm, gs in self.nn_models:
-                xs_n = np.clip((x_site_raw - sm) / np.where(ss > 1e-8, ss, 1.0), -6.0, 6.0).astype(np.float32)
-                xg_n = np.clip((x_gene_raw - gm) / np.where(gs > 1e-8, gs, 1.0), -6.0, 6.0).astype(np.float32)
-                out = net({
-                    "site_scalars": torch.from_numpy(xs_n).to(self.device),
-                    "gene_scalars": torch.from_numpy(xg_n).to(self.device),
-                    "h_wt_site": t_hw,
-                    "dh_site": t_dh,
-                    "dh_3d": t_d3,
-                    "h_prot_mean": t_hp,
-                    "nbr_nodes": t_nd,
-                    "nbr_edges": t_ed,
-                    "nbr_mask": t_mk,
-                    "mpnn_site": t_mp,
-                })
-                p_path_nn_list.append(float(torch.sigmoid(out["logit_path"]).item()))
-                l_site_nn_list.append(float(out["logit_site"].item()))
-                l_gene_nn_list.append(float(out["logit_gene"].item()))
+                xs_pair_s = np.clip(self.gbdt["sc_pair"].transform(xs_gb), -6.0, 6.0).astype(np.float32)
+                s_pr = float((xs_pair_s @ self.gbdt["lr_pair_w"])[0])
+                s_cb = float(self.gbdt["cb_rank"].predict(xs_gb)[0])
+                s_zs = float(site_feat_dict.get("biophys_struct_gof_index_zs", 0.0))
 
-        p_path_nn = float(np.mean(p_path_nn_list))
-        l_site_nn = float(np.mean(l_site_nn_list))
-        l_gene_nn = float(np.mean(l_gene_nn_list))
+                xg_s = np.clip(self.gbdt["sc_gp"].transform(x_gene_raw), -5.0, 5.0).astype(np.float32)
+                hp_n = hp / np.maximum(np.linalg.norm(hp, axis=1, keepdims=True), 1e-6)
+                hs_n = hs / np.maximum(np.linalg.norm(hs, axis=1, keepdims=True), 1e-6)
+                z_gp = np.concatenate([xg_s * 0.25, hp_n, hs_n], axis=1)
+                g_cb = np.concatenate([xg_s, self.gbdt["svd_gp"].transform(np.concatenate([hp_n, hs_n], axis=1))], axis=1)
+                p1 = float(self.gbdt["lr_gp_strong"].predict_proba(z_gp)[0, 1])
+                p2 = float(self.gbdt["lr_gp_med"].predict_proba(z_gp)[0, 1])
+                p3 = float(self.gbdt["cat_gp"].predict_proba(g_cb)[0, 1])
+            l_gp = (
+                0.40 * float(logit(np.clip(p1, eps, 1 - eps)))
+                + 0.35 * float(logit(np.clip(p2, eps, 1 - eps)))
+                + 0.25 * float(logit(np.clip(p3, eps, 1 - eps)))
+            )
+            p_gof_gene_prior = float(expit(l_gp))
 
-        # 3. calibrated bayes hybrid fusion
-        wc = self.fusion["wg_coef"]
-        wi = self.fusion["wg_intercept"]
-        sc = self.fusion["site_coef"]
-        si = self.fusion["site_intercept"]
-        fc = self.fusion["full_coef"]
-        fi = self.fusion["full_intercept"]
+            # 5-fold SignFoldNet 3d microenvironment neural ensemble
+            t_hw = torch.from_numpy(hw).to(self.device)
+            t_dh = torch.from_numpy(dh).to(self.device)
+            t_d3 = torch.from_numpy(d3).to(self.device)
+            t_hp = torch.from_numpy(hp).to(self.device)
+            t_nd = torch.from_numpy(np.asarray(nbr_nodes, dtype=np.float32)[None, ...]).to(self.device)
+            t_ed = torch.from_numpy(np.asarray(nbr_edges, dtype=np.float32)[None, ...]).to(self.device)
+            t_mk = torch.from_numpy(np.asarray(nbr_mask, dtype=bool)[None, ...]).to(self.device)
+            t_mp = t_nd[:, 0, :128]
 
-        p_path = float(expit(0.5 * logit(np.clip(p_path_nn, eps, 1 - eps)) + 0.5 * logit(np.clip(p_path_gb, eps, 1 - eps))))
-        p_gof_wg = float(expit(wc[0] * l_site_nn + wc[1] * l_pw_gb + wi))
-        p_gof_site = float(expit(sc[0] * l_site_nn + sc[1] * l_site_gb + sc[2] * l_pw_gb + si))
-        p_gof_full = float(expit(fc[0] * l_site_nn + fc[1] * l_site_gb + fc[2] * l_pw_gb + fc[3] * l_gene_nn + fc[4] * l_gene_gb + fi))
-        p_gof_gene_prior = float(expit(0.5 * l_gene_nn + 0.5 * l_gene_gb))
+            ls_nn_list, lp_nn_list = [], []
+            with torch.inference_mode():
+                for rec in self.nn_models:
+                    sm, ss, gm, gs = rec["sc_site_mean"], rec["sc_site_scale"], rec["sc_gene_mean"], rec["sc_gene_scale"]
+                    xs_n = np.clip((x_site_raw - sm) / np.where(ss > 1e-8, ss, 1.0), -6.0, 6.0).astype(np.float32)
+                    xg_n = np.clip((x_gene_raw - gm) / np.where(gs > 1e-8, gs, 1.0), -6.0, 6.0).astype(np.float32)
+                    out = rec["net"]({
+                        "site_scalars": torch.from_numpy(xs_n).to(self.device),
+                        "gene_scalars": torch.from_numpy(xg_n).to(self.device),
+                        "h_wt_site": t_hw,
+                        "dh_site": t_dh,
+                        "dh_3d": t_d3,
+                        "h_prot_mean": t_hp,
+                        "nbr_nodes": t_nd,
+                        "nbr_edges": t_ed,
+                        "nbr_mask": t_mk,
+                        "mpnn_site": t_mp,
+                    })
+                    ls_nn_list.append(float(out["logit_site"].item()))
+                    lp_nn_list.append(float(out["logit_path"].item()))
+
+            l_nn_s = float(np.mean(ls_nn_list))
+            l_nn_p = float(np.mean(lp_nn_list))
+
+            # strict non-negative convex hybrid fusion (zero negative sign-flips)
+            raw_vec = np.array([l_nn_s, l_sl, l_sc, s_pr, s_cb, s_zs, l_gp], dtype=np.float64)
+            mus = np.asarray(self.fusion["mus"], dtype=np.float64)
+            sds = np.asarray(self.fusion["sds"], dtype=np.float64)
+            z_vec = (raw_vec - mus) / np.maximum(sds, 1e-6)
+
+            w_wg = np.asarray(self.fusion["w_wg"], dtype=np.float64)
+            w_site = np.asarray(self.fusion["w_site"], dtype=np.float64)
+            w_full = np.asarray(self.fusion["w_full"], dtype=np.float64)
+            w_path = np.asarray(self.fusion["w_path"], dtype=np.float64)
+
+            s_wg = float(z_vec[:6] @ w_wg)
+            p_gof_wg = float(expit(float(self.fusion["aw"]) * s_wg + float(self.fusion["bw"])))
+            l_site = float(z_vec[:6] @ w_site + float(self.fusion["b_site"]))
+            p_gof_site = float(expit(l_site))
+            p_gof_full = float(expit(float(np.array([l_site, z_vec[6]]) @ w_full + float(self.fusion["b_full"]))))
+            p_path = float(expit(float(np.array([l_nn_p, l_path_gb]) @ w_path + float(self.fusion["b_path"]))))
+        elif self.version.startswith("2"):
+            xs_gb = np.concatenate([
+                x_site_raw,
+                self.gbdt["svd_hc"].transform(hw),
+                self.gbdt["svd_dh"].transform(dh),
+                self.gbdt["svd_3d"].transform(d3),
+            ], axis=1).astype(np.float32)
+
+            p_path_gb = float(self.gbdt["clf_path"].predict_proba(xs_gb)[0, 1])
+            l_path_gb = float(logit(np.clip(p_path_gb, eps, 1 - eps)))
+            l_sl = float(logit(np.clip(self.gbdt["clf_site_lgb"].predict_proba(xs_gb)[0, 1], eps, 1 - eps)))
+            l_sc = float(logit(np.clip(self.gbdt["clf_site_cat"].predict_proba(xs_gb)[0, 1], eps, 1 - eps)))
+
+            xs_pair_s = np.clip(self.gbdt["sc_pair"].transform(xs_gb), -6.0, 6.0).astype(np.float32)
+            s_pr = float((xs_pair_s @ self.gbdt["lr_pair_w"])[0])
+            s_cb = float(self.gbdt["cb_rank"].predict(xs_gb)[0])
+            s_zs = float(site_feat_dict.get("biophys_struct_gof_index_zs", 0.0))
+
+            # upgraded v2 multi-scale unseen-gene prior (rbf-svc + l2-logistic + svd-catboost)
+            gp = self.gbdt["gp_v2"]
+            xg_s = np.clip(gp["sc_g"].transform(x_gene_raw), -5.0, 5.0).astype(np.float32)
+            hp_n = hp / np.maximum(np.linalg.norm(hp, axis=1, keepdims=True), 1e-6)
+            hs_n = hs / np.maximum(np.linalg.norm(hs, axis=1, keepdims=True), 1e-6)
+            z_gp = np.concatenate([xg_s * 0.22, hp_n, hs_n * 0.55], axis=1)
+            g_cb = np.concatenate([xg_s, gp["svd_g"].transform(hp_n)], axis=1)
+            p_svm = float(gp["svm_rbf"].predict_proba(z_gp)[0, 1])
+            p_lr = float(gp["lr_l2"].predict_proba(z_gp)[0, 1])
+            p_cb = float(gp["cb_g"].predict_proba(g_cb)[0, 1])
+            l_gp = (
+                0.40 * float(logit(np.clip(p_svm, eps, 1 - eps)))
+                + 0.35 * float(logit(np.clip(p_lr, eps, 1 - eps)))
+                + 0.25 * float(logit(np.clip(p_cb, eps, 1 - eps)))
+            )
+            p_gof_gene_prior = float(expit(l_gp))
+
+            # 2. compact signfold-3d v2 5-fold ensemble with per-fold platt calibration
+            t_nd = torch.from_numpy(np.asarray(nbr_nodes, dtype=np.float32)[None, ...]).to(self.device)
+            t_ed = torch.from_numpy(np.asarray(nbr_edges, dtype=np.float32)[None, ...]).to(self.device)
+            t_mk = torch.from_numpy(np.asarray(nbr_mask, dtype=bool)[None, ...]).to(self.device)
+            ls_nn_cal, lp_nn_cal = [], []
+            with torch.inference_mode():
+                for rec in self.nn_models:
+                    sm, ss = rec["sc_site_mean"], rec["sc_site_scale"]
+                    xs_n = np.clip((x_site_raw - sm) / np.where(ss > 1e-8, ss, 1.0), -6.0, 6.0).astype(np.float32)
+                    pk = rec["svd_pack"]
+                    esm_raw = np.concatenate([
+                        pk["svd_hc"].transform(hw),
+                        pk["svd_dh"].transform(dh),
+                        pk["svd_3d"].transform(d3),
+                    ], axis=1).astype(np.float32)
+                    esm_n = np.clip(pk["sc_esm"].transform(esm_raw), -6.0, 6.0).astype(np.float32)
+                    out = rec["net"]({
+                        "site_scalars": torch.from_numpy(xs_n).to(self.device),
+                        "esm_svd": torch.from_numpy(esm_n).to(self.device),
+                        "nbr_nodes": t_nd,
+                        "nbr_edges": t_ed,
+                        "nbr_mask": t_mk,
+                    })
+                    ws, bs = rec["platt_site"]
+                    wp, bp = rec["platt_path"]
+                    ls_nn_cal.append(float(ws * out["logit_site"].item() + bs))
+                    lp_nn_cal.append(float(wp * out["logit_path"].item() + bp))
+
+            l_nn_s = float(np.mean(ls_nn_cal))
+            l_nn_p = float(np.mean(lp_nn_cal))
+
+            # 3. strict non-negative convex hybrid fusion (zero sign-flips)
+            raw_vec = np.array([l_nn_s, l_sl, l_sc, s_pr, s_cb, s_zs, l_gp], dtype=np.float64)
+            mus = np.asarray(self.fusion["mus"], dtype=np.float64)
+            sds = np.asarray(self.fusion["sds"], dtype=np.float64)
+            z_vec = (raw_vec - mus) / np.maximum(sds, 1e-6)
+
+            w_wg = np.asarray(self.fusion["w_wg"], dtype=np.float64)
+            w_site = np.asarray(self.fusion["w_site"], dtype=np.float64)
+            w_full = np.asarray(self.fusion["w_full"], dtype=np.float64)
+            w_path = np.asarray(self.fusion["w_path"], dtype=np.float64)
+
+            s_wg = float(z_vec[:6] @ w_wg)
+            p_gof_wg = float(expit(float(self.fusion["aw"]) * s_wg + float(self.fusion["bw"])))
+            l_site = float(z_vec[:6] @ w_site + float(self.fusion["b_site"]))
+            p_gof_site = float(expit(l_site))
+            p_gof_full = float(expit(float(np.array([l_site, s_wg, z_vec[6]]) @ w_full + float(self.fusion["b_full"]))))
+            p_path = float(expit(float(np.array([l_nn_p, l_path_gb]) @ w_path + float(self.fusion["b_path"]))))
+        else:
+            xs_gb = np.concatenate([
+                x_site_raw,
+                self.gbdt["svd_wt"].transform(hw),
+                self.gbdt["svd_dh"].transform(dh),
+                self.gbdt["svd_3d"].transform(d3),
+            ], axis=1).astype(np.float32)
+
+            p_path_gb = float(self.gbdt["clf_path"].predict_proba(xs_gb)[0, 1])
+            p_sl = float(self.gbdt["clf_site_lgb"].predict_proba(xs_gb)[0, 1])
+            p_sc = float(self.gbdt["clf_site_cat"].predict_proba(xs_gb)[0, 1])
+            l_sl = float(logit(np.clip(p_sl, eps, 1 - eps)))
+            l_sc = float(logit(np.clip(p_sc, eps, 1 - eps)))
+
+            xs_pair_s = np.clip(self.gbdt["sc_pair"].transform(xs_gb), -6.0, 6.0).astype(np.float32)
+            s_pr = float((xs_pair_s @ self.gbdt["lr_pair_w"])[0])
+            s_cb = float(self.gbdt["cb_rank"].predict(xs_gb)[0])
+            s_zs = float(site_feat_dict.get("biophys_gof_index_zs", 0.0))
+            pn = self.gbdt["pair_norm"]
+            z_pr = (s_pr - pn["mu_pr"]) / pn["sd_pr"]
+            z_cb = (s_cb - pn["mu_cb"]) / pn["sd_cb"]
+            z_zs = (s_zs - pn["mu_zs"]) / pn["sd_zs"]
+
+            p_pw = float(self.gbdt["cal_pw"].predict_proba(np.array([[z_pr, z_cb, z_zs]]))[0, 1])
+            p_se = float(self.gbdt["cal_se"].predict_proba(np.array([[l_sl, l_sc, z_pr, z_cb, z_zs]]))[0, 1])
+            l_pw_gb = float(logit(np.clip(p_pw, eps, 1 - eps)))
+            l_site_gb = float(logit(np.clip(p_se, eps, 1 - eps)))
+
+            xg_s = np.clip(self.gbdt["sc_gp"].transform(x_gene_raw), -5.0, 5.0).astype(np.float32)
+            hp_n = hp / np.maximum(np.linalg.norm(hp, axis=1, keepdims=True), 1e-6)
+            hs_n = hs / np.maximum(np.linalg.norm(hs, axis=1, keepdims=True), 1e-6)
+            z_gp = np.concatenate([xg_s * 0.25, hp_n, hs_n], axis=1)
+            g_cb = np.concatenate([xg_s, self.gbdt["svd_gp"].transform(np.concatenate([hp_n, hs_n], axis=1))], axis=1)
+            p1 = float(self.gbdt["lr_gp_strong"].predict_proba(z_gp)[0, 1])
+            p2 = float(self.gbdt["lr_gp_med"].predict_proba(z_gp)[0, 1])
+            p3 = float(self.gbdt["cat_gp"].predict_proba(g_cb)[0, 1])
+            l_gene_gb = (
+                0.40 * float(logit(np.clip(p1, eps, 1 - eps)))
+                + 0.35 * float(logit(np.clip(p2, eps, 1 - eps)))
+                + 0.25 * float(logit(np.clip(p3, eps, 1 - eps)))
+            )
+
+            p_path_nn_list, l_site_nn_list, l_gene_nn_list = [], [], []
+            t_hw = torch.from_numpy(hw).to(self.device)
+            t_dh = torch.from_numpy(dh).to(self.device)
+            t_d3 = torch.from_numpy(d3).to(self.device)
+            t_hp = torch.from_numpy(hp).to(self.device)
+            t_nd = torch.from_numpy(np.asarray(nbr_nodes, dtype=np.float32)[None, ...]).to(self.device)
+            t_ed = torch.from_numpy(np.asarray(nbr_edges, dtype=np.float32)[None, ...]).to(self.device)
+            t_mk = torch.from_numpy(np.asarray(nbr_mask, dtype=bool)[None, ...]).to(self.device)
+            t_mp = t_nd[:, 0, :128]
+
+            with torch.inference_mode():
+                for rec in self.nn_models:
+                    sm, ss, gm, gs = rec["sc_site_mean"], rec["sc_site_scale"], rec["sc_gene_mean"], rec["sc_gene_scale"]
+                    xs_n = np.clip((x_site_raw - sm) / np.where(ss > 1e-8, ss, 1.0), -6.0, 6.0).astype(np.float32)
+                    xg_n = np.clip((x_gene_raw - gm) / np.where(gs > 1e-8, gs, 1.0), -6.0, 6.0).astype(np.float32)
+                    out = rec["net"]({
+                        "site_scalars": torch.from_numpy(xs_n).to(self.device),
+                        "gene_scalars": torch.from_numpy(xg_n).to(self.device),
+                        "h_wt_site": t_hw,
+                        "dh_site": t_dh,
+                        "dh_3d": t_d3,
+                        "h_prot_mean": t_hp,
+                        "nbr_nodes": t_nd,
+                        "nbr_edges": t_ed,
+                        "nbr_mask": t_mk,
+                        "mpnn_site": t_mp,
+                    })
+                    p_path_nn_list.append(float(torch.sigmoid(out["logit_path"]).item()))
+                    l_site_nn_list.append(float(out["logit_site"].item()))
+                    l_gene_nn_list.append(float(out["logit_gene"].item()))
+
+            p_path_nn = float(np.mean(p_path_nn_list))
+            l_site_nn = float(np.mean(l_site_nn_list))
+            l_gene_nn = float(np.mean(l_gene_nn_list))
+
+            wc, wi = self.fusion["wg_coef"], self.fusion["wg_intercept"]
+            sc, si = self.fusion["site_coef"], self.fusion["site_intercept"]
+            fc, fi = self.fusion["full_coef"], self.fusion["full_intercept"]
+
+            p_path = float(expit(0.5 * logit(np.clip(p_path_nn, eps, 1 - eps)) + 0.5 * logit(np.clip(p_path_gb, eps, 1 - eps))))
+            p_gof_wg = float(expit(wc[0] * l_site_nn + wc[1] * l_pw_gb + wi))
+            p_gof_site = float(expit(sc[0] * l_site_nn + sc[1] * l_site_gb + sc[2] * l_pw_gb + si))
+            p_gof_full = float(expit(fc[0] * l_site_nn + fc[1] * l_site_gb + fc[2] * l_pw_gb + fc[3] * l_gene_nn + fc[4] * l_gene_gb + fi))
+            p_gof_gene_prior = float(expit(0.5 * l_gene_nn + 0.5 * l_gene_gb))
 
         # 4. mondrian conformal clinical safety decision
         cal_key = f"alpha_{alpha:.2f}"
@@ -560,7 +821,7 @@ class SignFoldPredictor:
             ridx, r3, ca3, cb3, frames3, node_feats3, cKDTree(cb3), k=K_NEIGHBORS
         )
 
-        # 3. run esm-2 matched-context wt + mutant alloperturb-3d
+        # 3. run full-length esm-2 wt profile (zero 1022-aa truncation) + matched-context mutant alloperturb-3d
         L_seq = len(sequence)
         w0 = 0 if L_seq <= 512 else max(0, min(L_seq - 512, int(round((pos - 1 - 256) / 256) * 256)))
         w1 = min(L_seq, w0 + 512)
@@ -578,9 +839,23 @@ class SignFoldPredictor:
             lp_wt = F.log_softmax(out.logits[0, 1:1 + Lw].index_select(-1, self._esm_aa_ids).float(), dim=-1)
             lp_mut = F.log_softmax(out.logits[1, 1:1 + Lw].index_select(-1, self._esm_aa_ids).float(), dim=-1)
 
+            # tile full sequence for long proteins (>512 aa) so global protein embeddings match training
+            if L_seq <= 512:
+                h_prot_mean = h_wt.mean(dim=0).cpu().numpy()
+                h_prot_std = h_wt.std(dim=0).cpu().numpy()
+            else:
+                tiles = [sequence[s:min(L_seq, s + 512)] for s in range(0, L_seq, 512)]
+                h_chunks = []
+                for t_seq in tiles:
+                    te = self._esm_tok([t_seq], return_tensors="pt", add_special_tokens=True)
+                    te = {k: v.to(self.device) for k, v in te.items()}
+                    to = self._esm_model(**te, output_hidden_states=True)
+                    h_chunks.append(to.hidden_states[-1][0, 1:1 + len(t_seq)].float())
+                h_full = torch.cat(h_chunks, dim=0)
+                h_prot_mean = h_full.mean(dim=0).cpu().numpy()
+                h_prot_std = h_full.std(dim=0).cpu().numpy()
+
         p_wt = torch.exp(lp_wt)
-        h_prot_mean = h_wt.mean(dim=0).cpu().numpy()
-        h_prot_std = h_wt.std(dim=0).cpu().numpy()
         dh = h_mut - h_wt
         dh_norms = torch.linalg.norm(dh, dim=-1)
         kl_vec = (p_wt * (lp_wt - lp_mut)).sum(dim=-1).clamp(min=0.0)

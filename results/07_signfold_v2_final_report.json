@@ -1,0 +1,787 @@
+{
+  "version": "2.1",
+  "headline_gene_disjoint": {
+    "JENNIE_repro_WT_mean": {
+      "path_auroc": 0.7576,
+      "path_auprc": 0.5536,
+      "dir_auroc": 0.7392,
+      "dir_auroc_ci": [
+        0.7292,
+        0.7489
+      ],
+      "dir_fold_mean": 0.7196,
+      "dir_fold_std": 0.0839,
+      "dir_auprc": 0.2871,
+      "dir_ece": 0.0966,
+      "wg_mean_auroc": 0.5,
+      "wg_weighted_auroc": 0.5,
+      "wg_ge3_auroc": 0.5,
+      "wg_ge5_auroc": 0.5,
+      "wg_demeaned_auroc": 0.5103,
+      "wg_wilcoxon_p": NaN,
+      "gera_all_auroc": 0.8222,
+      "gera_nonoverlap_auroc": 0.7903,
+      "gera_unseen152_auroc": 0.6566,
+      "gera_wg_mean_auroc": 0.5,
+      "gera_wg_ge5_auroc": 0.5
+    },
+    "ZeroShot_3DStruct_Index": {
+      "path_auroc": 0.7652,
+      "path_auprc": 0.6231,
+      "dir_auroc": 0.5854,
+      "dir_auroc_ci": [
+        0.5747,
+        0.5955
+      ],
+      "dir_fold_mean": 0.5772,
+      "dir_fold_std": 0.0314,
+      "dir_auprc": 0.1461,
+      "dir_ece": 0.2796,
+      "wg_mean_auroc": 0.6292,
+      "wg_weighted_auroc": 0.6449,
+      "wg_ge3_auroc": 0.6422,
+      "wg_ge5_auroc": 0.6407,
+      "wg_demeaned_auroc": 0.5824,
+      "wg_wilcoxon_p": 8.188730077379518e-05,
+      "gera_all_auroc": 0.6637,
+      "gera_nonoverlap_auroc": 0.6611,
+      "gera_unseen152_auroc": 0.6297,
+      "gera_wg_mean_auroc": 0.599,
+      "gera_wg_ge5_auroc": 0.6972
+    },
+    "SignFold_GenePrior_2581d": {
+      "path_auroc": 0.938,
+      "path_auprc": 0.8844,
+      "dir_auroc": 0.7621,
+      "dir_auroc_ci": [
+        0.7519,
+        0.7719
+      ],
+      "dir_fold_mean": 0.7392,
+      "dir_fold_std": 0.1163,
+      "dir_auprc": 0.3589,
+      "dir_ece": 0.2734,
+      "wg_mean_auroc": 0.4999,
+      "wg_weighted_auroc": 0.4999,
+      "wg_ge3_auroc": 0.4998,
+      "wg_ge5_auroc": 0.4997,
+      "wg_demeaned_auroc": 0.5702,
+      "wg_wilcoxon_p": 0.8413447460685429,
+      "gera_all_auroc": 0.7863,
+      "gera_nonoverlap_auroc": 0.7427,
+      "gera_unseen152_auroc": 0.6604,
+      "gera_wg_mean_auroc": 0.5003,
+      "gera_wg_ge5_auroc": 0.5018
+    },
+    "SignFold3D_Graph_Site": {
+      "path_auroc": 0.9242,
+      "path_auprc": 0.8583,
+      "dir_auroc": 0.5793,
+      "dir_auroc_ci": [
+        0.5667,
+        0.5922
+      ],
+      "dir_fold_mean": 0.6254,
+      "dir_fold_std": 0.0582,
+      "dir_auprc": 0.1976,
+      "dir_ece": 0.1555,
+      "wg_mean_auroc": 0.5846,
+      "wg_weighted_auroc": 0.5758,
+      "wg_ge3_auroc": 0.5538,
+      "wg_ge5_auroc": 0.55,
+      "wg_demeaned_auroc": 0.5423,
+      "wg_wilcoxon_p": 0.001185014184646915,
+      "gera_all_auroc": 0.7632,
+      "gera_nonoverlap_auroc": 0.7016,
+      "gera_unseen152_auroc": 0.6218,
+      "gera_wg_mean_auroc": 0.6004,
+      "gera_wg_ge5_auroc": 0.7205
+    },
+    "SignFold_GBDT_Site": {
+      "path_auroc": 0.9364,
+      "path_auprc": 0.8821,
+      "dir_auroc": 0.6804,
+      "dir_auroc_ci": [
+        0.6705,
+        0.69
+      ],
+      "dir_fold_mean": 0.6956,
+      "dir_fold_std": 0.0609,
+      "dir_auprc": 0.1918,
+      "dir_ece": 0.0146,
+      "wg_mean_auroc": 0.6305,
+      "wg_weighted_auroc": 0.6452,
+      "wg_ge3_auroc": 0.5942,
+      "wg_ge5_auroc": 0.5993,
+      "wg_demeaned_auroc": 0.5875,
+      "wg_wilcoxon_p": 3.7899910594969495e-05,
+      "gera_all_auroc": 0.8019,
+      "gera_nonoverlap_auroc": 0.7456,
+      "gera_unseen152_auroc": 0.6422,
+      "gera_wg_mean_auroc": 0.6392,
+      "gera_wg_ge5_auroc": 0.6835
+    },
+    "SignFold_WithinGene_Spec": {
+      "path_auroc": 0.938,
+      "path_auprc": 0.8844,
+      "dir_auroc": 0.6377,
+      "dir_auroc_ci": [
+        0.6269,
+        0.6481
+      ],
+      "dir_fold_mean": 0.6727,
+      "dir_fold_std": 0.0587,
+      "dir_auprc": 0.1643,
+      "dir_ece": 0.0093,
+      "wg_mean_auroc": 0.647,
+      "wg_weighted_auroc": 0.6517,
+      "wg_ge3_auroc": 0.6164,
+      "wg_ge5_auroc": 0.6431,
+      "wg_demeaned_auroc": 0.5908,
+      "wg_wilcoxon_p": 9.76937658707733e-06,
+      "gera_all_auroc": 0.786,
+      "gera_nonoverlap_auroc": 0.7422,
+      "gera_unseen152_auroc": 0.6614,
+      "gera_wg_mean_auroc": 0.6415,
+      "gera_wg_ge5_auroc": 0.7253
+    },
+    "SignFold_Hybrid_Site": {
+      "path_auroc": 0.938,
+      "path_auprc": 0.8844,
+      "dir_auroc": 0.6666,
+      "dir_auroc_ci": [
+        0.6566,
+        0.6765
+      ],
+      "dir_fold_mean": 0.6992,
+      "dir_fold_std": 0.0617,
+      "dir_auprc": 0.1756,
+      "dir_ece": 0.0163,
+      "wg_mean_auroc": 0.6415,
+      "wg_weighted_auroc": 0.6472,
+      "wg_ge3_auroc": 0.5919,
+      "wg_ge5_auroc": 0.6076,
+      "wg_demeaned_auroc": 0.5901,
+      "wg_wilcoxon_p": 1.1286987978603685e-05,
+      "gera_all_auroc": 0.8041,
+      "gera_nonoverlap_auroc": 0.7509,
+      "gera_unseen152_auroc": 0.6515,
+      "gera_wg_mean_auroc": 0.6575,
+      "gera_wg_ge5_auroc": 0.7007
+    },
+    "SignFold_Hybrid_FullBayes": {
+      "path_auroc": 0.938,
+      "path_auprc": 0.8844,
+      "dir_auroc": 0.7585,
+      "dir_auroc_ci": [
+        0.749,
+        0.7676
+      ],
+      "dir_fold_mean": 0.7546,
+      "dir_fold_std": 0.1102,
+      "dir_auprc": 0.3057,
+      "dir_ece": 0.0189,
+      "wg_mean_auroc": 0.6415,
+      "wg_weighted_auroc": 0.6472,
+      "wg_ge3_auroc": 0.5919,
+      "wg_ge5_auroc": 0.6076,
+      "wg_demeaned_auroc": 0.5804,
+      "wg_wilcoxon_p": 1.1286987978603685e-05,
+      "gera_all_auroc": 0.8145,
+      "gera_nonoverlap_auroc": 0.7682,
+      "gera_unseen152_auroc": 0.6668,
+      "gera_wg_mean_auroc": 0.658,
+      "gera_wg_ge5_auroc": 0.702
+    }
+  },
+  "family_disjoint": {
+    "path_auroc": 0.9297,
+    "wg_spec_dir_auroc": 0.5845,
+    "wg_spec_wg_mean_auroc": 0.6284,
+    "wg_spec_wg_ge5_auroc": 0.6159,
+    "site_dir_auroc": 0.5808,
+    "site_wg_mean_auroc": 0.6368,
+    "site_wg_ge5_auroc": 0.6119,
+    "full_dir_auroc": 0.667,
+    "full_dir_fold_mean": 0.6978,
+    "full_dir_fold_std": 0.0695,
+    "full_wg_mean_auroc": 0.6368,
+    "full_wg_ge5_auroc": 0.6119,
+    "jennie_repro_family_dir": 0.61,
+    "jennie_repro_family_path": 0.6958
+  },
+  "ablation_table": [
+    {
+      "ablation": "1. Sequence-Only (ESM2 LLR + AA chemistry)",
+      "n_features": 52,
+      "dir_auroc_unseen_genes": 0.5847,
+      "dir_auprc_unseen_genes": 0.1471,
+      "within_gene_mean_auroc": 0.5555,
+      "within_gene_ge5_auroc": 0.5408,
+      "within_gene_demeaned_auroc": 0.532
+    },
+    {
+      "ablation": "2. + 3D Geometry, RSA, GNM Dynamics & Contact Graph",
+      "n_features": 145,
+      "dir_auroc_unseen_genes": 0.6899,
+      "dir_auprc_unseen_genes": 0.2151,
+      "within_gene_mean_auroc": 0.6196,
+      "within_gene_ge5_auroc": 0.5869,
+      "within_gene_demeaned_auroc": 0.5715
+    },
+    {
+      "ablation": "3. + ThermoMPNN ddG & ProteinMPNN Inverse Folding",
+      "n_features": 177,
+      "dir_auroc_unseen_genes": 0.6892,
+      "dir_auprc_unseen_genes": 0.2084,
+      "within_gene_mean_auroc": 0.6166,
+      "within_gene_ge5_auroc": 0.5821,
+      "within_gene_demeaned_auroc": 0.5726
+    },
+    {
+      "ablation": "4. + Orthogonal Fold-vs-Function Residuals",
+      "n_features": 193,
+      "dir_auroc_unseen_genes": 0.6899,
+      "dir_auprc_unseen_genes": 0.2114,
+      "within_gene_mean_auroc": 0.6253,
+      "within_gene_ge5_auroc": 0.5817,
+      "within_gene_demeaned_auroc": 0.5732
+    },
+    {
+      "ablation": "5. + AlloPerturb-3D (3D-Shell Perturb + Epistatic KL)",
+      "n_features": 220,
+      "dir_auroc_unseen_genes": 0.6909,
+      "dir_auprc_unseen_genes": 0.212,
+      "within_gene_mean_auroc": 0.6152,
+      "within_gene_ge5_auroc": 0.5721,
+      "within_gene_demeaned_auroc": 0.5727
+    },
+    {
+      "ablation": "6. + Local/3D ESM2 Perturbation Vectors (SVD)",
+      "n_features": 322,
+      "dir_auroc_unseen_genes": 0.6981,
+      "dir_auprc_unseen_genes": 0.2153,
+      "within_gene_mean_auroc": 0.6198,
+      "within_gene_ge5_auroc": 0.6079,
+      "within_gene_demeaned_auroc": 0.5842
+    }
+  ],
+  "paired_significance": {
+    "SignFold_Full_vs_JENNIE_unseen_dir": {
+      "auc_new": 0.7585,
+      "auc_ref": 0.7392,
+      "delta": 0.0192,
+      "ci_low": 0.0115,
+      "ci_high": 0.0275,
+      "p_value": 0.000999000999000999,
+      "n": 23709
+    },
+    "SignFold_Full_vs_JENNIE_family_dir": {
+      "auc_new": 0.667,
+      "auc_ref": 0.61,
+      "delta": 0.057,
+      "ci_low": 0.0471,
+      "ci_high": 0.0666,
+      "p_value": 0.000999000999000999,
+      "n": 23709
+    },
+    "SignFold_Path_vs_JENNIE_path": {
+      "auc_new": 0.938,
+      "auc_ref": 0.7576,
+      "delta": 0.1803,
+      "ci_low": 0.1767,
+      "ci_high": 0.1839,
+      "p_value": 0.000999000999000999,
+      "n": 81377
+    },
+    "SignFold_Full_vs_AlphaMissense_Gera_unseen152": {
+      "auc_new": 0.6668,
+      "auc_ref": 0.4486,
+      "delta": 0.2182,
+      "ci_low": 0.1105,
+      "ci_high": 0.3282,
+      "p_value": 0.000999000999000999,
+      "n": 458
+    },
+    "SignFold_Full_vs_JENNIE_Gera_unseen152": {
+      "auc_new": 0.6668,
+      "auc_ref": 0.6566,
+      "delta": 0.0102,
+      "ci_low": -0.0239,
+      "ci_high": 0.041,
+      "p_value": 0.528,
+      "n": 458
+    }
+  },
+  "experimental_dms": {
+    "HXK4_HUMAN_Gersing_2022_activity": {
+      "gene": "GCK",
+      "n_total": 8570,
+      "rule": "hyperactive (>=1.20) vs dead LOF (<=0.40)",
+      "n_gof": 1731,
+      "n_lof": 3654,
+      "auroc_signfold_wg": 0.6654,
+      "auroc_signfold_site": 0.6505,
+      "auroc_3d_struct_zs": 0.7369,
+      "auroc_thermompnn_neg_ddg": 0.7039,
+      "auroc_esm2_llr": 0.8129,
+      "spearman_signfold_vs_dms": 0.2425,
+      "path_auroc_vs_dms_bin": 0.7761
+    },
+    "MK01_HUMAN_Brenan_2016": {
+      "gene": "MAPK1",
+      "n_total": 6809,
+      "rule": "top 5% (>=-6.55) vs bottom 15% (<=-9.23)",
+      "n_gof": 341,
+      "n_lof": 1022,
+      "auroc_signfold_wg": 0.4086,
+      "auroc_signfold_site": 0.4253,
+      "auroc_3d_struct_zs": 0.5429,
+      "auroc_thermompnn_neg_ddg": 0.5699,
+      "auroc_esm2_llr": 0.5671,
+      "spearman_signfold_vs_dms": -0.0482,
+      "path_auroc_vs_dms_bin": 0.627
+    },
+    "PTEN_HUMAN_Mighell_2018": {
+      "gene": "PTEN",
+      "n_total": 7260,
+      "rule": "top 5% (>=0.53) vs bottom 15% (<=-2.81)",
+      "n_gof": 363,
+      "n_lof": 1089,
+      "auroc_signfold_wg": 0.9133,
+      "auroc_signfold_site": 0.9007,
+      "auroc_3d_struct_zs": 0.8941,
+      "auroc_thermompnn_neg_ddg": 0.863,
+      "auroc_esm2_llr": 0.9,
+      "spearman_signfold_vs_dms": 0.4762,
+      "path_auroc_vs_dms_bin": 0.8545
+    },
+    "SCN5A_HUMAN_Glazer_2019": {
+      "gene": "SCN5A",
+      "n_total": 224,
+      "rule": "top 15% (>=-58.09) vs bottom 25% (<=-124.00)",
+      "n_gof": 34,
+      "n_lof": 56,
+      "auroc_signfold_wg": 0.573,
+      "auroc_signfold_site": 0.5499,
+      "auroc_3d_struct_zs": 0.469,
+      "auroc_thermompnn_neg_ddg": 0.4659,
+      "auroc_esm2_llr": 0.5578,
+      "spearman_signfold_vs_dms": 0.1365,
+      "path_auroc_vs_dms_bin": 0.5725
+    }
+  },
+  "conformal_glof_unseen": {
+    "alpha_0.05": {
+      "target_coverage": 0.95,
+      "empirical_coverage_all": 0.9476,
+      "empirical_coverage_lof": 0.9473,
+      "empirical_coverage_gof": 0.9502,
+      "singleton_rate": 0.3177,
+      "defer_rate": 0.6823,
+      "selective_accuracy": 0.8351
+    },
+    "alpha_0.10": {
+      "target_coverage": 0.9,
+      "empirical_coverage_all": 0.8953,
+      "empirical_coverage_lof": 0.8946,
+      "empirical_coverage_gof": 0.9003,
+      "singleton_rate": 0.4944,
+      "defer_rate": 0.5056,
+      "selective_accuracy": 0.7882
+    },
+    "alpha_0.15": {
+      "target_coverage": 0.85,
+      "empirical_coverage_all": 0.8467,
+      "empirical_coverage_lof": 0.8452,
+      "empirical_coverage_gof": 0.8586,
+      "singleton_rate": 0.6334,
+      "defer_rate": 0.3666,
+      "selective_accuracy": 0.758
+    },
+    "alpha_0.20": {
+      "target_coverage": 0.8,
+      "empirical_coverage_all": 0.7937,
+      "empirical_coverage_lof": 0.7927,
+      "empirical_coverage_gof": 0.8018,
+      "singleton_rate": 0.7573,
+      "defer_rate": 0.2427,
+      "selective_accuracy": 0.7277
+    }
+  },
+  "conformal_gera_unseen152": {
+    "alpha_0.05": {
+      "alpha": 0.05,
+      "target_coverage": 0.95,
+      "empirical_coverage_all": 0.8297,
+      "empirical_coverage_lof": 0.8329,
+      "empirical_coverage_gof": 0.8116,
+      "singleton_rate": 0.3865,
+      "defer_rate": 0.6135,
+      "selective_accuracy": 0.5593,
+      "selective_error": 0.4407,
+      "gof_precision_called": 0.3367,
+      "lof_precision_called": 0.8354,
+      "gof_recall_called": 0.4783,
+      "lof_recall_called": 0.1697,
+      "avg_set_size": 1.6135,
+      "q_lof": 0.24179,
+      "q_gof": 0.94011
+    },
+    "alpha_0.10": {
+      "alpha": 0.1,
+      "target_coverage": 0.9,
+      "empirical_coverage_all": 0.8166,
+      "empirical_coverage_lof": 0.8278,
+      "empirical_coverage_gof": 0.7536,
+      "singleton_rate": 0.5175,
+      "defer_rate": 0.4825,
+      "selective_accuracy": 0.6456,
+      "selective_error": 0.3544,
+      "gof_precision_called": 0.3366,
+      "lof_precision_called": 0.875,
+      "gof_recall_called": 0.4928,
+      "lof_recall_called": 0.3059,
+      "avg_set_size": 1.4825,
+      "q_lof": 0.19476,
+      "q_gof": 0.92527
+    },
+    "alpha_0.15": {
+      "alpha": 0.15,
+      "target_coverage": 0.85,
+      "empirical_coverage_all": 0.7969,
+      "empirical_coverage_lof": 0.8123,
+      "empirical_coverage_gof": 0.7101,
+      "singleton_rate": 0.6397,
+      "defer_rate": 0.3603,
+      "selective_accuracy": 0.6826,
+      "selective_error": 0.3174,
+      "gof_precision_called": 0.3364,
+      "lof_precision_called": 0.8907,
+      "gof_recall_called": 0.5362,
+      "lof_recall_called": 0.419,
+      "avg_set_size": 1.3603,
+      "q_lof": 0.17021,
+      "q_gof": 0.91083
+    },
+    "alpha_0.20": {
+      "alpha": 0.2,
+      "target_coverage": 0.8,
+      "empirical_coverage_all": 0.7598,
+      "empirical_coverage_lof": 0.7763,
+      "empirical_coverage_gof": 0.6667,
+      "singleton_rate": 0.7707,
+      "defer_rate": 0.2293,
+      "selective_accuracy": 0.6884,
+      "selective_error": 0.3116,
+      "gof_precision_called": 0.3095,
+      "lof_precision_called": 0.8987,
+      "gof_recall_called": 0.5652,
+      "lof_recall_called": 0.5244,
+      "avg_set_size": 1.2293,
+      "q_lof": 0.15139,
+      "q_gof": 0.90093
+    }
+  },
+  "bidir_spotlight_ge5": [
+    {
+      "gene": "GCK",
+      "n_gof": 5,
+      "n_lof": 109,
+      "signfold_wg_auroc": 0.8899,
+      "signfold_site_auroc": 0.8936,
+      "struct_3d_zs_auroc": 0.9413,
+      "thermompnn_neg_ddg_auroc": 0.8147,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "CLCN2",
+      "n_gof": 5,
+      "n_lof": 5,
+      "signfold_wg_auroc": 0.88,
+      "signfold_site_auroc": 0.64,
+      "struct_3d_zs_auroc": 1.0,
+      "thermompnn_neg_ddg_auroc": 1.0,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "CHRNE",
+      "n_gof": 5,
+      "n_lof": 5,
+      "signfold_wg_auroc": 0.84,
+      "signfold_site_auroc": 0.84,
+      "struct_3d_zs_auroc": 0.64,
+      "thermompnn_neg_ddg_auroc": 0.4,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "F9",
+      "n_gof": 5,
+      "n_lof": 87,
+      "signfold_wg_auroc": 0.7793,
+      "signfold_site_auroc": 0.7678,
+      "struct_3d_zs_auroc": 0.7057,
+      "thermompnn_neg_ddg_auroc": 0.6782,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "GNAO1",
+      "n_gof": 8,
+      "n_lof": 23,
+      "signfold_wg_auroc": 0.7745,
+      "signfold_site_auroc": 0.7147,
+      "struct_3d_zs_auroc": 0.7473,
+      "thermompnn_neg_ddg_auroc": 0.6223,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "HBA1",
+      "n_gof": 6,
+      "n_lof": 5,
+      "signfold_wg_auroc": 0.7667,
+      "signfold_site_auroc": 0.4,
+      "struct_3d_zs_auroc": 0.9667,
+      "thermompnn_neg_ddg_auroc": 0.9333,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "CACNA1I",
+      "n_gof": 7,
+      "n_lof": 17,
+      "signfold_wg_auroc": 0.7647,
+      "signfold_site_auroc": 0.7479,
+      "struct_3d_zs_auroc": 0.8403,
+      "thermompnn_neg_ddg_auroc": 0.8487,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "TSHR",
+      "n_gof": 11,
+      "n_lof": 14,
+      "signfold_wg_auroc": 0.7468,
+      "signfold_site_auroc": 0.7013,
+      "struct_3d_zs_auroc": 0.7208,
+      "thermompnn_neg_ddg_auroc": 0.5779,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "ABCC8",
+      "n_gof": 24,
+      "n_lof": 39,
+      "signfold_wg_auroc": 0.7457,
+      "signfold_site_auroc": 0.7703,
+      "struct_3d_zs_auroc": 0.6506,
+      "thermompnn_neg_ddg_auroc": 0.687,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "CACNA1A",
+      "n_gof": 12,
+      "n_lof": 30,
+      "signfold_wg_auroc": 0.7417,
+      "signfold_site_auroc": 0.7333,
+      "struct_3d_zs_auroc": 0.7861,
+      "thermompnn_neg_ddg_auroc": 0.6944,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "CASR",
+      "n_gof": 25,
+      "n_lof": 42,
+      "signfold_wg_auroc": 0.739,
+      "signfold_site_auroc": 0.8133,
+      "struct_3d_zs_auroc": 0.7076,
+      "thermompnn_neg_ddg_auroc": 0.5929,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "CHRNA1",
+      "n_gof": 6,
+      "n_lof": 7,
+      "signfold_wg_auroc": 0.7381,
+      "signfold_site_auroc": 0.6667,
+      "struct_3d_zs_auroc": 0.8333,
+      "thermompnn_neg_ddg_auroc": 0.7143,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "KCNJ11",
+      "n_gof": 27,
+      "n_lof": 11,
+      "signfold_wg_auroc": 0.7374,
+      "signfold_site_auroc": 0.7542,
+      "struct_3d_zs_auroc": 0.7811,
+      "thermompnn_neg_ddg_auroc": 0.798,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "SETX",
+      "n_gof": 5,
+      "n_lof": 8,
+      "signfold_wg_auroc": 0.725,
+      "signfold_site_auroc": 0.65,
+      "struct_3d_zs_auroc": 0.8,
+      "thermompnn_neg_ddg_auroc": 0.725,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "ANO5",
+      "n_gof": 5,
+      "n_lof": 12,
+      "signfold_wg_auroc": 0.7167,
+      "signfold_site_auroc": 0.75,
+      "struct_3d_zs_auroc": 0.4667,
+      "thermompnn_neg_ddg_auroc": 0.3667,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "GNAS",
+      "n_gof": 7,
+      "n_lof": 20,
+      "signfold_wg_auroc": 0.6714,
+      "signfold_site_auroc": 0.6214,
+      "struct_3d_zs_auroc": 0.7929,
+      "thermompnn_neg_ddg_auroc": 0.7071,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "PRPS1",
+      "n_gof": 8,
+      "n_lof": 17,
+      "signfold_wg_auroc": 0.6397,
+      "signfold_site_auroc": 0.6618,
+      "struct_3d_zs_auroc": 0.5515,
+      "thermompnn_neg_ddg_auroc": 0.6985,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "RET",
+      "n_gof": 42,
+      "n_lof": 7,
+      "signfold_wg_auroc": 0.6054,
+      "signfold_site_auroc": 0.5646,
+      "struct_3d_zs_auroc": 0.7619,
+      "thermompnn_neg_ddg_auroc": 0.8027,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "FLNA",
+      "n_gof": 11,
+      "n_lof": 10,
+      "signfold_wg_auroc": 0.5545,
+      "signfold_site_auroc": 0.5273,
+      "struct_3d_zs_auroc": 0.5364,
+      "thermompnn_neg_ddg_auroc": 0.4364,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "APOA1",
+      "n_gof": 5,
+      "n_lof": 7,
+      "signfold_wg_auroc": 0.4,
+      "signfold_site_auroc": 0.2857,
+      "struct_3d_zs_auroc": 0.3714,
+      "thermompnn_neg_ddg_auroc": 0.1714,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "STAT1",
+      "n_gof": 23,
+      "n_lof": 5,
+      "signfold_wg_auroc": 0.4,
+      "signfold_site_auroc": 0.3304,
+      "struct_3d_zs_auroc": 0.2957,
+      "thermompnn_neg_ddg_auroc": 0.4,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "GABRB3",
+      "n_gof": 10,
+      "n_lof": 9,
+      "signfold_wg_auroc": 0.3667,
+      "signfold_site_auroc": 0.5222,
+      "struct_3d_zs_auroc": 0.2778,
+      "thermompnn_neg_ddg_auroc": 0.2889,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "KCNQ2",
+      "n_gof": 5,
+      "n_lof": 151,
+      "signfold_wg_auroc": 0.3616,
+      "signfold_site_auroc": 0.3921,
+      "struct_3d_zs_auroc": 0.4252,
+      "thermompnn_neg_ddg_auroc": 0.4543,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "FGFR2",
+      "n_gof": 63,
+      "n_lof": 6,
+      "signfold_wg_auroc": 0.3492,
+      "signfold_site_auroc": 0.2989,
+      "struct_3d_zs_auroc": 0.418,
+      "thermompnn_neg_ddg_auroc": 0.3386,
+      "jennie_repro_auroc": 0.5
+    },
+    {
+      "gene": "FN1",
+      "n_gof": 5,
+      "n_lof": 7,
+      "signfold_wg_auroc": 0.1429,
+      "signfold_site_auroc": 0.1429,
+      "struct_3d_zs_auroc": 0.0,
+      "thermompnn_neg_ddg_auroc": 0.1143,
+      "jennie_repro_auroc": 0.5
+    }
+  ],
+  "fusion_weights": {
+    "mus": [
+      -3.5644408451031113,
+      -1.7688620160085495,
+      -1.4611307720545645,
+      0.013687822718085264,
+      -0.2167027642632969,
+      -0.5130379644207819,
+      -0.5068671805781553
+    ],
+    "sds": [
+      3.207437994797689,
+      1.3614705540391363,
+      1.2504143745175014,
+      2.809195079543188,
+      0.9532124807352144,
+      0.9395493051374693,
+      0.7208974097433862
+    ],
+    "w_wg": [
+      0.1681791492575721,
+      0.16027110093950575,
+      0.14447613231931125,
+      0.1734007975979861,
+      0.11698621173421422,
+      0.23668660815141057
+    ],
+    "aw": 0.7512442770427193,
+    "bw": -2.137917047015871,
+    "w_site": [
+      0.055368836030501155,
+      0.23320911827420124,
+      0.2168752973454225,
+      0.019176415695390487,
+      0.03785230251557421,
+      0.07009073083574349
+    ],
+    "b_site": -2.1431006789993474,
+    "w_full": [
+      0.3154020943562202,
+      0.6202685327382091
+    ],
+    "b_full": -1.554910903678611,
+    "w_path": [
+      0.23516378185761014,
+      0.6473488250427014
+    ],
+    "b_path": -0.14828437928983457
+  }
+}
