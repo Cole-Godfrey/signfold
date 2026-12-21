@@ -104,19 +104,27 @@ def load_vectors_aligned(df: pd.DataFrame, name: str) -> Dict[str, np.ndarray]:
     v_map = {int(r): i for i, r in enumerate(v_npz["row_idx"])}
     idx = np.array([v_map[int(r)] for r in df["row_idx"]], dtype=np.int64)
 
+    h_wt_site = v_npz["h_wt_site"][idx]
     p_npz = np.load(EMB_DIR / "protein_mean_esm2.npz", allow_pickle=False)
     p_map = {str(u): i for i, u in enumerate(p_npz["uids"])}
     p_mean_arr = p_npz["mean_emb"]
+    p_std_arr = p_npz["std_emb"]
     p_mean = np.zeros((len(df), 1280), dtype=np.float16)
+    p_std = np.zeros((len(df), 1280), dtype=np.float16)
     p_idxs = np.array([p_map.get(str(u), -1) for u in df["uniprot_id"]], dtype=np.int64)
     valid_p = p_idxs >= 0
     p_mean[valid_p] = p_mean_arr[p_idxs[valid_p]]
+    p_std[valid_p] = p_std_arr[p_idxs[valid_p]]
+
+    # protein-centered site embedding purges global protein-family identity from site branch!
+    h_wt_centered = (h_wt_site.astype(np.float32) - p_mean.astype(np.float32)).astype(np.float16)
 
     return {
-        "h_wt_site": v_npz["h_wt_site"][idx],
+        "h_wt_site": h_wt_centered,
         "dh_site": v_npz["dh_site"][idx],
         "dh_3d": v_npz["dh_3d"][idx],
         "h_prot_mean": p_mean,
+        "h_prot_std": p_std,
     }
 
 
@@ -416,7 +424,7 @@ def train_one_signfold3d_fold(
             # 4. fusion calibration loss (branches detached inside forward so zero gradient leak!)
             loss_fuse = F.binary_cross_entropy_with_logits(out_d["logit_full"], y_d)
 
-            loss = 0.6 * loss_path + 1.0 * loss_site_bce + 0.85 * loss_rank + 0.5 * loss_gene + 0.25 * loss_fuse
+            loss = 0.6 * loss_path + 0.85 * loss_site_bce + 1.45 * loss_rank + 0.5 * loss_gene + 0.25 * loss_fuse
 
             opt.zero_grad(set_to_none=True)
             loss.backward()
@@ -785,20 +793,24 @@ def main() -> None:
         eps = 1e-5
         l_nn_s = logit(np.clip(nn_res["oof_site"], eps, 1 - eps))
         l_gb_s = logit(np.clip(gbdt_oof["gbdt_site_ens"].to_numpy(), eps, 1 - eps))
+        l_pw_s = logit(np.clip(gbdt_oof["gbdt_site_pure_wg"].to_numpy(), eps, 1 - eps))
         l_nn_g = logit(np.clip(nn_res["oof_gene"], eps, 1 - eps))
         l_gb_g = logit(np.clip(gbdt_oof["gbdt_gene_prior"].to_numpy(), eps, 1 - eps))
         l_nn_p = logit(np.clip(nn_res["oof_path"], eps, 1 - eps))
         l_gb_p = logit(np.clip(gbdt_oof["gbdt_path"].to_numpy(), eps, 1 - eps))
 
         hyb_site = np.zeros(len(glof), dtype=np.float64)
+        hyb_wg = np.zeros(len(glof), dtype=np.float64)
         hyb_full = np.zeros(len(glof), dtype=np.float64)
         hyb_path = np.zeros(len(glof), dtype=np.float64)
 
         ge_site = np.zeros(len(gera), dtype=np.float64) if gbdt_ge is not None else None
+        ge_wg = np.zeros(len(gera), dtype=np.float64) if gbdt_ge is not None else None
         ge_full = np.zeros(len(gera), dtype=np.float64) if gbdt_ge is not None else None
         ge_path = np.zeros(len(gera), dtype=np.float64) if gbdt_ge is not None else None
 
         dm_site = np.zeros(len(dms), dtype=np.float64) if (dms is not None and gbdt_dm is not None) else None
+        dm_wg = np.zeros(len(dms), dtype=np.float64) if (dms is not None and gbdt_dm is not None) else None
         dm_path = np.zeros(len(dms), dtype=np.float64) if (dms is not None and gbdt_dm is not None) else None
 
         fuse_coefs = []
@@ -806,19 +818,25 @@ def main() -> None:
             tr = folds != f
             te = folds == f
             tr_d = tr & m_path
+            tr_bi = tr_d & glof["is_bidir_gene"].to_numpy()
 
-            # pure gene-invariant hybrid site model (nested logistic blend of 3d-nn + gbdt site logits)
-            cal_s = LogisticRegression(C=1.0).fit(np.column_stack([l_nn_s[tr_d], l_gb_s[tr_d]]), y_dir[tr_d])
-            hyb_site[te] = cal_s.predict_proba(np.column_stack([l_nn_s[te], l_gb_s[te]]))[:, 1]
+            # pure within-gene calibrated specialist (3d-nn + pairwise conditional/catboost rankers)
+            cal_wg = LogisticRegression(C=0.5).fit(np.column_stack([l_nn_s[tr_bi], l_pw_s[tr_bi]]), y_dir[tr_bi])
+            hyb_wg[te] = cal_wg.predict_proba(np.column_stack([l_nn_s[te], l_pw_s[te]]))[:, 1]
 
-            # full bayes factorized hybrid (site logits + isolated gene prior logits)
-            cal_f = LogisticRegression(C=1.0).fit(
-                np.column_stack([l_nn_s[tr_d], l_gb_s[tr_d], l_nn_g[tr_d], l_gb_g[tr_d]]), y_dir[tr_d]
+            # gene-invariant site mechanism hybrid (3d-nn + centered gbdt + pairwise rankers)
+            cal_s = LogisticRegression(C=0.5).fit(np.column_stack([l_nn_s[tr_d], l_gb_s[tr_d], l_pw_s[tr_d]]), y_dir[tr_d])
+            hyb_site[te] = cal_s.predict_proba(np.column_stack([l_nn_s[te], l_gb_s[te], l_pw_s[te]]))[:, 1]
+
+            # full bayes factorized hybrid (site + pairwise + full-spectrum 2581d & neural gene priors)
+            cal_f = LogisticRegression(C=0.5).fit(
+                np.column_stack([l_nn_s[tr_d], l_gb_s[tr_d], l_pw_s[tr_d], l_nn_g[tr_d], l_gb_g[tr_d]]), y_dir[tr_d]
             )
             hyb_full[te] = cal_f.predict_proba(
-                np.column_stack([l_nn_s[te], l_gb_s[te], l_nn_g[te], l_gb_g[te]])
+                np.column_stack([l_nn_s[te], l_gb_s[te], l_pw_s[te], l_nn_g[te], l_gb_g[te]])
             )[:, 1]
             fuse_coefs.append({
+                "wg_coef": cal_wg.coef_[0].tolist(), "wg_intercept": float(cal_wg.intercept_[0]),
                 "site_coef": cal_s.coef_[0].tolist(), "site_intercept": float(cal_s.intercept_[0]),
                 "full_coef": cal_f.coef_[0].tolist(), "full_intercept": float(cal_f.intercept_[0]),
             })
@@ -830,26 +848,30 @@ def main() -> None:
             if gbdt_ge is not None:
                 l_ge_ns = logit(np.clip(nn_res["gera_site"], eps, 1 - eps))
                 l_ge_gs = logit(np.clip(gbdt_ge["gbdt_site_ens"].to_numpy(), eps, 1 - eps))
+                l_ge_pw = logit(np.clip(gbdt_ge["gbdt_site_pure_wg"].to_numpy(), eps, 1 - eps))
                 l_ge_ng = logit(np.clip(nn_res["gera_gene"], eps, 1 - eps))
                 l_ge_gg = logit(np.clip(gbdt_ge["gbdt_gene_prior"].to_numpy(), eps, 1 - eps))
                 l_ge_np = logit(np.clip(nn_res["gera_path"], eps, 1 - eps))
                 l_ge_gp = logit(np.clip(gbdt_ge["gbdt_path"].to_numpy(), eps, 1 - eps))
-                ge_site += cal_s.predict_proba(np.column_stack([l_ge_ns, l_ge_gs]))[:, 1] / 5.0
-                ge_full += cal_f.predict_proba(np.column_stack([l_ge_ns, l_ge_gs, l_ge_ng, l_ge_gg]))[:, 1] / 5.0
+                ge_wg += cal_wg.predict_proba(np.column_stack([l_ge_ns, l_ge_pw]))[:, 1] / 5.0
+                ge_site += cal_s.predict_proba(np.column_stack([l_ge_ns, l_ge_gs, l_ge_pw]))[:, 1] / 5.0
+                ge_full += cal_f.predict_proba(np.column_stack([l_ge_ns, l_ge_gs, l_ge_pw, l_ge_ng, l_ge_gg]))[:, 1] / 5.0
                 ge_path += cal_p.predict_proba(np.column_stack([l_ge_np, l_ge_gp]))[:, 1] / 5.0
 
             if dms is not None and gbdt_dm is not None:
                 l_dm_ns = logit(np.clip(nn_res["dms_site"], eps, 1 - eps))
                 l_dm_gs = logit(np.clip(gbdt_dm["gbdt_site_ens"].to_numpy(), eps, 1 - eps))
+                l_dm_pw = logit(np.clip(gbdt_dm["gbdt_site_pure_wg"].to_numpy(), eps, 1 - eps))
                 l_dm_np = logit(np.clip(nn_res["dms_path"], eps, 1 - eps))
                 l_dm_gp = logit(np.clip(gbdt_dm["gbdt_path"].to_numpy(), eps, 1 - eps))
-                dm_site += cal_s.predict_proba(np.column_stack([l_dm_ns, l_dm_gs]))[:, 1] / 5.0
+                dm_wg += cal_wg.predict_proba(np.column_stack([l_dm_ns, l_dm_pw]))[:, 1] / 5.0
+                dm_site += cal_s.predict_proba(np.column_stack([l_dm_ns, l_dm_gs, l_dm_pw]))[:, 1] / 5.0
                 dm_path += cal_p.predict_proba(np.column_stack([l_dm_np, l_dm_gp]))[:, 1] / 5.0
 
         return {
-            "hyb_path": hyb_path, "hyb_site": hyb_site, "hyb_full": hyb_full,
-            "ge_path": ge_path, "ge_site": ge_site, "ge_full": ge_full,
-            "dm_path": dm_path, "dm_site": dm_site,
+            "hyb_path": hyb_path, "hyb_wg": hyb_wg, "hyb_site": hyb_site, "hyb_full": hyb_full,
+            "ge_path": ge_path, "ge_wg": ge_wg, "ge_site": ge_site, "ge_full": ge_full,
+            "dm_path": dm_path, "dm_wg": dm_wg, "dm_site": dm_site,
             "fuse_coefs": fuse_coefs,
         }
 
@@ -920,6 +942,9 @@ def main() -> None:
         "SignFold_GBDT_Site": summarize_model(
             "SignFold-GBDT Site", gbdt_oof_gene["gbdt_path"].to_numpy(),
             gbdt_oof_gene["gbdt_site_ens"].to_numpy(), gbdt_gera["gbdt_site_ens"].to_numpy()
+        ),
+        "SignFold_Hybrid_PureWG": summarize_model(
+            "SignFold Pure Within-Gene", hyb_gene["hyb_path"], hyb_gene["hyb_wg"], hyb_gene["ge_wg"]
         ),
         "SignFold_Hybrid_Site": summarize_model(
             "SignFold Hybrid Site (unconf)", hyb_gene["hyb_path"], hyb_gene["hyb_site"], hyb_gene["ge_site"]
@@ -1077,7 +1102,9 @@ def main() -> None:
         }, ckpt_f)
         nn_bundle.append(ckpt_f.name)
 
-    # train full-data gbdt models (site, gene-prior, pathogenicity) + svds for production inference
+    # train full-data gbdt, pairwise rankers, and 2581-d gene-prior models for production inference
+    from catboost import CatBoostRanker, Pool
+
     svd_wt_full = TruncatedSVD(n_components=32, random_state=42).fit(vecs_glof["h_wt_site"][m_path].astype(np.float32))
     svd_dh_full = TruncatedSVD(n_components=32, random_state=42).fit(vecs_glof["dh_site"][m_path].astype(np.float32))
     svd_3d_full = TruncatedSVD(n_components=32, random_state=42).fit(vecs_glof["dh_3d"][m_path].astype(np.float32))
@@ -1090,7 +1117,7 @@ def main() -> None:
     ], axis=1).astype(np.float32)
 
     clf_path_prod = lgb.LGBMClassifier(
-        n_estimators=600, learning_rate=0.04, num_leaves=47, min_child_samples=40,
+        n_estimators=650, learning_rate=0.04, num_leaves=47, min_child_samples=40,
         subsample=0.8, colsample_bytree=0.7, reg_lambda=2.0, random_state=42, n_jobs=-1, verbose=-1,
     ).fit(Xs_full_all, y_path)
 
@@ -1115,7 +1142,74 @@ def main() -> None:
         random_seed=42, verbose=0, thread_count=-1,
     ).fit(Xs_full_all[m_path], y_dir_p, sample_weight=w_full)
 
-    # gene-prior production model (1 row per unique gene)
+    # full-data provably gene-unconfounded within-gene pairwise experts
+    Xs_dir_c = np.nan_to_num(Xs_full_all[m_path], nan=0.0, posinf=0.0, neginf=0.0)
+    sc_pair = StandardScaler().fit(Xs_dir_c)
+    Xs_dir_s = np.clip(sc_pair.transform(Xs_dir_c), -6.0, 6.0).astype(np.float32)
+    diff_rows, diff_y, diff_w = [], [], []
+    cb_idxs, cb_y, cb_grps, cb_pairs, cb_pw = [], [], [], [], []
+    loc_c, gid_c = 0, 0
+    for gname in np.unique(g_p):
+        idxs = np.where(g_p == gname)[0]
+        pos_i = idxs[y_dir_p[idxs] == 1]
+        neg_i = idxs[y_dir_p[idxs] == 0]
+        if len(pos_i) == 0 or len(neg_i) == 0:
+            continue
+        rng_p = np.random.default_rng(42 + gid_c)
+        pairs = [(int(a), int(b)) for a in pos_i for b in neg_i]
+        if len(pairs) > 300:
+            sel = rng_p.choice(len(pairs), size=300, replace=False)
+            pairs = [pairs[int(k)] for k in sel]
+        pw = 1.0 / len(pairs)
+        for a, b in pairs:
+            dx = Xs_dir_s[a] - Xs_dir_s[b]
+            diff_rows.extend([dx, -dx])
+            diff_y.extend([1, 0])
+            diff_w.extend([pw, pw])
+        gm = np.concatenate([pos_i, neg_i])
+        pmap = {int(o): loc_c + k for k, o in enumerate(pos_i)}
+        nmap = {int(o): loc_c + len(pos_i) + k for k, o in enumerate(neg_i)}
+        cb_idxs.extend(gm.tolist())
+        cb_y.extend([1.0] * len(pos_i) + [0.0] * len(neg_i))
+        cb_grps.extend([gid_c] * len(gm))
+        for a, b in pairs:
+            cb_pairs.append((pmap[a], nmap[b]))
+            cb_pw.append(pw)
+        loc_c += len(gm)
+        gid_c += 1
+
+    dw_arr = np.array(diff_w, dtype=np.float64)
+    dw_arr /= dw_arr.mean()
+    lr_pair_prod = LogisticRegression(C=0.02, fit_intercept=False, max_iter=500).fit(
+        np.stack(diff_rows, axis=0), np.array(diff_y, dtype=np.int32), sample_weight=dw_arr
+    )
+    cb_rank_prod = CatBoostRanker(
+        loss_function="PairLogitPairwise", iterations=450, learning_rate=0.03,
+        depth=5, l2_leaf_reg=12.0, random_seed=42, verbose=0, thread_count=-1,
+    ).fit(Pool(Xs_dir_c[np.array(cb_idxs)], label=np.array(cb_y, dtype=np.float32), group_id=np.array(cb_grps, dtype=np.int32), pairs=cb_pairs, pairs_weight=np.array(cb_pw, dtype=np.float32)))
+
+    # fit standardization and logistic blend for gbdt_site_pure_wg & gbdt_site_ens on oof
+    s_pr_oof = gbdt_oof_gene["pair_cond_logit"].to_numpy()[m_path]
+    s_cb_oof = gbdt_oof_gene["pair_cb_rank"].to_numpy()[m_path]
+    s_zs_oof = glof["biophys_gof_index_zs"].to_numpy(dtype=np.float64)[m_path]
+    pair_norm = {
+        "mu_pr": float(s_pr_oof.mean()), "sd_pr": max(float(s_pr_oof.std()), 1e-6),
+        "mu_cb": float(s_cb_oof.mean()), "sd_cb": max(float(s_cb_oof.std()), 1e-6),
+        "mu_zs": float(s_zs_oof.mean()), "sd_zs": max(float(s_zs_oof.std()), 1e-6),
+    }
+    z_pr_o = (s_pr_oof - pair_norm["mu_pr"]) / pair_norm["sd_pr"]
+    z_cb_o = (s_cb_oof - pair_norm["mu_cb"]) / pair_norm["sd_cb"]
+    z_zs_o = (s_zs_oof - pair_norm["mu_zs"]) / pair_norm["sd_zs"]
+    l_sl_o = logit(np.clip(gbdt_oof_gene["gbdt_site_lgb"].to_numpy()[m_path], 1e-5, 1 - 1e-5))
+    l_sc_o = logit(np.clip(gbdt_oof_gene["gbdt_site_cat"].to_numpy()[m_path], 1e-5, 1 - 1e-5))
+    cal_pw_prod = LogisticRegression(C=0.5).fit(np.column_stack([z_pr_o, z_cb_o, z_zs_o])[m_bi_p], y_dir_p[m_bi_p])
+    cal_se_prod = LogisticRegression(C=0.5).fit(np.column_stack([l_sl_o, l_sc_o, z_pr_o, z_cb_o, z_zs_o]), y_dir_p)
+
+    # full-spectrum 2,581-dim gene-prior production model (1 row per unique gene)
+    def norm_rows(m: np.ndarray) -> np.ndarray:
+        m = np.nan_to_num(m.astype(np.float32), nan=0.0)
+        return m / np.maximum(np.linalg.norm(m, axis=1, keepdims=True), 1e-6)
+
     df_gp = glof.loc[m_path, ["GENE_SYMBOL", "y"]].copy()
     df_gp["idx"] = np.where(m_path)[0]
     g_agg = df_gp.groupby("GENE_SYMBOL").agg(
@@ -1123,21 +1217,29 @@ def main() -> None:
         n_lof=("y", lambda s: int((s == 1).sum())),
         first_idx=("idx", "first"),
     ).reset_index()
-    g_agg["gof_frac"] = g_agg["n_gof"] / (g_agg["n_gof"] + g_agg["n_lof"])
+    gof_f = (g_agg["n_gof"] / (g_agg["n_gof"] + g_agg["n_lof"])).to_numpy(dtype=np.float64)
     g_idx = g_agg["first_idx"].to_numpy()
-    svd_gp_full = TruncatedSVD(n_components=48, random_state=42).fit(vecs_glof["h_prot_mean"][g_idx].astype(np.float32))
-    Xg_u = np.concatenate([X_gene_glof[g_idx], svd_gp_full.transform(vecs_glof["h_prot_mean"][g_idx].astype(np.float32))], axis=1).astype(np.float32)
-    Xg_fit = np.concatenate([Xg_u, Xg_u], axis=0)
+    sc_gp = StandardScaler().fit(np.nan_to_num(X_gene_glof[g_idx], nan=0.0))
+    Xg_u = np.clip(sc_gp.transform(np.nan_to_num(X_gene_glof[g_idx], nan=0.0)), -5.0, 5.0).astype(np.float32)
+    hm_u = norm_rows(vecs_glof["h_prot_mean"][g_idx])
+    hs_u = norm_rows(vecs_glof["h_prot_std"][g_idx])
+    Z_u = np.concatenate([Xg_u * 0.25, hm_u, hs_u], axis=1)
+    Z_fit = np.concatenate([Z_u, Z_u], axis=0)
     yg_fit = np.concatenate([np.ones(len(g_idx)), np.zeros(len(g_idx))])
-    wg_fit = np.concatenate([g_agg["gof_frac"].to_numpy(), 1.0 - g_agg["gof_frac"].to_numpy()])
+    wg_fit = np.concatenate([gof_f, 1.0 - gof_f])
     pm = wg_fit > 1e-6
-    Xg_fit, yg_fit, wg_fit = Xg_fit[pm], yg_fit[pm], wg_fit[pm]
+    Z_fit, yg_fit, wg_fit = Z_fit[pm], yg_fit[pm], wg_fit[pm]
     wg_fit = np.where(yg_fit == 1, wg_fit * (wg_fit[yg_fit == 0].sum() / max(wg_fit[yg_fit == 1].sum(), 1e-6)), wg_fit)
-    sc_gp = StandardScaler().fit(Xg_fit)
-    lr_gp_prod = LogisticRegression(C=0.05, max_iter=500).fit(sc_gp.transform(Xg_fit), yg_fit, sample_weight=wg_fit)
-    cat_gp_prod = CatBoostClassifier(iterations=400, learning_rate=0.03, depth=4, l2_leaf_reg=15.0, random_seed=42, verbose=0, thread_count=-1).fit(Xg_fit, yg_fit, sample_weight=wg_fit)
+    lr_gp_strong = LogisticRegression(C=0.5, max_iter=600).fit(Z_fit, yg_fit, sample_weight=wg_fit)
+    lr_gp_med = LogisticRegression(C=2.0, max_iter=600).fit(Z_fit, yg_fit, sample_weight=wg_fit)
+    svd_gp_full = TruncatedSVD(n_components=64, random_state=42).fit(np.concatenate([hm_u, hs_u], axis=1))
+    G_cb_u = np.concatenate([Xg_u, svd_gp_full.transform(np.concatenate([hm_u, hs_u], axis=1))], axis=1)
+    cat_gp_prod = CatBoostClassifier(iterations=450, learning_rate=0.03, depth=4, l2_leaf_reg=18.0, random_seed=42, verbose=0, thread_count=-1).fit(
+        np.concatenate([G_cb_u, G_cb_u], axis=0)[pm], yg_fit, sample_weight=wg_fit
+    )
 
-    # average fusion calibration coefficients across the 5 folds
+    wg_coef_mean = np.mean([c["wg_coef"] for c in hyb_gene["fuse_coefs"]], axis=0).tolist()
+    wg_int_mean = float(np.mean([c["wg_intercept"] for c in hyb_gene["fuse_coefs"]]))
     site_coef_mean = np.mean([c["site_coef"] for c in hyb_gene["fuse_coefs"]], axis=0).tolist()
     site_int_mean = float(np.mean([c["site_intercept"] for c in hyb_gene["fuse_coefs"]]))
     full_coef_mean = np.mean([c["full_coef"] for c in hyb_gene["fuse_coefs"]], axis=0).tolist()
@@ -1149,12 +1251,19 @@ def main() -> None:
         "svd_wt": svd_wt_full,
         "svd_dh": svd_dh_full,
         "svd_3d": svd_3d_full,
+        "sc_pair": sc_pair,
+        "lr_pair_w": lr_pair_prod.coef_[0].astype(np.float32),
+        "cb_rank": cb_rank_prod,
+        "pair_norm": pair_norm,
+        "cal_pw": cal_pw_prod,
+        "cal_se": cal_se_prod,
         "svd_gp": svd_gp_full,
         "sc_gp": sc_gp,
         "clf_path": clf_path_prod,
         "clf_site_lgb": clf_site_lgb_prod,
         "clf_site_cat": clf_site_cat_prod,
-        "lr_gp": lr_gp_prod,
+        "lr_gp_strong": lr_gp_strong,
+        "lr_gp_med": lr_gp_med,
         "cat_gp": cat_gp_prod,
     }, EXPORT_DIR / "signfold_gbdt_bundle.joblib", compress=3)
 
@@ -1164,6 +1273,8 @@ def main() -> None:
         "nn_checkpoints": nn_bundle,
         "gbdt_bundle": "signfold_gbdt_bundle.joblib",
         "fusion": {
+            "wg_coef": wg_coef_mean,
+            "wg_intercept": wg_int_mean,
             "site_coef": site_coef_mean,
             "site_intercept": site_int_mean,
             "full_coef": full_coef_mean,

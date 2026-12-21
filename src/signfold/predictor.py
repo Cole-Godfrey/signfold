@@ -267,6 +267,7 @@ class SignFoldPredictor:
         gene: str = "",
         uniprot_id: str = "",
         alpha: float = 0.10,
+        h_prot_std: Optional[np.ndarray] = None,
     ) -> Dict[str, Any]:
         """run calibrated hybrid signfold inference from an already extracted feature packet."""
         x_site_raw = np.array([[float(site_feat_dict.get(c, 0.0)) for c in self.site_cols]], dtype=np.float32)
@@ -274,30 +275,57 @@ class SignFoldPredictor:
         x_site_raw = np.nan_to_num(x_site_raw, nan=0.0, posinf=0.0, neginf=0.0)
         x_gene_raw = np.nan_to_num(x_gene_raw, nan=0.0, posinf=0.0, neginf=0.0)
 
-        hw = np.asarray(h_wt_site, dtype=np.float32).reshape(1, -1)
+        hp = np.asarray(h_prot_mean, dtype=np.float32).reshape(1, -1)
+        hs = np.asarray(h_prot_std, dtype=np.float32).reshape(1, -1) if h_prot_std is not None else np.zeros_like(hp)
+        # protein-centered site embedding eliminates global protein-family shortcuts
+        hw = np.asarray(h_wt_site, dtype=np.float32).reshape(1, -1) - hp
         dh = np.asarray(dh_site, dtype=np.float32).reshape(1, -1)
         d3 = np.asarray(dh_3d, dtype=np.float32).reshape(1, -1)
-        hp = np.asarray(h_prot_mean, dtype=np.float32).reshape(1, -1)
 
-        # 1. gbdt branch
+        # 1. gbdt, pairwise within-gene rankers, and 2,581-d full-spectrum gene prior
         xs_gb = np.concatenate([
             x_site_raw,
             self.gbdt["svd_wt"].transform(hw),
             self.gbdt["svd_dh"].transform(dh),
             self.gbdt["svd_3d"].transform(d3),
         ], axis=1).astype(np.float32)
-        xg_gb = np.concatenate([x_gene_raw, self.gbdt["svd_gp"].transform(hp)], axis=1).astype(np.float32)
 
+        eps = 1e-5
         p_path_gb = float(self.gbdt["clf_path"].predict_proba(xs_gb)[0, 1])
         p_sl = float(self.gbdt["clf_site_lgb"].predict_proba(xs_gb)[0, 1])
         p_sc = float(self.gbdt["clf_site_cat"].predict_proba(xs_gb)[0, 1])
-        eps = 1e-5
-        l_site_gb = 0.5 * float(logit(np.clip(p_sl, eps, 1 - eps))) + 0.5 * float(logit(np.clip(p_sc, eps, 1 - eps)))
+        l_sl = float(logit(np.clip(p_sl, eps, 1 - eps)))
+        l_sc = float(logit(np.clip(p_sc, eps, 1 - eps)))
 
-        p_gp_lr = float(self.gbdt["lr_gp"].predict_proba(self.gbdt["sc_gp"].transform(xg_gb))[0, 1])
-        p_gp_cb = float(self.gbdt["cat_gp"].predict_proba(xg_gb)[0, 1])
-        p_gene_gb = 0.5 * p_gp_lr + 0.5 * p_gp_cb
-        l_gene_gb = float(logit(np.clip(p_gene_gb, eps, 1 - eps)))
+        # within-gene pairwise experts
+        xs_pair_s = np.clip(self.gbdt["sc_pair"].transform(xs_gb), -6.0, 6.0).astype(np.float32)
+        s_pr = float((xs_pair_s @ self.gbdt["lr_pair_w"])[0])
+        s_cb = float(self.gbdt["cb_rank"].predict(xs_gb)[0])
+        s_zs = float(site_feat_dict.get("biophys_gof_index_zs", 0.0))
+        pn = self.gbdt["pair_norm"]
+        z_pr = (s_pr - pn["mu_pr"]) / pn["sd_pr"]
+        z_cb = (s_cb - pn["mu_cb"]) / pn["sd_cb"]
+        z_zs = (s_zs - pn["mu_zs"]) / pn["sd_zs"]
+
+        p_pw = float(self.gbdt["cal_pw"].predict_proba(np.array([[z_pr, z_cb, z_zs]]))[0, 1])
+        p_se = float(self.gbdt["cal_se"].predict_proba(np.array([[l_sl, l_sc, z_pr, z_cb, z_zs]]))[0, 1])
+        l_pw_gb = float(logit(np.clip(p_pw, eps, 1 - eps)))
+        l_site_gb = float(logit(np.clip(p_se, eps, 1 - eps)))
+
+        # full-spectrum 2581-d gene prior
+        xg_s = np.clip(self.gbdt["sc_gp"].transform(x_gene_raw), -5.0, 5.0).astype(np.float32)
+        hp_n = hp / np.maximum(np.linalg.norm(hp, axis=1, keepdims=True), 1e-6)
+        hs_n = hs / np.maximum(np.linalg.norm(hs, axis=1, keepdims=True), 1e-6)
+        z_gp = np.concatenate([xg_s * 0.25, hp_n, hs_n], axis=1)
+        g_cb = np.concatenate([xg_s, self.gbdt["svd_gp"].transform(np.concatenate([hp_n, hs_n], axis=1))], axis=1)
+        p1 = float(self.gbdt["lr_gp_strong"].predict_proba(z_gp)[0, 1])
+        p2 = float(self.gbdt["lr_gp_med"].predict_proba(z_gp)[0, 1])
+        p3 = float(self.gbdt["cat_gp"].predict_proba(g_cb)[0, 1])
+        l_gene_gb = (
+            0.40 * float(logit(np.clip(p1, eps, 1 - eps)))
+            + 0.35 * float(logit(np.clip(p2, eps, 1 - eps)))
+            + 0.25 * float(logit(np.clip(p3, eps, 1 - eps)))
+        )
 
         # 2. signfold-3d neural 5-fold ensemble
         p_path_nn_list, l_site_nn_list, l_gene_nn_list = [], [], []
@@ -335,14 +363,17 @@ class SignFoldPredictor:
         l_gene_nn = float(np.mean(l_gene_nn_list))
 
         # 3. calibrated bayes hybrid fusion
+        wc = self.fusion["wg_coef"]
+        wi = self.fusion["wg_intercept"]
         sc = self.fusion["site_coef"]
         si = self.fusion["site_intercept"]
         fc = self.fusion["full_coef"]
         fi = self.fusion["full_intercept"]
 
         p_path = float(expit(0.5 * logit(np.clip(p_path_nn, eps, 1 - eps)) + 0.5 * logit(np.clip(p_path_gb, eps, 1 - eps))))
-        p_gof_site = float(expit(sc[0] * l_site_nn + sc[1] * l_site_gb + si))
-        p_gof_full = float(expit(fc[0] * l_site_nn + fc[1] * l_site_gb + fc[2] * l_gene_nn + fc[3] * l_gene_gb + fi))
+        p_gof_wg = float(expit(wc[0] * l_site_nn + wc[1] * l_pw_gb + wi))
+        p_gof_site = float(expit(sc[0] * l_site_nn + sc[1] * l_site_gb + sc[2] * l_pw_gb + si))
+        p_gof_full = float(expit(fc[0] * l_site_nn + fc[1] * l_site_gb + fc[2] * l_pw_gb + fc[3] * l_gene_nn + fc[4] * l_gene_gb + fi))
         p_gof_gene_prior = float(expit(0.5 * l_gene_nn + 0.5 * l_gene_gb))
 
         # 4. mondrian conformal clinical safety decision
@@ -370,6 +401,7 @@ class SignFoldPredictor:
             "ref_aa": ref_aa,
             "alt_aa": alt_aa,
             "p_pathogenic": round(p_path, 4),
+            "p_gof_within_gene": round(p_gof_wg, 4),
             "p_gof_site": round(p_gof_site, 4),
             "p_gof_full": round(p_gof_full, 4),
             "p_gof_gene_prior": round(p_gof_gene_prior, 4),
@@ -548,6 +580,7 @@ class SignFoldPredictor:
 
         p_wt = torch.exp(lp_wt)
         h_prot_mean = h_wt.mean(dim=0).cpu().numpy()
+        h_prot_std = h_wt.std(dim=0).cpu().numpy()
         dh = h_mut - h_wt
         dh_norms = torch.linalg.norm(dh, dim=-1)
         kl_vec = (p_wt * (lp_wt - lp_mut)).sum(dim=-1).clamp(min=0.0)
@@ -716,13 +749,33 @@ class SignFoldPredictor:
             "allo_kl_distal_ratio": kl_distal / (kl_seq_local + 1e-6),
         })
 
-        # orthogonal fold-vs-function residuals
+        # aligned zero-shot biophysical indices + 3d shell contrasts + orthogonal residuals
         ev_v = -wt_llr
         ev_vz = -site_feat["esm2_llr_z_prot"]
         ev_sz = -site_feat["esm2_site_mean_z"]
         ddg_z = site_feat["ddg_z_prot"]
         mild = float(np.exp(-0.5 * (max(ddg_v, 0.0) / 1.2) ** 2))
         site_feat.update({
+            "biophys_gof_index_zs": (
+                0.25 * site_feat["mpnn_ctx_llr_z_prot"]
+                - 0.20 * ddg_z
+                - 0.15 * site_feat["ddg_site_mean_z"]
+                - 0.20 * site_feat["plddt_z"]
+                + 0.10 * site_feat["rsa_z"]
+                + 0.10 * site_feat["esm2_llr_z_prot"]
+            ),
+            "biophys_struct_gof_index_zs": (
+                0.30 * site_feat["mpnn_ctx_llr_z_prot"]
+                - 0.25 * ddg_z
+                - 0.25 * site_feat["plddt_z"]
+                + 0.10 * site_feat["rsa_z"]
+                - 0.10 * site_feat["cn8_z"]
+                + 0.10 * site_feat["bb_ent_z"]
+            ),
+            "contrast_plddt_minus_shell8": site_feat["plddt"] - site_feat["plddt_shell8_mean"],
+            "contrast_rsa_minus_shell8": site_feat["rsa"] - site_feat["rsa_shell8_mean"],
+            "contrast_ddg_site_minus_shell8": site_feat["ddg_site_mean"] - site_feat["ddg_shell8_mean"],
+            "contrast_plddt_minus_w15": site_feat["plddt"] - site_feat["plddt_w15"],
             "resid_evol_minus_ddg_z": ev_vz - ddg_z,
             "resid_site_evol_minus_stab_z": ev_sz - site_feat["ddg_site_mean_z"],
             "resid_evol_minus_mpnn_z": ev_vz - (-site_feat["mpnn_ctx_llr_z_prot"]),
@@ -772,6 +825,7 @@ class SignFoldPredictor:
             dh_site=dh[lp_i].cpu().numpy(),
             dh_3d=dh_3d_vec,
             h_prot_mean=h_prot_mean,
+            h_prot_std=h_prot_std,
             nbr_nodes=nbr_nodes,
             nbr_edges=nbr_edges,
             nbr_mask=nbr_mask,
