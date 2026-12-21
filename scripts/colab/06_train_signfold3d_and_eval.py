@@ -106,11 +106,11 @@ def load_vectors_aligned(df: pd.DataFrame, name: str) -> Dict[str, np.ndarray]:
 
     p_npz = np.load(EMB_DIR / "protein_mean_esm2.npz", allow_pickle=False)
     p_map = {str(u): i for i, u in enumerate(p_npz["uids"])}
+    p_mean_arr = p_npz["mean_emb"]
     p_mean = np.zeros((len(df), 1280), dtype=np.float16)
-    for i, u in enumerate(df["uniprot_id"]):
-        pi = p_map.get(str(u))
-        if pi is not None:
-            p_mean[i] = p_npz["mean_emb"][pi]
+    p_idxs = np.array([p_map.get(str(u), -1) for u in df["uniprot_id"]], dtype=np.int64)
+    valid_p = p_idxs >= 0
+    p_mean[valid_p] = p_mean_arr[p_idxs[valid_p]]
 
     return {
         "h_wt_site": v_npz["h_wt_site"][idx],

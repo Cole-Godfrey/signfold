@@ -127,16 +127,17 @@ def load_merged_dataset(base_path: Path, name: str) -> Tuple[pd.DataFrame, Dict[
         "dh_3d": v_npz["dh_3d"][idx_vec],
     }
 
-    # attach protein-mean esm2 embeddings
+    # attach protein-mean esm2 embeddings (preload compressed arrays once outside loop!)
     p_npz = np.load(EMB_DIR / "protein_mean_esm2.npz", allow_pickle=False)
     p_map = {str(u): i for i, u in enumerate(p_npz["uids"])}
+    p_mean_arr = p_npz["mean_emb"]
+    p_std_arr = p_npz["std_emb"]
     p_mean = np.zeros((len(df), 1280), dtype=np.float16)
     p_std = np.zeros((len(df), 1280), dtype=np.float16)
-    for i, u in enumerate(df["uniprot_id"]):
-        pi = p_map.get(str(u))
-        if pi is not None:
-            p_mean[i] = p_npz["mean_emb"][pi]
-            p_std[i] = p_npz["std_emb"][pi]
+    p_idxs = np.array([p_map.get(str(u), -1) for u in df["uniprot_id"]], dtype=np.int64)
+    valid_p = p_idxs >= 0
+    p_mean[valid_p] = p_mean_arr[p_idxs[valid_p]]
+    p_std[valid_p] = p_std_arr[p_idxs[valid_p]]
     vecs["h_prot_mean"] = p_mean
     vecs["h_prot_std"] = p_std
 
