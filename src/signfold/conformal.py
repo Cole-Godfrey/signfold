@@ -1,23 +1,32 @@
-"""mondrian split conformal selective prediction for clinical mechanism safety.
+"""conformal coverage and precision-controlled selective calling for mechanism safety.
 
-provides class-conditional (mondrian) conformal calibration so both rare
-gain-of-function and common loss-of-function variants satisfy finite-sample
-coverage guarantees on unseen genes, automatically deferring ambiguous calls.
+separates two distinct uncertainty guarantees that must never be conflated under
+class imbalance (88% lof / 12% gof):
+  1. MondrianConformalCalibrator: class-conditional prediction-set coverage
+     (P(Y in C(x) | Y = c) >= 1 - alpha). under 88:12 imbalance, a {GOF} coverage
+     singleton does not imply 1 - alpha gof precision (ppv).
+  2. SelectiveRiskCalibrator: asymmetric gene-clustered selective precision control
+     (P(Y = c | called CONFIDENT_c) >= 1 - alpha) with a mandatory variant-level
+     posterior floor (tau_lof <= min(0.50, alpha), tau_gof >= 0.50) and gene-level
+     95% lower confidence bound, honestly abstaining when rare-class precision
+     cannot be guaranteed on unseen genes.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
 
 @dataclass
 class MondrianConformalCalibrator:
-    """class-conditional split conformal calibrator for binary gof vs lof direction.
+    """class-conditional split conformal calibrator for binary gof vs lof coverage sets.
 
     convention: y=1 denotes GOF, y=0 denotes LOF; score p = P(GOF | pathogenic).
+    warning: singleton sets guarantee class-conditional coverage (recall), not
+    positive predictive value (precision) under class imbalance.
     """
 
     q_lof: float
@@ -132,4 +141,246 @@ class MondrianConformalCalibrator:
             alpha=float(d["alpha"]),
             n_cal_lof=int(d.get("n_cal_lof", 0)),
             n_cal_gof=int(d.get("n_cal_gof", 0)),
+        )
+
+
+@dataclass
+class SelectiveRiskCalibrator:
+    """asymmetric gene-clustered selective precision calibrator for gof vs lof calls.
+
+    guarantees that confident calls satisfy both a variant-level posterior floor
+    (p_gof <= min(0.50, alpha) for CONFIDENT_LOF; p_gof >= 0.50 for CONFIDENT_GOF)
+    and a whole-gene bootstrap lower confidence bound on empirical class precision
+    >= 1 - alpha across at least min_genes unseen calibration genes. when rare-class
+    precision cannot meet 1 - alpha on unseen genes, tau_gof is set above 1.0 and
+    gof calling abstains cleanly to DEFER_AMBIGUOUS instead of emitting false alarms.
+    """
+
+    alpha: float
+    target_precision: float
+    tau_lof: float
+    tau_gof: float
+    min_genes: int
+    lof_calling_supported: bool
+    gof_calling_supported: bool
+    cal_lof_precision_emp: Optional[float] = None
+    cal_lof_precision_gene_lcb95: Optional[float] = None
+    cal_lof_boundary_precision_emp: Optional[float] = None
+    cal_lof_n_variants: int = 0
+    cal_lof_n_genes: int = 0
+    cal_gof_precision_emp: Optional[float] = None
+    cal_gof_precision_gene_lcb95: Optional[float] = None
+    cal_gof_n_variants: int = 0
+    cal_gof_n_genes: int = 0
+    cal_gof_max_precision_tau: Optional[float] = None
+    cal_gof_max_precision_emp: Optional[float] = None
+    cal_gof_max_precision_gene_lcb95: Optional[float] = None
+    cal_gof_max_precision_n_genes: int = 0
+
+    @classmethod
+    def fit(
+        cls,
+        y_dir: np.ndarray,
+        p_gof: np.ndarray,
+        genes: np.ndarray,
+        alpha: float = 0.10,
+        min_genes: int = 10,
+        n_boot: int = 1000,
+        lcb_quantile: float = 0.05,
+        seed: int = 42,
+    ) -> "SelectiveRiskCalibrator":
+        """fit precision-controlled thresholds strictly on unseen-gene calibration data."""
+        y = np.asarray(y_dir, dtype=np.int32)
+        p = np.clip(np.asarray(p_gof, dtype=np.float64), 1e-6, 1.0 - 1e-6)
+        g = np.asarray(genes)
+        target = 1.0 - float(alpha)
+
+        # pre-sample whole-gene bootstrap replicates so gene correlation is respected
+        rng = np.random.default_rng(seed)
+        unique_genes = np.unique(g)
+        g2idx = {gg: np.where(g == gg)[0] for gg in unique_genes}
+        boots = [
+            np.concatenate([g2idx[gg] for gg in rng.choice(unique_genes, len(unique_genes), replace=True)])
+            for _ in range(n_boot)
+        ]
+
+        # 1. lof threshold: require p <= min(0.50, alpha), boundary precision >= target,
+        # and whole-gene bootstrap lcb of cumulative lof precision >= target
+        max_lof = min(0.50, float(alpha))
+        n_lof_grid = max(int(round(max_lof * 100)), 1)
+        tau_lof = -0.01
+        lof_meta: Dict[str, Any] = {
+            "emp": None, "lcb": None, "b_emp": None, "n": 0, "ng": 0, "ok": False,
+        }
+        for cand in np.round(np.linspace(max_lof, 0.01, n_lof_grid), 4):
+            m = p <= cand
+            ng = int(len(np.unique(g[m]))) if m.any() else 0
+            if ng < min_genes:
+                continue
+            emp = float((y[m] == 0).mean())
+            mb = (p > max(0.0, cand - 0.05)) & (p <= cand)
+            b_emp = float((y[mb] == 0).mean()) if int(mb.sum()) >= 20 else emp
+            bvals = [float((y[b][p[b] <= cand] == 0).mean()) for b in boots if (p[b] <= cand).any()]
+            lcb = float(np.quantile(bvals, lcb_quantile)) if bvals else 0.0
+            if lcb >= target and b_emp >= target:
+                tau_lof = float(cand)
+                lof_meta = {
+                    "emp": round(emp, 4), "lcb": round(lcb, 4), "b_emp": round(b_emp, 4),
+                    "n": int(m.sum()), "ng": ng, "ok": True,
+                }
+                break
+
+        # 2. gof threshold: strictly require p >= 0.50 and whole-gene lcb >= target
+        tau_gof = 1.01
+        gof_meta: Dict[str, Any] = {"emp": None, "lcb": None, "n": 0, "ng": 0, "ok": False}
+        for cand in np.round(np.linspace(0.50, 0.99, 50), 4):
+            m = p >= cand
+            ng = int(len(np.unique(g[m]))) if m.any() else 0
+            if ng < min_genes:
+                continue
+            emp = float((y[m] == 1).mean())
+            bvals = [float((y[b][p[b] >= cand] == 1).mean()) for b in boots if (p[b] >= cand).any()]
+            lcb = float(np.quantile(bvals, lcb_quantile)) if bvals else 0.0
+            if lcb >= target:
+                tau_gof = float(cand)
+                gof_meta = {"emp": round(emp, 4), "lcb": round(lcb, 4), "n": int(m.sum()), "ng": ng, "ok": True}
+                break
+
+        # 3. record best achievable gof empirical precision (p >= 0.45, >= min_genes) for transparency
+        best_gof: Dict[str, Any] = {"tau": None, "emp": None, "lcb": None, "ng": 0}
+        best_emp = -1.0
+        for cand in np.round(np.linspace(0.45, 0.95, 51), 4):
+            m = p >= cand
+            ng = int(len(np.unique(g[m]))) if m.any() else 0
+            if ng < min_genes:
+                continue
+            emp = float((y[m] == 1).mean())
+            if emp > best_emp:
+                best_emp = emp
+                bvals = [float((y[b][p[b] >= cand] == 1).mean()) for b in boots if (p[b] >= cand).any()]
+                best_gof = {
+                    "tau": float(cand),
+                    "emp": round(emp, 4),
+                    "lcb": round(float(np.quantile(bvals, lcb_quantile)), 4) if bvals else None,
+                    "ng": ng,
+                }
+
+        return cls(
+            alpha=float(alpha),
+            target_precision=round(target, 4),
+            tau_lof=tau_lof,
+            tau_gof=tau_gof,
+            min_genes=int(min_genes),
+            lof_calling_supported=bool(lof_meta["ok"]),
+            gof_calling_supported=bool(gof_meta["ok"]),
+            cal_lof_precision_emp=lof_meta["emp"],
+            cal_lof_precision_gene_lcb95=lof_meta["lcb"],
+            cal_lof_boundary_precision_emp=lof_meta["b_emp"],
+            cal_lof_n_variants=int(lof_meta["n"]),
+            cal_lof_n_genes=int(lof_meta["ng"]),
+            cal_gof_precision_emp=gof_meta["emp"],
+            cal_gof_precision_gene_lcb95=gof_meta["lcb"],
+            cal_gof_n_variants=int(gof_meta["n"]),
+            cal_gof_n_genes=int(gof_meta["ng"]),
+            cal_gof_max_precision_tau=best_gof["tau"],
+            cal_gof_max_precision_emp=best_gof["emp"],
+            cal_gof_max_precision_gene_lcb95=best_gof["lcb"],
+            cal_gof_max_precision_n_genes=int(best_gof["ng"]),
+        )
+
+    def predict_calls(self, p_gof: np.ndarray) -> List[str]:
+        """map calibrated p_gof scores to precision-controlled directional calls."""
+        p = np.clip(np.asarray(p_gof, dtype=np.float64), 1e-6, 1.0 - 1e-6)
+        calls: List[str] = []
+        for pv in p:
+            if self.gof_calling_supported and pv >= self.tau_gof:
+                calls.append("CONFIDENT_GOF")
+            elif self.lof_calling_supported and pv <= self.tau_lof:
+                calls.append("CONFIDENT_LOF")
+            else:
+                calls.append("DEFER_AMBIGUOUS")
+        return calls
+
+    def evaluate(self, y_dir: np.ndarray, p_gof: np.ndarray) -> Dict[str, Any]:
+        """evaluate empirical call precision, recall, and deferral rate on a test cohort."""
+        y = np.asarray(y_dir, dtype=np.int32)
+        calls = np.asarray(self.predict_calls(p_gof))
+        m_gof = calls == "CONFIDENT_GOF"
+        m_lof = calls == "CONFIDENT_LOF"
+        m_cal = m_gof | m_lof
+        n = len(y)
+
+        gof_prec = float((y[m_gof] == 1).mean()) if m_gof.any() else float("nan")
+        lof_prec = float((y[m_lof] == 0).mean()) if m_lof.any() else float("nan")
+        sel_acc = (
+            float(((m_gof[m_cal]).astype(int) == y[m_cal]).mean())
+            if m_cal.any() else float("nan")
+        )
+        return {
+            "alpha": self.alpha,
+            "target_precision": self.target_precision,
+            "tau_lof": round(self.tau_lof, 4),
+            "tau_gof": round(self.tau_gof, 4),
+            "lof_calling_supported": self.lof_calling_supported,
+            "gof_calling_supported": self.gof_calling_supported,
+            "n_variants": int(n),
+            "n_called": int(m_cal.sum()),
+            "n_called_lof": int(m_lof.sum()),
+            "n_called_gof": int(m_gof.sum()),
+            "called_rate": round(float(m_cal.mean()), 4) if n else float("nan"),
+            "defer_rate": round(float(1.0 - m_cal.mean()), 4) if n else float("nan"),
+            "selective_accuracy": round(sel_acc, 4) if np.isfinite(sel_acc) else None,
+            "lof_precision_called": round(lof_prec, 4) if np.isfinite(lof_prec) else None,
+            "gof_precision_called": round(gof_prec, 4) if np.isfinite(gof_prec) else None,
+            "lof_recall_called": round(float((m_lof & (y == 0)).sum() / max(int((y == 0).sum()), 1)), 4),
+            "gof_recall_called": round(float((m_gof & (y == 1)).sum() / max(int((y == 1).sum()), 1)), 4),
+        }
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "alpha": self.alpha,
+            "target_precision": self.target_precision,
+            "tau_lof": self.tau_lof,
+            "tau_gof": self.tau_gof,
+            "min_genes": self.min_genes,
+            "lof_calling_supported": self.lof_calling_supported,
+            "gof_calling_supported": self.gof_calling_supported,
+            "cal_lof_precision_emp": self.cal_lof_precision_emp,
+            "cal_lof_precision_gene_lcb95": self.cal_lof_precision_gene_lcb95,
+            "cal_lof_boundary_precision_emp": self.cal_lof_boundary_precision_emp,
+            "cal_lof_n_variants": self.cal_lof_n_variants,
+            "cal_lof_n_genes": self.cal_lof_n_genes,
+            "cal_gof_precision_emp": self.cal_gof_precision_emp,
+            "cal_gof_precision_gene_lcb95": self.cal_gof_precision_gene_lcb95,
+            "cal_gof_n_variants": self.cal_gof_n_variants,
+            "cal_gof_n_genes": self.cal_gof_n_genes,
+            "cal_gof_max_precision_tau": self.cal_gof_max_precision_tau,
+            "cal_gof_max_precision_emp": self.cal_gof_max_precision_emp,
+            "cal_gof_max_precision_gene_lcb95": self.cal_gof_max_precision_gene_lcb95,
+            "cal_gof_max_precision_n_genes": self.cal_gof_max_precision_n_genes,
+        }
+
+    @classmethod
+    def from_dict(cls, d: Dict[str, Any]) -> "SelectiveRiskCalibrator":
+        return cls(
+            alpha=float(d["alpha"]),
+            target_precision=float(d["target_precision"]),
+            tau_lof=float(d["tau_lof"]),
+            tau_gof=float(d["tau_gof"]),
+            min_genes=int(d.get("min_genes", 10)),
+            lof_calling_supported=bool(d.get("lof_calling_supported", float(d["tau_lof"]) >= 0.0)),
+            gof_calling_supported=bool(d.get("gof_calling_supported", float(d["tau_gof"]) <= 1.0)),
+            cal_lof_precision_emp=d.get("cal_lof_precision_emp"),
+            cal_lof_precision_gene_lcb95=d.get("cal_lof_precision_gene_lcb95"),
+            cal_lof_boundary_precision_emp=d.get("cal_lof_boundary_precision_emp"),
+            cal_lof_n_variants=int(d.get("cal_lof_n_variants", 0)),
+            cal_lof_n_genes=int(d.get("cal_lof_n_genes", 0)),
+            cal_gof_precision_emp=d.get("cal_gof_precision_emp"),
+            cal_gof_precision_gene_lcb95=d.get("cal_gof_precision_gene_lcb95"),
+            cal_gof_n_variants=int(d.get("cal_gof_n_variants", 0)),
+            cal_gof_n_genes=int(d.get("cal_gof_n_genes", 0)),
+            cal_gof_max_precision_tau=d.get("cal_gof_max_precision_tau"),
+            cal_gof_max_precision_emp=d.get("cal_gof_max_precision_emp"),
+            cal_gof_max_precision_gene_lcb95=d.get("cal_gof_max_precision_gene_lcb95"),
+            cal_gof_max_precision_n_genes=int(d.get("cal_gof_max_precision_n_genes", 0)),
         )

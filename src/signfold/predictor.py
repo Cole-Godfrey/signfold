@@ -36,7 +36,7 @@ from signfold.biophysics import (
     extract_protein_3d_features,
     within_protein_normalize,
 )
-from signfold.conformal import MondrianConformalCalibrator
+from signfold.conformal import MondrianConformalCalibrator, SelectiveRiskCalibrator
 from signfold.graph_features import (
     K_NEIGHBORS,
     assemble_protein_node_matrix,
@@ -344,6 +344,11 @@ class SignFoldPredictor:
         self.calibrators = {
             k: MondrianConformalCalibrator.from_dict(v)
             for k, v in self.manifest["conformal_calibrators"].items()
+        }
+        # load asymmetric precision-controlled selective risk calibrators when present
+        self.selective_calibrators = {
+            k: SelectiveRiskCalibrator.from_dict(v)
+            for k, v in self.manifest.get("selective_calibrators", {}).items()
         }
 
         # optional bundled gnomAD v4.1 unsupervised human gene constraint table
@@ -798,11 +803,44 @@ class SignFoldPredictor:
         if cal_key not in self.calibrators:
             cal_key = sorted(self.calibrators.keys())[0]
         cal = self.calibrators[cal_key]
-        if p_path < 0.35:
-            call = "NEUTRAL"
+        in_lof, in_gof, _ = cal.predict_sets(np.array([p_gof_full]))
+        mondrian_set: List[str] = []
+        if bool(in_lof[0]):
+            mondrian_set.append("LOF")
+        if bool(in_gof[0]):
+            mondrian_set.append("GOF")
+
+        # precision-controlled directional calling (never conflates mondrian coverage with ppv)
+        if self.selective_calibrators:
+            sel_key = cal_key if cal_key in self.selective_calibrators else sorted(self.selective_calibrators.keys())[0]
+            sel_cal = self.selective_calibrators[sel_key]
+            sel_dir_call = sel_cal.predict_calls(np.array([p_gof_full]))[0]
+            sel_meta = sel_cal.to_dict()
+            tau_lof_eff = sel_cal.tau_lof
+            gof_priority_thr = sel_cal.cal_gof_max_precision_tau or 0.45
         else:
-            _, _, calls = cal.predict_sets(np.array([p_gof_full]))
-            call = calls[0]
+            # safe fallback if loading a legacy manifest without selective_calibrators
+            sel_dir_call = "CONFIDENT_LOF" if p_gof_full <= min(0.50, float(cal.alpha)) else "DEFER_AMBIGUOUS"
+            sel_meta = {"target_precision": round(1.0 - float(cal.alpha), 4), "gof_calling_supported": False}
+            tau_lof_eff = min(0.50, float(cal.alpha))
+            gof_priority_thr = 0.45
+
+        # separate pathogenicity triage from conditional mechanism so mild gofs are not silently masked
+        if p_path >= 0.50:
+            path_call = "LIKELY_PATHOGENIC"
+        elif p_path >= 0.15:
+            path_call = "UNCERTAIN_PATHOGENICITY"
+        else:
+            path_call = "LIKELY_NEUTRAL"
+
+        if p_gof_full >= gof_priority_thr:
+            dir_priority = "ELEVATED_GOF_CANDIDATE"
+        elif sel_dir_call == "CONFIDENT_LOF" or p_gof_full <= tau_lof_eff:
+            dir_priority = "LOF_CANDIDATE"
+        else:
+            dir_priority = "AMBIGUOUS"
+
+        call = "NEUTRAL" if p_path < 0.15 else sel_dir_call
 
         p_neu = 1.0 - p_path
         p_gof = p_path * p_gof_full
@@ -828,6 +866,11 @@ class SignFoldPredictor:
             "p_gof": round(p_gof, 4),
             "conformal_alpha": float(cal.alpha),
             "conformal_call": call,
+            "selective_direction_call": sel_dir_call,
+            "pathogenicity_call": path_call,
+            "direction_priority": dir_priority,
+            "mondrian_coverage_set": mondrian_set,
+            "selective_calibration": sel_meta,
             "rationale": build_biophysical_rationale(site_feat_dict, ref_aa, alt_aa, pos),
             "biophysics": {
                 k: round(float(site_feat_dict.get(k, 0.0)), 4)

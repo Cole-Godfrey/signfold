@@ -139,6 +139,11 @@ def render_variant_html_report(
     variant = html.escape(str(result.get("variant", "")))
     pos = int(result.get("position", 1))
     call = str(result.get("conformal_call", "DEFER_AMBIGUOUS"))
+    sel_dir_call = str(result.get("selective_direction_call", call))
+    path_call = str(result.get("pathogenicity_call", "LIKELY_PATHOGENIC" if float(result.get("p_pathogenic", 0.0)) >= 0.5 else "UNCERTAIN"))
+    dir_priority = str(result.get("direction_priority", "AMBIGUOUS"))
+    m_set = result.get("mondrian_coverage_set", [])
+    m_set_str = "{" + ", ".join(m_set) + "}" if m_set else "n/a"
     alpha = float(result.get("conformal_alpha", 0.10))
 
     p_path = float(result.get("p_pathogenic", 0.0))
@@ -216,7 +221,7 @@ def render_variant_html_report(
     <div class="header">
       <div>
         <h1>signfold: {gene} {variant} <span class="muted">({uniprot})</span></h1>
-        <div class="muted">disentangled 3d biophysical mechanism &amp; conformal risk control (alpha = {alpha:.2f})</div>
+        <div class="muted">precision-controlled selective calling (target precision &ge; {(1.0 - alpha)*100:.0f}%) &middot; path: {html.escape(path_call)} &middot; direction: {html.escape(sel_dir_call)} ({html.escape(dir_priority)}) &middot; mondrian coverage set: {html.escape(m_set_str)}</div>
       </div>
       <div class="badge">{html.escape(call)}</div>
     </div>

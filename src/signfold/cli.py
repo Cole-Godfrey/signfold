@@ -45,7 +45,8 @@ def main(argv: list[str] | None = None) -> int:
             "n_prot_features": len(data.get("prot_cols", data.get("gene_cols", []))),
             "n_gnomad_features": len(data.get("gnomad_cols", [])),
             "n_nn_folds": len(data.get("nn_checkpoints", [])),
-            "conformal_calibrators": data["conformal_calibrators"],
+            "selective_calibrators": data.get("selective_calibrators", {}),
+            "mondrian_coverage_calibrators": data["conformal_calibrators"],
         }
         print(json.dumps(info, indent=2))
         return 0

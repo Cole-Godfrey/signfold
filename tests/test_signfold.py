@@ -14,7 +14,7 @@ from signfold.biophysics import (
     grantham_distance,
     within_protein_normalize,
 )
-from signfold.conformal import MondrianConformalCalibrator
+from signfold.conformal import MondrianConformalCalibrator, SelectiveRiskCalibrator
 from signfold.graph_features import (
     K_NEIGHBORS,
     NBR_EDGE_DIM,
@@ -129,6 +129,31 @@ def test_mondrian_conformal_class_conditional_coverage():
         assert ev["empirical_coverage_gof"] >= (1.0 - alpha) - 0.035
 
 
+def test_selective_risk_calibrator_prevents_false_confident_gof():
+    """verify precision-controlled calibrator never calls p_gof=0.28 CONFIDENT_GOF and meets lof precision."""
+    rng = np.random.default_rng(123)
+    n_genes = 120
+    genes = np.repeat([f"G{i}" for i in range(n_genes)], 20)
+    # 88:12 imbalance mimicking glof with moderate gof score separation (tail max ~0.55)
+    g_prob = rng.beta(0.4, 3.0, size=n_genes)
+    y_cal = np.concatenate([(rng.random(20) < gp).astype(int) for gp in g_prob])
+    p_cal = np.clip(0.06 + 0.28 * y_cal + rng.normal(0, 0.09, len(y_cal)), 0.005, 0.62)
+
+    cal = SelectiveRiskCalibrator.fit(y_cal, p_cal, genes, alpha=0.10, min_genes=10, n_boot=300, seed=42)
+    # lof threshold must obey variant-level posterior floor (<= 0.10 for 90% precision)
+    assert cal.tau_lof <= 0.10
+    # gof threshold must never fall below 0.50, and must abstain when precision cannot reach 0.90
+    assert cal.tau_gof >= 0.50
+    calls = cal.predict_calls(np.array([0.04, 0.275, 0.281, 0.49]))
+    assert calls[1] != "CONFIDENT_GOF"
+    assert calls[2] != "CONFIDENT_GOF"
+    assert calls[3] != "CONFIDENT_GOF"
+    # round-trip serialization preserves exact thresholds and flags
+    cal2 = SelectiveRiskCalibrator.from_dict(cal.to_dict())
+    assert cal2.tau_lof == cal.tau_lof and cal2.tau_gof == cal.tau_gof
+    assert cal2.gof_calling_supported == cal.gof_calling_supported
+
+
 def test_signfold_net_forward_backward_and_rank_loss():
     torch.manual_seed(0)
     B = 16
@@ -188,7 +213,7 @@ def test_trained_checkpoint_inference_and_html_report(tmp_path: Path):
 
     assert cli_main(["info", "--artifact-dir", str(DEFAULT_ARTIFACT_DIR)]) == 0
     pred = SignFoldPredictor(artifact_dir=DEFAULT_ARTIFACT_DIR, device="cpu")
-    assert pred.version in {"2.1", "3.0"}
+    assert pred.version in {"2.1", "3.0", "3.1"}
     if pred.version == "2.1":
         assert len(pred.nn_models) == 5
 
@@ -232,6 +257,14 @@ def test_trained_checkpoint_inference_and_html_report(tmp_path: Path):
     assert r_gof["p_gof_within_gene"] > r_lof["p_gof_within_gene"]
     assert r_gof["p_gof_site"] > r_lof["p_gof_site"]
     assert r_gof["conformal_call"] in {"CONFIDENT_GOF", "CONFIDENT_LOF", "DEFER_AMBIGUOUS", "NEUTRAL"}
+    if pred.version == "3.1":
+        # v3.1 exposes precision-controlled selective calling separately from mondrian coverage sets
+        assert "selective_direction_call" in r_gof
+        assert "mondrian_coverage_set" in r_gof
+        assert "pathogenicity_call" in r_gof
+        # verify shipped v3.1 calibrator refuses to emit CONFIDENT_GOF at p_gof=0.28 (the old bug)
+        sel10 = pred.selective_calibrators["alpha_0.10"]
+        assert sel10.predict_calls(np.array([0.2748, 0.2814])) == ["DEFER_AMBIGUOUS", "DEFER_AMBIGUOUS"]
     assert len(r_gof["rationale"]) >= 2
 
     html_out = tmp_path / "test_report.html"
