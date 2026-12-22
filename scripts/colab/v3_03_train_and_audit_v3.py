@@ -883,21 +883,22 @@ def main() -> None:
             refs.append("AlphaMissense")
         for m1 in ("SignFold3_Full", "SignFold3_Full_NoGnomAD"):
             for m2 in refs:
-                t = paired_gene_cluster_bootstrap_auc_diff(y, models[m1], models[m2], g, n_boot=5000, seed=42)
-                t_ap = paired_gene_cluster_bootstrap_metric_diff(y, models[m1], models[m2], g, metric="auprc", equal_gene_weight=False, n_boot=5000, seed=43)
-                t_eq = paired_gene_cluster_bootstrap_metric_diff(y, models[m1], models[m2], g, metric="auroc", equal_gene_weight=True, n_boot=5000, seed=44)
-                t_eqp = paired_gene_cluster_bootstrap_metric_diff(y, models[m1], models[m2], g, metric="auprc", equal_gene_weight=True, n_boot=5000, seed=45)
+                if m1 == "SignFold3_Full_NoGnomAD" and m2 not in ("Actual_JENNIE", "Official_LoGoFunc", "ProteinMPNN_ctx_LLR"):
+                    continue
+                t = paired_gene_cluster_bootstrap_auc_diff(y, models[m1], models[m2], g, n_boot=3000, seed=42)
+                t_ap = paired_gene_cluster_bootstrap_metric_diff(y, models[m1], models[m2], g, metric="auprc", equal_gene_weight=False, n_boot=1500, seed=43)
+                t_eq = paired_gene_cluster_bootstrap_metric_diff(y, models[m1], models[m2], g, metric="auroc", equal_gene_weight=True, n_boot=3000, seed=44)
+                t_eqp = paired_gene_cluster_bootstrap_metric_diff(y, models[m1], models[m2], g, metric="auprc", equal_gene_weight=True, n_boot=1500, seed=45)
                 tests[f"{m1}_vs_{m2}"] = t
                 tests_auprc[f"{m1}_vs_{m2}"] = t_ap
                 tests_eq_auroc[f"{m1}_vs_{m2}"] = t_eq
                 tests_eq_auprc[f"{m1}_vs_{m2}"] = t_eqp
-                if m1 == "SignFold3_Full" or m2 in ("Actual_JENNIE", "Official_LoGoFunc", "ProteinMPNN_ctx_LLR"):
-                    print(
-                        f"    {m1:24s} vs {m2:20s} | dAUC={t['delta']:+.4f} (p={t['p_value']:.4f}) | "
-                        f"eqG_dAUC={t_eq['delta']:+.4f} [{t_eq['ci_low']:+.4f},{t_eq['ci_high']:+.4f}] (p={t_eq['p_value']:.4f}) | "
-                        f"eqG_dAP={t_eqp['delta']:+.4f} (p={t_eqp['p_value']:.4f})",
-                        flush=True,
-                    )
+                print(
+                    f"    {m1:24s} vs {m2:20s} | dAUC={t['delta']:+.4f} (p={t['p_value']:.4f}) | "
+                    f"eqG_dAUC={t_eq['delta']:+.4f} [{t_eq['ci_low']:+.4f},{t_eq['ci_high']:+.4f}] (p={t_eq['p_value']:.4f}) | "
+                    f"eqG_dAP={t_eqp['delta']:+.4f} (p={t_eqp['p_value']:.4f})",
+                    flush=True,
+                )
         return {
             "n_variants": int(len(sub)), "n_gof": int(y.sum()), "n_genes": int(sub["gene"].nunique()),
             "scores": scores, "gene_cluster_tests": tests, "gene_cluster_auprc_tests": tests_auprc,
@@ -941,7 +942,7 @@ def main() -> None:
             refs.append("AlphaMissense")
         for ref in refs:
             for cand_name, cand_key in [("SF3_WG", "SignFold3_WithinGene"), ("SF3_Site", "SignFold3_Site")]:
-                t = paired_within_gene_comparison(y, models[cand_key], models[ref], g, min_per_class=min_k, n_boot=5000, seed=42)
+                t = paired_within_gene_comparison(y, models[cand_key], models[ref], g, min_per_class=min_k, n_boot=3000, seed=42)
                 tests[f"{cand_name}_vs_{ref}"] = t
                 if cand_name == "SF3_Site" or ref in ("Actual_JENNIE", "Official_LoGoFunc", "ProteinMPNN_ctx_LLR", "ESM2_LLR"):
                     print(f"    {cand_name:8s} vs {ref:20s} | nG={t['n_genes']:2d} | delta={t['delta_mean']:+.4f} [{t['ci_low']:+.4f},{t['ci_high']:+.4f}] wilc_p={t['wilcoxon_p']:.4f} | dm_delta={t['demeaned_delta']:+.4f} (p={t['demeaned_p']:.4f})", flush=True)
@@ -1115,7 +1116,10 @@ def main() -> None:
     _, gp_full_m = fit_gene_prior_v3(G_agg_tab, hm_agg, hs_agg, gene_agg["gof_frac"].to_numpy(), tab_all_cols, [], seed=42)
     _, path_m = fit_pathogenicity_v3(X_glof, y_path, [], seed=42)
 
+    import shutil
     pdir = EXPORT / "portable_v3"
+    if pdir.exists():
+        shutil.rmtree(pdir)
     pdir.mkdir(parents=True, exist_ok=True)
     # native catboost .cbm + gzipped pure json lightgbm (compact ~4-6mb total, zero pickle, zero libomp crash!)
     def _dump_lgb_gz(booster, out_p: Path) -> None:
@@ -1173,15 +1177,22 @@ def main() -> None:
     }
     (EXPORT / "manifest.json").write_text(json.dumps(manifest, indent=2))
 
-    # quick bit-exact parity assertion between LightGBM booster and portable JSON evaluator
+    # quick bit-exact parity assertion across all portable JSON forests
     from signfold.predictor import _LGBMJsonForest
     X_chk = np.nan_to_num(X_glof[:25].astype(np.float32), nan=0.0, posinf=0.0, neginf=0.0)
-    f_site = _LGBMJsonForest(pdir / "site_lgb.lgb.json")
+    f_site = _LGBMJsonForest(pdir / "site_lgb.lgb.json.gz")
     p_ref = site_models["lgb_site"].predict_proba(X_chk)[:, 1]
     p_json = np.array([f_site.predict_proba_row(X_chk[i:i+1]) for i in range(len(X_chk))])
     max_d = float(np.max(np.abs(p_ref - p_json)))
     print(f"  portable JSON parity check (site_lgb): max_abs_diff = {max_d:.2e}", flush=True)
     assert max_d < 1e-5, f"portable JSON parity mismatch: {max_d}"
+
+    f_pair = _LGBMJsonForest(pdir / "site_pair_lgb.lgb.json.gz")
+    p_ref2 = site_models["lgb_pair"].predict_proba(X_chk[:, rel_idx])[:, 1]
+    p_json2 = np.array([f_pair.predict_proba_row(X_chk[i:i+1, rel_idx]) for i in range(len(X_chk))])
+    max_d2 = float(np.max(np.abs(p_ref2 - p_json2)))
+    print(f"  portable JSON parity check (site_pair_lgb): max_abs_diff = {max_d2:.2e}", flush=True)
+    assert max_d2 < 1e-5, f"portable JSON pair parity mismatch: {max_d2}"
 
     # save full audit json + per-variant parquets for independent verification
     (OUT / "v3_full_audit.json").write_text(json.dumps(audit, indent=2))

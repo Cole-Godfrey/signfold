@@ -1,0 +1,22 @@
+{
+  "n_unique_proteins": 3276,
+  "n_proteins_with_pdb": 2970,
+  "glof_total": 112399,
+  "glof_genes_total": 2809,
+  "glof_struct_aligned": 82150,
+  "hgmd_dir_aligned": 3606,
+  "hgmd_dir_unseen_genes": 144,
+  "hgmd_path_unseen_aligned": 2533,
+  "premode_non_itan_aligned": 2581,
+  "premode_cancer_ckb_unseen_genes": 152,
+  "dms_assays_with_pdb": [
+    "CP2C9_HUMAN_Amorosi_2021_activity",
+    "HXK4_HUMAN_Gersing_2022_activity",
+    "KCNE1_HUMAN_Muhammad_2023_function",
+    "MK01_HUMAN_Brenan_2016",
+    "PTEN_HUMAN_Mighell_2018",
+    "SCN5A_HUMAN_Glazer_2019",
+    "SRC_HUMAN_Ahler_2019",
+    "VKOR1_HUMAN_Chiasson_2020_activity"
+  ]
+}

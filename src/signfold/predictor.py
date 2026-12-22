@@ -279,9 +279,9 @@ class _LGBMJsonForest:
     """pure-python/numpy lightgbm binary tree evaluator avoiding macos libomp collisions."""
 
     def __init__(self, json_path: Path):
-        if str(json_path).endswith(".gz") or (not json_path.exists() and Path(f"{json_path}.gz").exists()):
-            p = json_path if str(json_path).endswith(".gz") else Path(f"{json_path}.gz")
-            with gzip.open(p, "rt", encoding="utf-8") as f:
+        gz_path = json_path if str(json_path).endswith(".gz") else Path(f"{json_path}.gz")
+        if gz_path.exists():
+            with gzip.open(gz_path, "rt", encoding="utf-8") as f:
                 data = json.load(f)
         else:
             data = json.loads(json_path.read_text())

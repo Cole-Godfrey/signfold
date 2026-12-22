@@ -272,22 +272,24 @@ def step2_extract_pesto(prots: pd.DataFrame, device: torch.device) -> Dict[str, 
             subunits, _ = ds[0]
             structure = concatenate_chains(subunits)
 
+            # skip giant >20,000-atom structures (>~2,400 aa) where PeSTo O(N^2) pairwise topology exceeds RAM
+            if structure["xyz"].shape[0] > 20000:
+                continue
             X, M = encode_structure(structure)
             q = encode_features(structure)[0]
-            # guard against OOM on giant proteins (>24,000 atoms); L4 24GB handles <=24k atoms in bf16 fast
-            if structure["xyz"].shape[0] > 24000 or device.type != "cuda":
-                run_dev = torch.device("cpu")
-                model_cpu = model.to(run_dev)
+            if device.type != "cuda":
                 ids_topk, _, _, _, _ = extract_topology(X, 64)
-                z = model_cpu(X.to(run_dev), ids_topk.to(run_dev), q.to(run_dev), M.float().to(run_dev))
-                probs = torch.sigmoid(z.float()).cpu().numpy().astype(np.float32)  # [L_res, 5]
-                model.to(device)
+                z = model(X, ids_topk, q, M.float())
+                probs = torch.sigmoid(z.float()).cpu().numpy().astype(np.float32)
             else:
                 Xg = X.to(device)
                 ids_topk, _, _, _, _ = extract_topology(Xg, 64)
                 with torch.amp.autocast("cuda", dtype=torch.bfloat16):
                     z = model(Xg, ids_topk, q.to(device), M.float().to(device))
                 probs = torch.sigmoid(z.float()).cpu().numpy().astype(np.float32)  # [L_res, 5]
+                del Xg, ids_topk, z
+                if len(pesto_meta) % 100 == 0:
+                    torch.cuda.empty_cache()
 
             # align PeSTo residue order (unique resids in structure) to d3d resnums
             # M has shape [N_atoms, L_res]; get residue number for each column of M
@@ -1119,9 +1121,17 @@ def build_variant_feature_table(
     return out
 
 
+def _load_cached_meta(folder: Path) -> Dict[str, dict]:
+    out: Dict[str, dict] = {}
+    for p in folder.glob("*.json"):
+        out[p.stem] = json.loads(p.read_text())
+    return out
+
+
 def main() -> None:
+    join_only = "--join-only" in sys.argv
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"[signfold v3 extraction] running on {device}", flush=True)
+    print(f"[signfold v3 extraction] running on {device} (join_only={join_only})", flush=True)
 
     prots = pd.read_parquet(DATA / "proteins.parquet")
     glof = pd.read_parquet(DATA / "glof_all.parquet")
@@ -1131,12 +1141,24 @@ def main() -> None:
     dms = pd.read_parquet(DATA / "dms_all.parquet")
     gnomad = pd.read_parquet(DATA / "gnomad_v4_constraint.parquet")
 
-    m_3d = step1_extract_3d_and_uniprot(prots)
-    m_pesto = step2_extract_pesto(prots, device)
-    m_stab = step3_extract_thermompnn(prots, device)
-    m_sa = step4_extract_saprot(prots, device)
-    step5_extract_esm2_full(prots, device)
-    jennie_ext = step6_score_actual_jennie_external(prots, hgmd_dir, hgmd_path, premode, dms, device)
+    if join_only:
+        m_3d = _load_cached_meta(PROT_3D)
+        m_pesto = _load_cached_meta(PROT_PESTO)
+        m_stab = _load_cached_meta(PROT_STAB)
+        m_sa = _load_cached_meta(PROT_SAPROT)
+        jennie_ext = pd.read_parquet(FEAT / "actual_jennie_external_scores.parquet")
+        print(
+            f"  loaded cached metadata: 3D={len(m_3d)}, PeSTo={len(m_pesto)}, Stab={len(m_stab)}, SaProt={len(m_sa)}, JENNIE={len(jennie_ext)}",
+            flush=True,
+        )
+        assert len(m_pesto) > 2500, f"expected >2500 PeSTo caches, found {len(m_pesto)}"
+    else:
+        m_3d = step1_extract_3d_and_uniprot(prots)
+        m_pesto = step2_extract_pesto(prots, device)
+        m_stab = step3_extract_thermompnn(prots, device)
+        m_sa = step4_extract_saprot(prots, device)
+        step5_extract_esm2_full(prots, device)
+        jennie_ext = step6_score_actual_jennie_external(prots, hgmd_dir, hgmd_path, premode, dms, device)
 
     # merge protein-level metadata across all modalities for ALL proteins (even those without PDB!)
     ez = np.load(FEAT / "protein_mean_std_esm2.npz", allow_pickle=False)

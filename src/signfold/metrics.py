@@ -99,6 +99,47 @@ def paired_bootstrap_auc_diff(
     }
 
 
+def _fast_auc(y: np.ndarray, s: np.ndarray, w: Optional[np.ndarray] = None) -> float:
+    """exact tie-aware roc auroc matching sklearn.metrics.roc_auc_score to ~1e-16."""
+    order = np.argsort(-s, kind="mergesort")
+    s_o = s[order]
+    y_o = y[order]
+    w_o = np.ones(len(y), dtype=np.float64) if w is None else w[order]
+    pos_w = w_o * y_o
+    neg_w = w_o * (1.0 - y_o)
+    chg = np.empty(len(s_o), dtype=bool)
+    chg[:-1] = s_o[:-1] != s_o[1:]
+    chg[-1] = True
+    idx = np.flatnonzero(chg)
+    tp = np.cumsum(pos_w)[idx]
+    fp = np.cumsum(neg_w)[idx]
+    if tp[-1] <= 0.0 or fp[-1] <= 0.0:
+        return float("nan")
+    tp0 = np.concatenate(([0.0], tp))
+    fp0 = np.concatenate(([0.0], fp))
+    return float(np.sum(np.diff(fp0) * (tp0[:-1] + tp0[1:]) * 0.5) / (tp[-1] * fp[-1]))
+
+
+def _fast_ap(y: np.ndarray, s: np.ndarray, w: Optional[np.ndarray] = None) -> float:
+    """exact tie-aware average precision matching sklearn.metrics.average_precision_score to ~1e-16."""
+    order = np.argsort(-s, kind="mergesort")
+    s_o = s[order]
+    y_o = y[order]
+    w_o = np.ones(len(y), dtype=np.float64) if w is None else w[order]
+    pos_w = w_o * y_o
+    chg = np.empty(len(s_o), dtype=bool)
+    chg[:-1] = s_o[:-1] != s_o[1:]
+    chg[-1] = True
+    idx = np.flatnonzero(chg)
+    tp = np.cumsum(pos_w)[idx]
+    if tp[-1] <= 0.0:
+        return float("nan")
+    tot = np.cumsum(w_o)[idx]
+    rec = tp / tp[-1]
+    prec = tp / tot
+    return float(np.sum(np.diff(np.concatenate(([0.0], rec))) * prec))
+
+
 def paired_gene_cluster_bootstrap_auc_diff(
     y: np.ndarray,
     s_new: np.ndarray,
@@ -112,7 +153,7 @@ def paired_gene_cluster_bootstrap_auc_diff(
     respects gene-level dependence so variants sharing a gene are never treated as
     independent observations.
     """
-    y = np.asarray(y)
+    y = np.asarray(y, dtype=np.int32)
     s_new = np.asarray(s_new, dtype=np.float64)
     s_ref = np.asarray(s_ref, dtype=np.float64)
     genes = np.asarray(genes)
@@ -121,21 +162,22 @@ def paired_gene_cluster_bootstrap_auc_diff(
     if len(np.unique(y)) < 2:
         return {"delta": float("nan"), "ci_low": float("nan"), "ci_high": float("nan"), "p_value": float("nan")}
 
-    auc_new = float(roc_auc_score(y, s_new))
-    auc_ref = float(roc_auc_score(y, s_ref))
+    auc_new = _fast_auc(y, s_new)
+    auc_ref = _fast_auc(y, s_ref)
     delta = auc_new - auc_ref
 
     ug = np.unique(genes)
-    g2idx = {g: np.where(genes == g)[0] for g in ug}
+    groups = [np.where(genes == g)[0] for g in ug]
+    ng = len(groups)
     rng = np.random.default_rng(seed)
     diffs: List[float] = []
     for _ in range(n_boot):
-        draw = rng.choice(ug, size=len(ug), replace=True)
-        idx = np.concatenate([g2idx[g] for g in draw])
+        draw = rng.integers(0, ng, size=ng)
+        idx = np.concatenate([groups[i] for i in draw])
         yy = y[idx]
         if yy.min() == yy.max():
             continue
-        diffs.append(float(roc_auc_score(yy, s_new[idx]) - roc_auc_score(yy, s_ref[idx])))
+        diffs.append(_fast_auc(yy, s_new[idx]) - _fast_auc(yy, s_ref[idx]))
 
     arr = np.asarray(diffs, dtype=np.float64)
     p_le = float(np.mean(arr <= 0.0))
@@ -149,7 +191,7 @@ def paired_gene_cluster_bootstrap_auc_diff(
         "ci_high": round(float(np.percentile(arr, 97.5)), 4),
         "p_value": round(float(max(p_val, 1.0 / (len(arr) + 1))), 5),
         "n_variants": int(len(y)),
-        "n_genes": int(len(ug)),
+        "n_genes": int(ng),
     }
 
 
@@ -179,28 +221,30 @@ def paired_gene_cluster_bootstrap_metric_diff(
     if len(np.unique(y)) < 2:
         return {"val_new": float("nan"), "val_ref": float("nan"), "delta": float("nan"), "ci_low": float("nan"), "ci_high": float("nan"), "p_value": float("nan")}
 
-    fn = roc_auc_score if metric == "auroc" else average_precision_score
+    fn = _fast_auc if metric == "auroc" else _fast_ap
     ug = np.unique(genes)
-    g2idx = {g: np.where(genes == g)[0] for g in ug}
-    w_all = np.ones(len(y), dtype=np.float64)
+    groups = [np.where(genes == g)[0] for g in ug]
+    ng = len(groups)
+    w_all = None
     if equal_gene_weight:
-        for g, idx in g2idx.items():
+        w_all = np.ones(len(y), dtype=np.float64)
+        for idx in groups:
             w_all[idx] = 1.0 / len(idx)
 
-    val_new = float(fn(y, s_new, sample_weight=w_all if equal_gene_weight else None))
-    val_ref = float(fn(y, s_ref, sample_weight=w_all if equal_gene_weight else None))
+    val_new = fn(y, s_new, w_all)
+    val_ref = fn(y, s_ref, w_all)
     delta = val_new - val_ref
 
     rng = np.random.default_rng(seed)
     diffs: List[float] = []
     for _ in range(n_boot):
-        draw = rng.choice(ug, size=len(ug), replace=True)
-        idx = np.concatenate([g2idx[g] for g in draw])
+        draw = rng.integers(0, ng, size=ng)
+        idx = np.concatenate([groups[i] for i in draw])
         yy = y[idx]
         if yy.min() == yy.max():
             continue
-        ww = w_all[idx] if equal_gene_weight else None
-        diffs.append(float(fn(yy, s_new[idx], sample_weight=ww) - fn(yy, s_ref[idx], sample_weight=ww)))
+        ww = w_all[idx] if w_all is not None else None
+        diffs.append(fn(yy, s_new[idx], ww) - fn(yy, s_ref[idx], ww))
 
     arr = np.asarray(diffs, dtype=np.float64)
     p_le = float(np.mean(arr <= 0.0))
@@ -214,7 +258,7 @@ def paired_gene_cluster_bootstrap_metric_diff(
         "ci_high": round(float(np.percentile(arr, 97.5)), 4),
         "p_value": round(float(max(p_val, 1.0 / (len(arr) + 1))), 5),
         "n_variants": int(len(y)),
-        "n_genes": int(len(ug)),
+        "n_genes": int(ng),
     }
 
 
