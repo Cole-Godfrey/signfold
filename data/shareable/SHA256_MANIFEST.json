@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "n_files": 20,
+  "files": {
+    "artifacts/models/gnomad_v4_lookup.parquet": {
+      "sha256": "dafc1ec3d66f568131deffe9cbb15be6a07cc4e040838eb2dcb31f0f149b70c7",
+      "bytes": 1945541
+    },
+    "artifacts/models/manifest.json": {
+      "sha256": "029d2f64444feb45693ff89af0c0c99cc1d1f0cac07faf8bee17e74f71879a23",
+      "bytes": 13345
+    },
+    "artifacts/models/portable_v3/gp_full_cat.cbm": {
+      "sha256": "4cfd558a1ee799f1b19768611b7f2593d0cdf787c99ba8af078d692dec7a9874",
+      "bytes": 162288
+    },
+    "artifacts/models/portable_v3/gp_full_lgb.lgb.json.gz": {
+      "sha256": "da878e5ca716e94e4c34801b11c0da9f3261716e75fcbffcece09279cfda9024",
+      "bytes": 235925
+    },
+    "artifacts/models/portable_v3/gp_nogn_cat.cbm": {
+      "sha256": "87182b2b30251ff36622e60bb8b5f899441b41f93826449cd17d97337802cf6b",
+      "bytes": 161776
+    },
+    "artifacts/models/portable_v3/gp_nogn_lgb.lgb.json.gz": {
+      "sha256": "ec08536ce2d063b9d63e6f5efb9074423d75fd74dd23cae7c17710b1ba19173e",
+      "bytes": 227566
+    },
+    "artifacts/models/portable_v3/linear_v3.npz": {
+      "sha256": "43d47712606974fa4203000a94bc5afe879005f5e93c9a108d94c794b58bdbf6",
+      "bytes": 961287
+    },
+    "artifacts/models/portable_v3/path_cat.cbm": {
+      "sha256": "5f8c71147ae449b47d0e27c33e31b2e1489a348eec1b7920d1a331bb5e763e30",
+      "bytes": 855280
+    },
+    "artifacts/models/portable_v3/path_lgb.lgb.json.gz": {
+      "sha256": "69413403306197481236b683b8504adc3813ec86b6ea639ac92a9d31948d8470",
+      "bytes": 2222960
+    },
+    "artifacts/models/portable_v3/site_cat.cbm": {
+      "sha256": "39122125e1532725cd5298acae17b63bac416ef8f8d64c883a6c398ffa154259",
+      "bytes": 196472
+    },
+    "artifacts/models/portable_v3/site_lgb.lgb.json.gz": {
+      "sha256": "be195f9487d241773b8ba125f6e4964d593e873df8f3f051f7f91c1538a1d9e7",
+      "bytes": 419085
+    },
+    "artifacts/models/portable_v3/site_pair_cat.cbm": {
+      "sha256": "96794841ee594d9c85cf9dd220ef1b393d2e1ef218cdb12a2496d3f84c699759",
+      "bytes": 78752
+    },
+    "artifacts/models/portable_v3/site_pair_lgb.lgb.json.gz": {
+      "sha256": "e3b231c074e8a9fcb1fa480e79a5278d098624e50361cc8e0d11918bc8dae3a9",
+      "bytes": 101373
+    },
+    "data/shareable/civic_fresh_oncology_cc0.parquet": {
+      "sha256": "696218b5838d2168d4b0302e8201b94ad3a133e0b2f31464644487bc3406542d",
+      "bytes": 28653
+    },
+    "data/shareable/glof_training_cc_by_4.parquet": {
+      "sha256": "02a626dbf5ef30f70fb2319e6d48e12c70f29214b2929bf416f7014e5d439deb",
+      "bytes": 1370369
+    },
+    "data/shareable/proteingym_fresh_dms_manifest_mit.parquet": {
+      "sha256": "68578cb68df140abfadba0ca1d711270cd0c76a8454204824c74142e5de8a524",
+      "bytes": 6370
+    },
+    "data/shareable/proteingym_fresh_dms_preds_mit.parquet": {
+      "sha256": "5d21d8401c8f802b1d57da571aae847a7252e1a3b022db8e1b3d0c163f1480bc",
+      "bytes": 2228566
+    },
+    "data/shareable/uniprot_fresh_mutagenesis_cc_by_4.parquet": {
+      "sha256": "c211e3c3babc3ca04024161e56254c3a9a51463376a50f4d217cdf962bd6d8d6",
+      "bytes": 482734
+    },
+    "data/shareable/unseen_clinical_401_predictions_cc_by.parquet": {
+      "sha256": "37aa270b7b0c8e90471100d438be27e902a15dc41323f0ad90c3119dfad40a86",
+      "bytes": 146373
+    },
+    "data/shareable/unseen_open_feature_parity_sample.parquet": {
+      "sha256": "f71482f0afa33384985784f295cf9bce2812d4e87ac5dd43ab75a44cf40a335d",
+      "bytes": 244514
+    }
+  }
+}

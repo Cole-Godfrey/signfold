@@ -5,8 +5,10 @@ __pycache__/
 dist/
 build/
 .pytest_cache/
+catboost_info/
 data/raw/
 data/cache/
+data/external_baselines/
 data/af2_pdb/
 data/features/
 *.pdb
@@ -25,6 +27,8 @@ data/features/
 !artifacts/models/gnomad_v4_lookup.parquet
 !artifacts/models/portable_v3/
 !artifacts/models/portable_v3/**
+!data/shareable/
+!data/shareable/**
 !results/**/*.json
 !results/**/*.csv
 !results/**/*.md

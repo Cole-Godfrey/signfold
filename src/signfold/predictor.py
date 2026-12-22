@@ -36,7 +36,12 @@ from signfold.biophysics import (
     extract_protein_3d_features,
     within_protein_normalize,
 )
-from signfold.conformal import MondrianConformalCalibrator, SelectiveRiskCalibrator
+from signfold.conformal import (
+    DEFAULT_CALIBRATION_GOF_BASE_RATE,
+    MondrianConformalCalibrator,
+    SelectiveRiskCalibrator,
+    evaluate_conflict_and_prior_guard,
+)
 from signfold.graph_features import (
     K_NEIGHBORS,
     assemble_protein_node_matrix,
@@ -350,6 +355,14 @@ class SignFoldPredictor:
             k: SelectiveRiskCalibrator.from_dict(v)
             for k, v in self.manifest.get("selective_calibrators", {}).items()
         }
+        # derive exact calibration gof base rate directly from the conformal calibration counts
+        first_cal = next(iter(self.calibrators.values()), None)
+        if first_cal is not None and (first_cal.n_cal_lof + first_cal.n_cal_gof) > 0:
+            self.calibration_gof_base_rate = float(
+                first_cal.n_cal_gof / (first_cal.n_cal_lof + first_cal.n_cal_gof)
+            )
+        else:
+            self.calibration_gof_base_rate = float(DEFAULT_CALIBRATION_GOF_BASE_RATE)
 
         # optional bundled gnomAD v4.1 unsupervised human gene constraint table
         self.gnomad_map: Dict[str, Dict[str, float]] = {}
@@ -717,6 +730,7 @@ class SignFoldPredictor:
         uniprot_id: str = "",
         gnomad_feat_dict: Optional[Dict[str, float]] = None,
         alpha: float = 0.10,
+        prior_gof: Optional[float] = None,
     ) -> Dict[str, Any]:
         """run calibrated zero-pickle signfold v3.0 inference from precomputed feature dicts."""
         eps = 1e-5
@@ -817,13 +831,31 @@ class SignFoldPredictor:
             sel_dir_call = sel_cal.predict_calls(np.array([p_gof_full]))[0]
             sel_meta = sel_cal.to_dict()
             tau_lof_eff = sel_cal.tau_lof
+            tau_gof_eff = sel_cal.tau_gof
+            lof_sup_eff = sel_cal.lof_calling_supported
+            gof_sup_eff = sel_cal.gof_calling_supported
             gof_priority_thr = sel_cal.cal_gof_max_precision_tau or 0.45
         else:
             # safe fallback if loading a legacy manifest without selective_calibrators
             sel_dir_call = "CONFIDENT_LOF" if p_gof_full <= min(0.50, float(cal.alpha)) else "DEFER_AMBIGUOUS"
             sel_meta = {"target_precision": round(1.0 - float(cal.alpha), 4), "gof_calling_supported": False}
             tau_lof_eff = min(0.50, float(cal.alpha))
+            tau_gof_eff = 1.01
+            lof_sup_eff = True
+            gof_sup_eff = False
             gof_priority_thr = 0.45
+
+        # prior-free bayes likelihood ratios + zero-parameter site-vs-prior conflict guard
+        bayes_diag = evaluate_conflict_and_prior_guard(
+            p_gof_full=p_gof_full,
+            p_gof_within_gene=p_gof_wg,
+            tau_lof=tau_lof_eff,
+            tau_gof=tau_gof_eff,
+            lof_supported=lof_sup_eff,
+            gof_supported=gof_sup_eff,
+            base_rate=self.calibration_gof_base_rate,
+            prior_gof=prior_gof,
+        )
 
         # separate pathogenicity triage from conditional mechanism so mild gofs are not silently masked
         if p_path >= 0.50:
@@ -871,6 +903,7 @@ class SignFoldPredictor:
             "direction_priority": dir_priority,
             "mondrian_coverage_set": mondrian_set,
             "selective_calibration": sel_meta,
+            **bayes_diag,
             "rationale": build_biophysical_rationale(site_feat_dict, ref_aa, alt_aa, pos),
             "biophysics": {
                 k: round(float(site_feat_dict.get(k, 0.0)), 4)
@@ -902,6 +935,7 @@ class SignFoldPredictor:
         uniprot_id: str = "",
         alpha: float = 0.10,
         h_prot_std: Optional[np.ndarray] = None,
+        prior_gof: Optional[float] = None,
     ) -> Dict[str, Any]:
         """run calibrated hybrid signfold inference from an already extracted feature packet."""
         if self.version.startswith("3"):
@@ -917,6 +951,7 @@ class SignFoldPredictor:
                 gene=gene,
                 uniprot_id=uniprot_id,
                 alpha=alpha,
+                prior_gof=prior_gof,
             )
         x_site_raw = np.array([[float(site_feat_dict.get(c, 0.0)) for c in self.site_cols]], dtype=np.float32)
         x_gene_raw = np.array([[float(gene_feat_dict.get(c, 0.0)) for c in self.gene_cols]], dtype=np.float32)
@@ -1269,6 +1304,7 @@ class SignFoldPredictor:
         pdb_path: Optional[str | Path] = None,
         sequence: Optional[str] = None,
         alpha: float = 0.10,
+        prior_gof: Optional[float] = None,
         html_out: Optional[str | Path] = None,
     ) -> Dict[str, Any]:
         """full end-to-end prediction for a novel missense variant from sequence + 3d pdb."""
@@ -1296,7 +1332,7 @@ class SignFoldPredictor:
             return self._predict_variant_v3(
                 ref_aa=ref_aa, pos=pos, alt_aa=alt_aa, gene=gene,
                 uniprot_id=uniprot_id, sequence=sequence, pdb_file=pdb_file,
-                alpha=alpha, html_out=html_out,
+                alpha=alpha, prior_gof=prior_gof, html_out=html_out,
             )
 
         # 1. extract 3d geometry, shrake-rupley rsa, gnm elastic network dynamics, and contact topology
@@ -1713,6 +1749,7 @@ class SignFoldPredictor:
         sequence: str,
         pdb_file: Path,
         alpha: float = 0.10,
+        prior_gof: Optional[float] = None,
         html_out: Optional[str | Path] = None,
     ) -> Dict[str, Any]:
         """compute all 6 signfold v3.0 biophysical modalities with per-protein disk caching."""
@@ -2004,6 +2041,7 @@ class SignFoldPredictor:
             gene=gene,
             uniprot_id=uniprot_id,
             alpha=alpha,
+            prior_gof=prior_gof,
         )
         if html_out is not None:
             render_variant_html_report(res, pdb_file.read_text(), html_out)

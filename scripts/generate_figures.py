@@ -24,6 +24,10 @@ ROOT = Path(__file__).resolve().parents[1]
 V3_AUDIT = ROOT / "results" / "v3_audit" / "v3_full_audit.json"
 SHIP_AUDIT = ROOT / "results" / "v4_audit" / "v4_shipped_401_audit.json"
 FRESH_AUDIT = ROOT / "results" / "v4_audit" / "v4_fresh_independent_audit.json"
+NOVELTY_AUDIT = ROOT / "results" / "v5_novelty_utility" / "novelty_and_added_value_audit.json"
+UTILITY_AUDIT = ROOT / "results" / "v5_novelty_utility" / "decision_utility_evaluation.json"
+PILOT1_RES = ROOT / "results" / "v5_novelty_utility" / "blinded_pilot_unblinded_results.json"
+PILOT2_RES = ROOT / "results" / "v5_novelty_utility" / "blinded_pilot2_unblinded_results.json"
 FIG = ROOT / "results" / "figures"
 FIG.mkdir(parents=True, exist_ok=True)
 
@@ -404,6 +408,244 @@ def plot_fig4_ablation_and_within_gene_forest(v3: dict, ship: dict, fresh: dict)
     plt.close()
 
 
+def plot_fig5_novelty_and_orthogonal_value(nov: dict) -> None:
+    """fig 5: novelty vs frontier 2025/2026 foundation models, official logofunc, orthogonal added value, and selective risk."""
+    fig, axes = plt.subplots(1, 3, figsize=(17.2, 5.4))
+
+    # panel a: glof oof equal-gene auroc vs frontier foundation models (1,891 unseen genes, n=22,920)
+    ax = axes[0]
+    gf = nov["frontier_and_logofunc_benchmarks"]["glof_oof_vs_frontier_models"]["scores"]
+    order = [
+        ("AlphaMissense", "AlphaMissense_neg", "#94a3b8"),
+        ("Evo2 7B", "Evo2_LLR", "#94a3b8"),
+        ("ESM-1v 650M", "ESM1v_650M_LLR", "#94a3b8"),
+        ("SaProt 650M", "SaProt_650M_LLR", "#64748b"),
+        ("ESM-3 1.4B", "ESM3_1.4B_LLR", "#64748b"),
+        ("ESM-2 650M", "ESM2_650M_LLR", "#64748b"),
+        ("ThermoMPNN", "ThermoMPNN_neg_ddG", "#f59e0b"),
+        ("ProteinMPNN", "ProteinMPNN_ctx_LLR", "#f59e0b"),
+        ("ESM-IF1", "ESM_IF1_LLR", "#f59e0b"),
+        ("AF2 -pLDDT", "AF2_neg_pLDDT", "#10b981"),
+        ("SignFold WG OOF", "SignFold_WithinGene_OOF", "#8b5cf6"),
+        ("SignFold Site OOF", "SignFold_Site_OOF", "#0284c7"),
+        ("SignFold Full OOF", "SignFold_Full_OOF", "#0ea5e9"),
+    ]
+    y = np.arange(len(order))
+    vals = [gf[k]["eq_gene_auroc"] for _, k, _ in order]
+    cols = [c for _, _, c in order]
+    ax.barh(y, vals, color=cols, height=0.72)
+    for i, v in enumerate(vals):
+        ax.text(v + 0.008, i, f"{v:.3f}", va="center", fontsize=7.6, fontweight="bold" if i >= 11 else "normal")
+    ax.axvline(0.5, color="#cbd5e1", linestyle="--", lw=1)
+    ax.set_yticks(y)
+    ax.set_yticklabels([o[0] for o in order], fontsize=8.0)
+    ax.invert_yaxis()
+    ax.set_xlim(0.38, 0.88)
+    ax.set_xlabel("equal-gene auroc (glof 5-fold oof, 1,891 unseen genes)")
+    ax.set_title("a. signfold vs frontier foundation models", pad=12)
+    ax.grid(axis="x", alpha=0.25)
+
+    # panel b: orthogonal incremental oof auroc when adding signfold on top of existing baselines
+    ax = axes[1]
+    o401 = nov["orthogonal_incremental_added_value"]["unseen_401_clinical_incremental"]
+    o153 = nov["orthogonal_incremental_added_value"]["unseen_153_non_itan_vs_logofunc_incremental"]
+    oup = nov["orthogonal_incremental_added_value"]["fresh_uniprot_unseen_incremental"]
+    rows = [
+        ("401 Clin: +SF on JENNIE", o401["Actual_JENNIE"]["oof_eq_auroc_base"], o401["Actual_JENNIE"]["oof_eq_auroc_plus_signfold"], o401["Actual_JENNIE"]["delta_eq_auroc_p"]),
+        ("401 Clin: +SF on ALL 6 stacked", o401["ALL_6_EXISTING_BASELINES_STACKED"]["oof_eq_auroc_base"], o401["ALL_6_EXISTING_BASELINES_STACKED"]["oof_eq_auroc_plus_signfold"], o401["ALL_6_EXISTING_BASELINES_STACKED"]["delta_eq_auroc_p"]),
+        ("153 Non-Itan: +SF on LoGoFunc", o153["Official_LoGoFunc"]["oof_auroc_base"], o153["Official_LoGoFunc"]["oof_auroc_plus_signfold"], o153["Official_LoGoFunc"]["delta_auroc_p"]),
+        ("153 Non-Itan: +SF on ALL 6+LF", o153["ALL_6_INCLUDING_LOGOFUNC_STACKED"]["oof_auroc_base"], o153["ALL_6_INCLUDING_LOGOFUNC_STACKED"]["oof_auroc_plus_signfold"], o153["ALL_6_INCLUDING_LOGOFUNC_STACKED"]["delta_auroc_p"]),
+        ("774 UniProt: +SF on LoGoFunc", oup["Official_LoGoFunc"]["oof_auroc_base"], oup["Official_LoGoFunc"]["oof_auroc_plus_signfold"], oup["Official_LoGoFunc"]["delta_auroc_p"]),
+        ("774 UniProt: +SF on JENNIE", oup["Actual_JENNIE"]["oof_auroc_base"], oup["Actual_JENNIE"]["oof_auroc_plus_signfold"], oup["Actual_JENNIE"]["delta_auroc_p"]),
+        ("774 UniProt: +SF on ALL 6+LF", oup["ALL_6_EXISTING_BASELINES_STACKED"]["oof_auroc_base"], oup["ALL_6_EXISTING_BASELINES_STACKED"]["oof_auroc_plus_signfold"], oup["ALL_6_EXISTING_BASELINES_STACKED"]["delta_auroc_p"]),
+    ]
+    yp = np.arange(len(rows))
+    h = 0.36
+    base_v = [r[1] for r in rows]
+    plus_v = [r[2] for r in rows]
+    ax.barh(yp - h / 2, base_v, height=h, color="#94a3b8", label="existing baseline(s) oof")
+    ax.barh(yp + h / 2, plus_v, height=h, color="#0ea5e9", label="+ signfold oof")
+    for i, (_, bv, pv, pval) in enumerate(rows):
+        d = pv - bv
+        sig = "*" if pval < 0.05 else ""
+        ax.text(max(bv, pv) + 0.008, i, f"{d:+.3f} (p={pval:.3f}){sig}", va="center", fontsize=7.4, fontweight="bold" if pval < 0.05 else "normal")
+    ax.set_yticks(yp)
+    ax.set_yticklabels([r[0] for r in rows], fontsize=7.8)
+    ax.invert_yaxis()
+    ax.set_xlim(0.45, 1.03)
+    ax.set_xlabel("5-fold gene-disjoint oof auroc")
+    ax.set_title("b. orthogonal added value beyond existing methods", pad=26)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.09), ncol=2, frameon=False, fontsize=7.8)
+    ax.grid(axis="x", alpha=0.25)
+
+    # panel c: selective precision >=90% pass/fail matrix across 4 independent cohorts
+    ax = axes[2]
+    scoh = nov["selective_calibration_novelty"]["cohorts"]
+    methods = [
+        ("SignFold v3.1\n(gene-clustered)", "signfold_v31_gene_clustered_selective"),
+        ("i.i.d. Selective\n(no gene cluster)", "iid_variant_selective_no_gene_cluster"),
+        ("Mondrian\nSingletons", "mondrian_conformal_singletons"),
+        ("Actual JENNIE\n(naive 0.1/0.9)", "actual_jennie_naive_0.10_0.90"),
+        ("Official LoGoFunc\n(naive 0.1/0.9)", "official_logofunc_naive_0.10_0.90"),
+    ]
+    c_keys = [
+        ("GLOF\nOOF", "glof_oof_1891_genes"),
+        ("401\nClin", "unseen_401_clinical"),
+        ("1,193\nUniProt", "fresh_uniprot_1193_genes"),
+        ("CIViC\nShift", "fresh_civic_shift_39"),
+    ]
+    mat = np.full((len(methods), len(c_keys)), np.nan)
+    ann = [[""] * len(c_keys) for _ in range(len(methods))]
+    for r, (_, mk) in enumerate(methods):
+        for c, (_, ck) in enumerate(c_keys):
+            entry = scoh[ck].get(mk)
+            if entry is None:
+                ann[r][c] = "n/a"
+                continue
+            ok = bool(entry["meets_90pct_precision_on_all_called_classes"])
+            mat[r, c] = 1.0 if ok else 0.0
+            if entry["n_called"] == 0:
+                ann[r][c] = "PASS\n(0 err)"
+            else:
+                ppv = min(x for x in (entry["lof_ppv"], entry["gof_ppv"]) if x is not None)
+                ann[r][c] = f"{'PASS' if ok else 'FAIL'}\n{ppv*100:.1f}%"
+
+    cmap = plt.matplotlib.colors.ListedColormap(["#fca5a5", "#86efac"])
+    ax.imshow(np.nan_to_num(mat, nan=-1.0), cmap=cmap, vmin=0, vmax=1, aspect="auto")
+    for r in range(len(methods)):
+        for c in range(len(c_keys)):
+            if np.isnan(mat[r, c]):
+                ax.add_patch(plt.Rectangle((c - 0.5, r - 0.5), 1, 1, color="#e2e8f0"))
+            ax.text(c, r, ann[r][c], ha="center", va="center", fontsize=7.6,
+                    fontweight="bold" if r == 0 else "normal",
+                    color="#065f46" if mat[r, c] == 1.0 else ("#991b1b" if mat[r, c] == 0.0 else "#475569"))
+    ax.set_xticks(np.arange(len(c_keys)))
+    ax.set_xticklabels([ck[0] for ck in c_keys], fontsize=8.0)
+    ax.set_yticks(np.arange(len(methods)))
+    ax.set_yticklabels([m[0] for m in methods], fontsize=8.0)
+    ax.set_title("c. >=90% precision guarantee (worst called class)", pad=12)
+
+    plt.tight_layout()
+    plt.savefig(FIG / "fig5_novelty_and_orthogonal_value.png", bbox_inches="tight")
+    plt.close()
+
+
+def plot_fig6_decision_utility_and_blinded_study(ut: dict, p1: dict, p2: dict) -> None:
+    """fig 6: clinical decision curves, wet-lab assays saved, and blinded crossover pilots 1 & 2."""
+    fig, axes = plt.subplots(1, 3, figsize=(17.2, 5.4))
+
+    # panel a: clinical decision curve net benefit at harm ratios H=2:1, 4:1, 9:1 on 401 unseen genes
+    ax = axes[0]
+    d401 = ut["clinical_decision_curve_401_unseen"]
+    d153 = ut["clinical_decision_curve_153_non_itan_vs_logofunc"]
+    hs = ["H_2to1", "H_4to1", "H_9to1"]
+    x = np.arange(len(hs))
+    strats = [
+        ("SignFold v3.1 Sel (a=0.10)", d401["signfold_v31_selective_alpha10"], "#0ea5e9", "o-"),
+        ("SignFold v3.1 Sel (a=0.05)", d401["signfold_v31_selective_alpha05"], "#0284c7", "s--"),
+        ("Actual JENNIE (0.1/0.9)", d401["actual_jennie_p10_p90"], "#ef4444", "^-"),
+        ("Official LoGoFunc (153g)", d153["official_logofunc_p10_p90"], "#f59e0b", "D-"),
+        ("Treat-All-LOF", d401["treat_all_as_LOF"], "#64748b", "x:"),
+    ]
+    for lbl, blk, col, fmt in strats:
+        ys = [blk["net_benefit"][h]["net_benefit_per_variant"] for h in hs]
+        ax.plot(x, ys, fmt, color=col, lw=2.0, markersize=6, label=lbl)
+    ax.axhline(0.0, color="#0f172a", linestyle="--", lw=1.1, label="Defer-All-to-Assay (NB=0)")
+    ax.set_xticks(x)
+    ax.set_xticklabels(["H = 2:1\n(low risk)", "H = 4:1\n(moderate)", "H = 9:1\n(high stakes)"], fontsize=8.3)
+    ax.set_ylim(-0.60, 0.72)
+    ax.set_ylabel("net decision benefit per variant")
+    ax.set_title("a. clinical decision curve (401 & 153 unseen genes)", pad=12)
+    ax.legend(loc="lower left", fontsize=7.3, framealpha=0.95)
+    ax.grid(alpha=0.25)
+
+    # panel b: wet-lab gof screening assays saved vs random to reach 50% gof recall
+    ax = axes[1]
+    wu = ut["wetlab_gof_screening_1193_unseen_uniprot"]
+    wc = ut["wetlab_gof_screening_card11_paired"]
+    models = [
+        ("Actual JENNIE", "Actual_JENNIE", "#ef4444"),
+        ("AF2 -pLDDT", "AF2_neg_pLDDT", "#10b981"),
+        ("ProteinMPNN", "ProteinMPNN_ctx_LLR", "#f59e0b"),
+        ("Official LoGoFunc", "Official_LoGoFunc", "#8b5cf6"),
+        ("ESM-2 650M", "ESM2_650M_LLR", "#64748b"),
+        ("SignFold WithinGene", "Shipped_SignFold_WithinGene", "#0ea5e9"),
+    ]
+    ym = np.arange(len(models))
+    h = 0.36
+    u_saved = [wu[k]["assays_saved_vs_random_for_50pct_recall"] for _, k, _ in models]
+    c_saved = [wc[k]["assays_saved_vs_random_for_50pct_recall"] for _, k, _ in models]
+    ax.barh(ym - h / 2, u_saved, height=h, color=[m[2] for m in models], alpha=0.92, label="774 unseen UniProt genes (n=1,269)")
+    ax.barh(ym + h / 2, c_saved, height=h, color=[m[2] for m in models], alpha=0.42, hatch="///", edgecolor="#334155", lw=0.4, label="paired CARD11 screen (n=498)")
+    for i, (us, cs) in enumerate(zip(u_saved, c_saved)):
+        ax.text(max(us, 0) + 6, i - h / 2, f"+{us}", va="center", fontsize=7.6, fontweight="bold" if i == 5 else "normal")
+        if cs >= 0:
+            ax.text(cs + 6, i + h / 2, f"+{cs}", va="center", fontsize=7.4, color="#334155")
+        else:
+            ax.text(6, i + h / 2, f"{cs}", va="center", fontsize=7.4, color="#b91c1c")
+    ax.axvline(0, color="#0f172a", lw=0.9)
+    ax.set_yticks(ym)
+    ax.set_yticklabels([m[0] for m in models], fontsize=8.0)
+    ax.invert_yaxis()
+    ax.set_xlim(-25, 465)
+    ax.set_xlabel("wet-lab assays saved vs random for 50% gof recall")
+    ax.set_title("b. wet-lab gof discovery efficiency", pad=26)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.09), ncol=1, frameon=False, fontsize=7.6)
+    ax.grid(axis="x", alpha=0.25)
+
+    # panel c: blinded crossover ai-analyst proxy pilots (Pilot 1 50:50 shift vs Pilot 2 v3.2 Bayes LR + conflict guard)
+    ax = axes[2]
+    groups = [
+        "Pilot 1 (v3.1)\n50:50 Shift\nClin NB",
+        "Pilot 1 (v3.1)\n50:50 Shift\nExp NB",
+        "Pilot 2 (v3.2)\n20% Real\nClin NB",
+        "Pilot 2 (v3.2)\n20% Real\nOverall NB",
+        "Pilot 2 (v3.2)\nAssay Acc\n(p=0.0005)",
+    ]
+    ctrl_vals = [
+        p1["by_domain"]["clinical_unseen_gene"]["control"]["net_benefit_H4"],
+        p1["by_domain"]["experimental_mutagenesis_unseen_gene"]["control"]["net_benefit_H4"],
+        p2["by_domain"]["clinical_unseen_gene"]["control"]["net_benefit_H4"],
+        p2["overall_control"]["net_benefit_H4"],
+        p2["overall_control"]["assay_selection_accuracy"],
+    ]
+    trt_vals = [
+        p1["by_domain"]["clinical_unseen_gene"]["treatment"]["net_benefit_H4"],
+        p1["by_domain"]["experimental_mutagenesis_unseen_gene"]["treatment"]["net_benefit_H4"],
+        p2["by_domain"]["clinical_unseen_gene"]["treatment"]["net_benefit_H4"],
+        p2["overall_treatment"]["net_benefit_H4"],
+        p2["overall_treatment"]["assay_selection_accuracy"],
+    ]
+    xg = np.arange(len(groups))
+    w = 0.34
+    b_c = ax.bar(xg - w / 2, ctrl_vals, width=w, color="#94a3b8", label="Control (LoGoFunc + JENNIE + 3D)")
+    b_t = ax.bar(xg + w / 2, trt_vals, width=w, color=["#ef4444", "#0ea5e9", "#0ea5e9", "#0ea5e9", "#10b981"])
+    from matplotlib.patches import Patch
+    handles = [
+        Patch(facecolor="#94a3b8", label="Control (LoGoFunc + JENNIE + 3D)"),
+        Patch(facecolor="#0ea5e9", label="Treatment (+ SignFold; red = 50:50 shift regression)"),
+    ]
+    for bars in (b_c, b_t):
+        for bar in bars:
+            hv = bar.get_height()
+            va = "bottom" if hv >= 0 else "top"
+            off = 0.02 if hv >= 0 else -0.02
+            ax.text(bar.get_x() + bar.get_width() / 2, hv + off, f"{hv:+.2f}" if bar.get_x() < 3.5 else f"{hv*100:.0f}%",
+                    ha="center", va=va, fontsize=7.0, fontweight="bold")
+    ax.axhline(0.0, color="#0f172a", lw=0.9)
+    ax.set_xticks(xg)
+    ax.set_xticklabels(groups, fontsize=7.2)
+    ax.set_ylim(-0.78, 1.05)
+    ax.set_ylabel("net benefit (H=4:1) or accuracy")
+    ax.set_title("c. blinded ai-analyst pilots (160 + 160 decisions)", pad=26)
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 1.09), ncol=1, frameon=False, fontsize=7.2)
+    ax.grid(axis="y", alpha=0.25)
+
+    plt.tight_layout()
+    plt.savefig(FIG / "fig6_decision_utility_and_blinded_study.png", bbox_inches="tight")
+    plt.close()
+
+
 def main() -> None:
     v3 = json.loads(V3_AUDIT.read_text())
     ship = json.loads(SHIP_AUDIT.read_text())
@@ -417,7 +659,18 @@ def main() -> None:
     plot_fig2_calibration_and_postmortem(ship, fresh)
     plot_fig3_fresh_independent_validation(fresh)
     plot_fig4_ablation_and_within_gene_forest(v3, ship, fresh)
-    print(f"generated 4 signfold v3.1 figures in {FIG}")
+    n_gen = 4
+    if NOVELTY_AUDIT.exists():
+        plot_fig5_novelty_and_orthogonal_value(json.loads(NOVELTY_AUDIT.read_text()))
+        n_gen += 1
+    if UTILITY_AUDIT.exists() and PILOT1_RES.exists() and PILOT2_RES.exists():
+        plot_fig6_decision_utility_and_blinded_study(
+            json.loads(UTILITY_AUDIT.read_text()),
+            json.loads(PILOT1_RES.read_text()),
+            json.loads(PILOT2_RES.read_text()),
+        )
+        n_gen += 1
+    print(f"generated {n_gen} signfold v3.2 figures in {FIG}")
 
 
 if __name__ == "__main__":

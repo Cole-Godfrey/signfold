@@ -1,0 +1,34 @@
+name: validate signfold reproducibility
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v4
+
+      - name: set up python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: install signfold package and dev dependencies
+        run: |
+          uv venv .venv --python 3.12
+          uv pip install --python .venv/bin/python -e ".[dev]"
+
+      - name: run unit, se(3)-invariance, conformal, selective-risk, and checkpoint tests
+        run: .venv/bin/pytest -v tests/test_signfold.py
+
+      - name: run automated end-to-end reproducibility verification
+        run: .venv/bin/signfold verify --strict

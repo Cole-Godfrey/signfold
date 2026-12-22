@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "signfold: disentangled 3d biophysical gain-of-function vs loss-of-function missense prediction with gene-clustered selective risk control"
+message: "if you use signfold, its portable checkpoints, or its reproducible validation pipeline, please cite this software."
+type: software
+authors:
+  - family-names: Godfrey
+    given-names: Cole
+repository-code: "https://github.com/Cole-Godfrey/signfold"
+license: MIT
+version: "3.2.0"
+date-released: "2026-12-22"
+keywords:
+  - missense variants
+  - gain-of-function
+  - loss-of-function
+  - structural biology
+  - selective prediction
+  - conformal prediction
+  - precision medicine

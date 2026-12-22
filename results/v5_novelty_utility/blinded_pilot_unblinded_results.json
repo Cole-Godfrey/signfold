@@ -1,0 +1,315 @@
+{
+  "answer_key_sha256": "5ef72f49791ef6d08ecf3aa6852fbdb9525550adb7505b9f6be4f93b674f1a03",
+  "n_participants": 4,
+  "participant_types": [
+    "blinded_ai_analyst_proxy_biophysics",
+    "blinded_ai_analyst_proxy_clinical"
+  ],
+  "overall_control": {
+    "n_evaluations": 80,
+    "net_benefit_H4": -0.1,
+    "wrong_direction_error_rate": 0.1125,
+    "decisive_call_rate": 0.4625,
+    "decisive_precision": 0.7568,
+    "forced_choice_accuracy": 0.65,
+    "probability_auroc": 0.7828,
+    "brier_score": 0.2238,
+    "assay_selection_accuracy": 0.6,
+    "n_correct_decisive": 28,
+    "n_wrong_decisive": 9,
+    "n_deferred": 43
+  },
+  "overall_treatment": {
+    "n_evaluations": 80,
+    "net_benefit_H4": -0.2875,
+    "wrong_direction_error_rate": 0.1625,
+    "decisive_call_rate": 0.525,
+    "decisive_precision": 0.6905,
+    "forced_choice_accuracy": 0.625,
+    "probability_auroc": 0.7194,
+    "brier_score": 0.2644,
+    "assay_selection_accuracy": 0.7,
+    "n_correct_decisive": 29,
+    "n_wrong_decisive": 13,
+    "n_deferred": 38
+  },
+  "paired_case_level_tests": {
+    "net_benefit_H4": {
+      "n_paired_cases": 40,
+      "control_mean": -0.1,
+      "treatment_mean": -0.2875,
+      "delta_treatment_minus_control": -0.1875,
+      "ci_95": [
+        -0.575,
+        0.1756
+      ],
+      "boot_p": 0.358,
+      "wilcoxon_p": 0.35106,
+      "improved": false
+    },
+    "wrong_decisive": {
+      "n_paired_cases": 40,
+      "control_mean": 0.1125,
+      "treatment_mean": 0.1625,
+      "delta_treatment_minus_control": 0.05,
+      "ci_95": [
+        -0.0375,
+        0.15
+      ],
+      "boot_p": 0.338,
+      "wilcoxon_p": 0.334,
+      "improved": false
+    },
+    "brier": {
+      "n_paired_cases": 40,
+      "control_mean": 0.2238,
+      "treatment_mean": 0.2644,
+      "delta_treatment_minus_control": 0.0405,
+      "ci_95": [
+        -0.0033,
+        0.0878
+      ],
+      "boot_p": 0.071,
+      "wilcoxon_p": 0.15379,
+      "improved": false
+    },
+    "forced_correct": {
+      "n_paired_cases": 40,
+      "control_mean": 0.65,
+      "treatment_mean": 0.625,
+      "delta_treatment_minus_control": -0.025,
+      "ci_95": [
+        -0.1375,
+        0.075
+      ],
+      "boot_p": 0.735,
+      "wilcoxon_p": 0.51641,
+      "improved": false
+    },
+    "assay_correct": {
+      "n_paired_cases": 40,
+      "control_mean": 0.6,
+      "treatment_mean": 0.7,
+      "delta_treatment_minus_control": 0.1,
+      "ci_95": [
+        0.0125,
+        0.2
+      ],
+      "boot_p": 0.035,
+      "wilcoxon_p": 0.04611,
+      "improved": true
+    }
+  },
+  "by_domain": {
+    "clinical_unseen_gene": {
+      "control": {
+        "n_evaluations": 40,
+        "net_benefit_H4": -0.15,
+        "wrong_direction_error_rate": 0.125,
+        "decisive_call_rate": 0.475,
+        "decisive_precision": 0.7368,
+        "forced_choice_accuracy": 0.65,
+        "probability_auroc": 0.7375,
+        "brier_score": 0.2362,
+        "assay_selection_accuracy": 0.675,
+        "n_correct_decisive": 14,
+        "n_wrong_decisive": 5,
+        "n_deferred": 21
+      },
+      "treatment": {
+        "n_evaluations": 40,
+        "net_benefit_H4": -0.65,
+        "wrong_direction_error_rate": 0.275,
+        "decisive_call_rate": 0.725,
+        "decisive_precision": 0.6207,
+        "forced_choice_accuracy": 0.6,
+        "probability_auroc": 0.7062,
+        "brier_score": 0.3091,
+        "assay_selection_accuracy": 0.8,
+        "n_correct_decisive": 18,
+        "n_wrong_decisive": 11,
+        "n_deferred": 11
+      }
+    },
+    "experimental_mutagenesis_unseen_gene": {
+      "control": {
+        "n_evaluations": 40,
+        "net_benefit_H4": -0.05,
+        "wrong_direction_error_rate": 0.1,
+        "decisive_call_rate": 0.45,
+        "decisive_precision": 0.7778,
+        "forced_choice_accuracy": 0.65,
+        "probability_auroc": 0.8,
+        "brier_score": 0.2114,
+        "assay_selection_accuracy": 0.525,
+        "n_correct_decisive": 14,
+        "n_wrong_decisive": 4,
+        "n_deferred": 22
+      },
+      "treatment": {
+        "n_evaluations": 40,
+        "net_benefit_H4": 0.075,
+        "wrong_direction_error_rate": 0.05,
+        "decisive_call_rate": 0.325,
+        "decisive_precision": 0.8462,
+        "forced_choice_accuracy": 0.65,
+        "probability_auroc": 0.7737,
+        "brier_score": 0.2197,
+        "assay_selection_accuracy": 0.6,
+        "n_correct_decisive": 11,
+        "n_wrong_decisive": 2,
+        "n_deferred": 27
+      }
+    }
+  },
+  "per_participant": [
+    {
+      "participant_id": "pilot_bio_AB",
+      "participant_type": "blinded_ai_analyst_proxy_biophysics",
+      "sequence": "AB",
+      "control": {
+        "n_evaluations": 20,
+        "net_benefit_H4": 0.2,
+        "wrong_direction_error_rate": 0.05,
+        "decisive_call_rate": 0.45,
+        "decisive_precision": 0.8889,
+        "forced_choice_accuracy": 0.75,
+        "probability_auroc": 0.935,
+        "brier_score": 0.1493,
+        "assay_selection_accuracy": 0.55,
+        "n_correct_decisive": 8,
+        "n_wrong_decisive": 1,
+        "n_deferred": 11
+      },
+      "treatment": {
+        "n_evaluations": 20,
+        "net_benefit_H4": -0.45,
+        "wrong_direction_error_rate": 0.2,
+        "decisive_call_rate": 0.55,
+        "decisive_precision": 0.6364,
+        "forced_choice_accuracy": 0.5,
+        "probability_auroc": 0.65,
+        "brier_score": 0.3135,
+        "assay_selection_accuracy": 0.7,
+        "n_correct_decisive": 7,
+        "n_wrong_decisive": 4,
+        "n_deferred": 9
+      },
+      "delta_net_benefit_H4": -0.65,
+      "delta_wder": 0.15,
+      "delta_brier": 0.1642,
+      "delta_forced_acc": -0.25
+    },
+    {
+      "participant_id": "pilot_bio_BA",
+      "participant_type": "blinded_ai_analyst_proxy_biophysics",
+      "sequence": "BA",
+      "control": {
+        "n_evaluations": 20,
+        "net_benefit_H4": -0.5,
+        "wrong_direction_error_rate": 0.2,
+        "decisive_call_rate": 0.5,
+        "decisive_precision": 0.6,
+        "forced_choice_accuracy": 0.6,
+        "probability_auroc": 0.67,
+        "brier_score": 0.2927,
+        "assay_selection_accuracy": 0.6,
+        "n_correct_decisive": 6,
+        "n_wrong_decisive": 4,
+        "n_deferred": 10
+      },
+      "treatment": {
+        "n_evaluations": 20,
+        "net_benefit_H4": -0.2,
+        "wrong_direction_error_rate": 0.15,
+        "decisive_call_rate": 0.55,
+        "decisive_precision": 0.7273,
+        "forced_choice_accuracy": 0.75,
+        "probability_auroc": 0.78,
+        "brier_score": 0.2291,
+        "assay_selection_accuracy": 0.65,
+        "n_correct_decisive": 8,
+        "n_wrong_decisive": 3,
+        "n_deferred": 9
+      },
+      "delta_net_benefit_H4": 0.3,
+      "delta_wder": -0.05,
+      "delta_brier": -0.0636,
+      "delta_forced_acc": 0.15
+    },
+    {
+      "participant_id": "pilot_clin_AB",
+      "participant_type": "blinded_ai_analyst_proxy_clinical",
+      "sequence": "AB",
+      "control": {
+        "n_evaluations": 20,
+        "net_benefit_H4": 0.2,
+        "wrong_direction_error_rate": 0.05,
+        "decisive_call_rate": 0.45,
+        "decisive_precision": 0.8889,
+        "forced_choice_accuracy": 0.7,
+        "probability_auroc": 0.93,
+        "brier_score": 0.1656,
+        "assay_selection_accuracy": 0.6,
+        "n_correct_decisive": 8,
+        "n_wrong_decisive": 1,
+        "n_deferred": 11
+      },
+      "treatment": {
+        "n_evaluations": 20,
+        "net_benefit_H4": -0.5,
+        "wrong_direction_error_rate": 0.2,
+        "decisive_call_rate": 0.5,
+        "decisive_precision": 0.6,
+        "forced_choice_accuracy": 0.5,
+        "probability_auroc": 0.63,
+        "brier_score": 0.3127,
+        "assay_selection_accuracy": 0.8,
+        "n_correct_decisive": 6,
+        "n_wrong_decisive": 4,
+        "n_deferred": 10
+      },
+      "delta_net_benefit_H4": -0.7,
+      "delta_wder": 0.15,
+      "delta_brier": 0.1471,
+      "delta_forced_acc": -0.2
+    },
+    {
+      "participant_id": "pilot_clin_BA",
+      "participant_type": "blinded_ai_analyst_proxy_clinical",
+      "sequence": "BA",
+      "control": {
+        "n_evaluations": 20,
+        "net_benefit_H4": -0.3,
+        "wrong_direction_error_rate": 0.15,
+        "decisive_call_rate": 0.45,
+        "decisive_precision": 0.6667,
+        "forced_choice_accuracy": 0.55,
+        "probability_auroc": 0.63,
+        "brier_score": 0.2878,
+        "assay_selection_accuracy": 0.65,
+        "n_correct_decisive": 6,
+        "n_wrong_decisive": 3,
+        "n_deferred": 11
+      },
+      "treatment": {
+        "n_evaluations": 20,
+        "net_benefit_H4": 0.0,
+        "wrong_direction_error_rate": 0.1,
+        "decisive_call_rate": 0.5,
+        "decisive_precision": 0.8,
+        "forced_choice_accuracy": 0.75,
+        "probability_auroc": 0.84,
+        "brier_score": 0.2023,
+        "assay_selection_accuracy": 0.65,
+        "n_correct_decisive": 8,
+        "n_wrong_decisive": 2,
+        "n_deferred": 10
+      },
+      "delta_net_benefit_H4": 0.3,
+      "delta_wder": -0.05,
+      "delta_brier": -0.0855,
+      "delta_forced_acc": 0.2
+    }
+  ]
+}

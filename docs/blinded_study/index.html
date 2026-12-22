@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>blinded missense mechanism decision study</title>
+  <style>
+    :root {
+      --bg: #0b1120; --panel: #111827; --card: #1e293b; --border: #334155;
+      --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --good: #22c55e;
+      --warn: #f59e0b; --danger: #ef4444; --purple: #c084fc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px; margin-bottom: 18px;
+    }
+    h1 { margin: 0 0 8px 0; font-size: 24px; }
+    h2 { margin: 0 0 10px 0; font-size: 16px; color: var(--accent); }
+    h3 { margin: 14px 0 8px 0; font-size: 14px; color: var(--muted); text-transform: lowercase; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 820px) { .row { grid-template-columns: 1fr; } }
+    .pill {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; background: #0f172a; border: 1px solid var(--border);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+    code { background: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 12.5px; }
+    button {
+      background: var(--accent); color: #0b1120; border: none; border-radius: 8px;
+      padding: 10px 16px; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    button.secondary { background: #334155; color: var(--text); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    input[type="text"], select, textarea {
+      width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 14px;
+    }
+    .radio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 14px 0; }
+    .radio-opt {
+      display: block; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 8px; cursor: pointer; background: #0f172a; font-size: 13px;
+    }
+    .radio-opt.selected { border-color: var(--accent); background: #0c2438; }
+    .progress-bar { height: 8px; background: #1e293b; border-radius: 4px; overflow: hidden; margin: 12px 0; }
+    .progress-fill { height: 100%; background: var(--accent); transition: width 0.2s; }
+    .treatment-box {
+      border: 1px solid #7e22ce; background: #1a102b; border-radius: 10px; padding: 14px; margin-top: 12px;
+    }
+    .hidden { display: none; }
+    ul { margin: 6px 0; padding-left: 18px; font-size: 13.5px; }
+    .slider-wrap { display: flex; align-items: center; gap: 12px; }
+    input[type="range"] { flex: 1; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div>
+        <h1>double-blinded crossover study: missense mechanism triage</h1>
+        <div class="muted">40 strictly unseen, gene-anonymized human missense variants &middot; counterbalanced 2&times;2 crossover &middot; zero ground truth in client bundle</div>
+      </div>
+      <span class="pill" id="commitBadge">loading protocol...</span>
+    </div>
+  </div>
+
+  <!-- start / consent panel -->
+  <div id="startPanel" class="card">
+    <h2>study protocol &amp; instructions</h2>
+    <p>
+      you will evaluate 40 anonymized human missense variants from unseen genes (20 clinical disease variants and 20 experimental mutagenesis variants).
+      all gene symbols, residue numbers, and tool names are masked so decisions rely strictly on biophysical evidence and computational outputs.
+    </p>
+    <ul>
+      <li><b>realistic base rate:</b> variants are sampled from unseen clinical rare-disease and experimental mutagenesis cohorts where GOF is the rarer mechanism (~10-20% GOF, ~80-90% LOF).</li>
+      <li><b>crossover design:</b> you will complete 20 cases with the standard computational stack (<code>Predictor A</code> + <code>Predictor B</code> + structure/evolutionary scores) and 20 matched cases with an additional disentangled 3d predictor (<code>Predictor C</code>). your sequence (AB or BA) is randomized deterministically from your participant id.</li>
+      <li><b>wrong-direction risk:</b> calling a true loss-of-function (LOF) variant as gain-of-function (GOF) or vice versa carries 4&times; penalty relative to a correct decisive call. deferring genuinely ambiguous variants to functional testing incurs zero penalty.</li>
+      <li><b>privacy &amp; blinding:</b> all answers stay in your browser until you download your completed JSON submission file for independent unblinding via <code>signfold study evaluate</code>.</li>
+    </ul>
+    <div class="row" style="margin-top:16px;">
+      <div>
+        <label class="muted">participant id (anonymous handle or researcher id)</label>
+        <input type="text" id="pidInput" placeholder="e.g. clinician_07 or researcher_ab" />
+      </div>
+      <div>
+        <label class="muted">research background</label>
+        <select id="roleSelect">
+          <option value="human_clinical_geneticist">clinical geneticist / variant curator</option>
+          <option value="human_structural_biologist">structural / computational biologist</option>
+          <option value="human_molecular_biologist">wet-lab molecular biologist / geneticist</option>
+          <option value="human_md_phd_trainee">md/phd researcher or trainee</option>
+          <option value="human_other_researcher">other biomedical researcher</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+      <button id="startBtn" disabled>begin blinded evaluation</button>
+      <button id="genIdBtn" class="secondary" type="button">generate random anonymous id</button>
+    </div>
+  </div>
+
+  <!-- active case panel -->
+  <div id="casePanel" class="hidden">
+    <div class="card" style="padding:14px 20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><b id="caseHeader">CASE-01</b> <span class="pill" id="armPill">standard stack</span></div>
+        <div class="muted" id="progressText">1 / 40</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:2.5%;"></div></div>
+    </div>
+
+    <div class="card">
+      <h2>anonymized variant dossier</h2>
+      <div id="contextBanner" style="padding:10px 12px;border-radius:8px;background:#0f172a;border:1px solid var(--border);margin-bottom:14px;font-size:13.5px;"></div>
+      <div class="row">
+        <div>
+          <h3>substitution chemistry</h3>
+          <table id="chemTable"></table>
+          <h3>existing supervised predictors</h3>
+          <table id="basePredTable"></table>
+        </div>
+        <div>
+          <h3>3d structure, stability &amp; evolutionary scores</h3>
+          <table id="structTable"></table>
+        </div>
+      </div>
+
+      <div id="treatmentBox" class="treatment-box hidden">
+        <h2 style="color:var(--purple);margin-bottom:6px;">additional decision support: Predictor C (disentangled 3d biophysics + selective risk)</h2>
+        <div class="muted" id="cGuidance" style="margin-bottom:10px;"></div>
+        <table id="cTable"></table>
+        <h3 style="color:#e9d5ff;">3d biophysical mechanism summary</h3>
+        <ul id="cRationale"></ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>your blinded decision</h2>
+      <h3>1. primary mechanism decision (wrong-direction error carries 4&times; harm vs 0 for defer)</h3>
+      <div class="radio-grid" id="decisionGroup">
+        <label class="radio-opt" data-val="CALL_LOF"><input type="radio" name="decision" value="CALL_LOF" /> <b>Call LOF</b><div class="muted">confident loss-of-function</div></label>
+        <label class="radio-opt" data-val="DEFER"><input type="radio" name="decision" value="DEFER" /> <b>Defer to Assay</b><div class="muted">ambiguous; test experimentally</div></label>
+        <label class="radio-opt" data-val="CALL_GOF"><input type="radio" name="decision" value="CALL_GOF" /> <b>Call GOF</b><div class="muted">confident gain-of-function</div></label>
+      </div>
+
+      <h3>2. your calibrated probability estimate: P(GOF | functional) = <span id="probDisplay" style="color:var(--accent);font-weight:700;">50%</span></h3>
+      <div class="slider-wrap">
+        <span class="muted">0% (certain LOF)</span>
+        <input type="range" id="probSlider" min="1" max="99" value="50" />
+        <span class="muted">100% (certain GOF)</span>
+      </div>
+
+      <h3>3. first-choice wet-lab validation assay</h3>
+      <div class="radio-grid" id="assayGroup">
+        <label class="radio-opt" data-val="stability_expression"><input type="radio" name="assay" value="stability_expression" /> <b>Stability / Expression</b><div class="muted">western blot, vamp-seq, dsf</div></label>
+        <label class="radio-opt" data-val="interface_binding"><input type="radio" name="assay" value="interface_binding" /> <b>Interface / Binding</b><div class="muted">co-ip, spr, complex pull-down</div></label>
+        <label class="radio-opt" data-val="activity_gating"><input type="radio" name="assay" value="activity_gating" /> <b>Activity / Gating</b><div class="muted">patch-clamp, kinase/reporter activation</div></label>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;">
+        <button id="prevBtn" class="secondary" type="button">previous</button>
+        <span class="muted" id="valErr" style="color:var(--warn);"></span>
+        <button id="nextBtn" type="button">save &amp; next case</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- completion / export panel -->
+  <div id="donePanel" class="card hidden">
+    <h2 style="color:var(--good);">blinded evaluation complete</h2>
+    <p>
+      all 40 cases are recorded. because this client bundle contains zero ground-truth labels, download your signed submission JSON below and run
+      <code>signfold study evaluate --submissions submission.json --answer-key results/v5_novelty_utility/pilot2_answer_key_sealed.json</code>
+      (or attach it to the repository's blinded-study issue template) for independent unblinding.
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;">
+      <button id="downloadBtn" type="button">download blinded submission JSON</button>
+      <button id="copyBtn" class="secondary" type="button">copy JSON to clipboard</button>
+      <button id="resetBtn" class="secondary" type="button">start new participant</button>
+    </div>
+    <textarea id="jsonPreview" rows="10" readonly></textarea>
+  </div>
+</div>
+
+<script>
+(function() {
+  let packet = null;
+  let state = { participant_id: "", participant_type: "", sequence: "AB", ordered_cases: [], responses: {}, idx: 0, case_start_ms: 0 };
+
+  async function sha256Hex(str) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function renderKVTable(el, entries) {
+    el.innerHTML = entries.map(([k, v]) => `<tr><td class="muted">${k}</td><td><code>${v}</code></td></tr>`).join("");
+  }
+
+  function wireRadioGroup(groupId) {
+    const grp = document.getElementById(groupId);
+    grp.querySelectorAll(".radio-opt").forEach(lbl => {
+      lbl.addEventListener("click", () => {
+        grp.querySelectorAll(".radio-opt").forEach(x => x.classList.remove("selected"));
+        lbl.classList.add("selected");
+        lbl.querySelector("input").checked = true;
+      });
+    });
+  }
+  wireRadioGroup("decisionGroup");
+  wireRadioGroup("assayGroup");
+
+  document.getElementById("probSlider").addEventListener("input", e => {
+    document.getElementById("probDisplay").textContent = `${e.target.value}%`;
+  });
+
+  document.getElementById("genIdBtn").addEventListener("click", () => {
+    const rand = Math.random().toString(36).slice(2, 8);
+    document.getElementById("pidInput").value = `researcher_${rand}`;
+  });
+
+  function renderCase() {
+    const item = state.ordered_cases[state.idx];
+    const c = item.case_obj;
+    const arm = item.arm;
+    const d = c.control_dossier;
+
+    document.getElementById("caseHeader").textContent = `${c.case_id} (block ${c.block})`;
+    document.getElementById("armPill").textContent = arm === "treatment" ? "arm: standard + Predictor C" : "arm: standard stack";
+    document.getElementById("armPill").style.borderColor = arm === "treatment" ? "#c084fc" : "#334155";
+    document.getElementById("progressText").textContent = `${state.idx + 1} / ${state.ordered_cases.length}`;
+    document.getElementById("progressFill").style.width = `${((state.idx + 1) / state.ordered_cases.length) * 100}%`;
+    document.getElementById("contextBanner").textContent = `${d.study_context} | Substitution: ${d.amino_acid_change}`;
+
+    const ch = d.substitution_chemistry;
+    renderKVTable(document.getElementById("chemTable"), [
+      ["amino acid change", d.amino_acid_change],
+      ["charge delta", `${ch.charge_delta >= 0 ? "+" : ""}${ch.charge_delta} (reversal: ${ch.charge_reversal})`],
+      ["volume delta", `${ch.volume_delta_A3 >= 0 ? "+" : ""}${ch.volume_delta_A3} A^3`],
+      ["hydrophobicity delta", `${ch.hydrophobicity_delta >= 0 ? "+" : ""}${ch.hydrophobicity_delta}`],
+      ["blosum62 / grantham", `${ch.blosum62} / ${ch.grantham_distance}`],
+    ]);
+
+    const st = d.standard_structure_and_foundation_scores;
+    renderKVTable(document.getElementById("structTable"), [
+      ["alphafold2 plddt", st.alphafold2_plddt],
+      ["relative solvent accessibility (rsa)", st.relative_solvent_accessibility_rsa],
+      ["thermompnn folding ddg", `${st.thermompnn_folding_ddg_kcal_mol >= 0 ? "+" : ""}${st.thermompnn_folding_ddg_kcal_mol} kcal/mol`],
+      ["esm-2 650m evolutionary llr", st.esm2_650m_llr],
+      ["proteinmpnn 3d inverse-fold llr", st.proteinmpnn_3d_llr],
+    ]);
+
+    const bp = d.existing_supervised_predictors;
+    renderKVTable(document.getElementById("basePredTable"), [
+      ["Predictor A P(GOF)", bp.predictor_A_p_gof],
+      ["Predictor B P(GOF)", bp.predictor_B_p_gof],
+    ]);
+
+    const tbox = document.getElementById("treatmentBox");
+    if (arm === "treatment") {
+      tbox.classList.remove("hidden");
+      const pc = c.treatment_addition.predictor_C_disentangled_biophysics;
+      document.getElementById("cGuidance").textContent = pc.domain_usage_guidance;
+      const cRows = [
+        ["site within-gene biophysics P(GOF)", pc.site_within_gene_p_gof],
+      ];
+      if (pc.site_within_gene_bayes_lr !== undefined) {
+        cRows.push(["site within-gene Bayes LR (>1 favors GOF, <1 LOF)", `${pc.site_within_gene_bayes_lr}x`]);
+      }
+      cRows.push(["site multimodal P(GOF)", pc.site_multimodal_p_gof]);
+      cRows.push(["clinical full P(GOF)", pc.clinical_full_p_gof]);
+      if (pc.clinical_full_bayes_lr !== undefined) {
+        cRows.push(["clinical full Bayes LR (prior-free)", `${pc.clinical_full_bayes_lr}x (base rate ${(pc.calibration_gof_base_rate*100).toFixed(1)}%)`]);
+      }
+      if (pc.site_vs_prior_conflict !== undefined) {
+        cRows.push(["site vs gene-prior conflict", pc.site_vs_prior_conflict ? "YES -> DEFER (3D site opposes gene prior)" : "no conflict"]);
+      }
+      cRows.push(["selective precision call (alpha=0.10)", pc.selective_precision_call_alpha10]);
+      cRows.push(["direction priority flag", pc.direction_priority_flag]);
+      cRows.push(["3d quaternary interface max prob", pc.pesto_3d_interface_max_prob]);
+      cRows.push(["3d distance to wild-type functional site", `${pc.uniprot_3d_distance_to_functional_site_A} A`]);
+      renderKVTable(document.getElementById("cTable"), cRows);
+      document.getElementById("cRationale").innerHTML = pc.biophysical_rationale.map(r => `<li>${r}</li>`).join("");
+    } else {
+      tbox.classList.add("hidden");
+    }
+
+    // restore saved response if revisiting
+    const prev = state.responses[c.case_id];
+    ["decisionGroup", "assayGroup"].forEach(gid => {
+      document.getElementById(gid).querySelectorAll(".radio-opt").forEach(x => {
+        x.classList.remove("selected");
+        x.querySelector("input").checked = false;
+      });
+    });
+    if (prev) {
+      const dOpt = document.querySelector(`#decisionGroup .radio-opt[data-val="${prev.decision}"]`);
+      if (dOpt) { dOpt.classList.add("selected"); dOpt.querySelector("input").checked = true; }
+      const aOpt = document.querySelector(`#assayGroup .radio-opt[data-val="${prev.first_assay}"]`);
+      if (aOpt) { aOpt.classList.add("selected"); aOpt.querySelector("input").checked = true; }
+      const pct = Math.round(prev.p_gof_estimate * 100);
+      document.getElementById("probSlider").value = pct;
+      document.getElementById("probDisplay").textContent = `${pct}%`;
+    } else {
+      document.getElementById("probSlider").value = 50;
+      document.getElementById("probDisplay").textContent = "50%";
+    }
+    document.getElementById("prevBtn").disabled = state.idx === 0;
+    document.getElementById("nextBtn").textContent = state.idx === state.ordered_cases.length - 1 ? "finish & export submission" : "save & next case";
+    document.getElementById("valErr").textContent = "";
+    state.case_start_ms = Date.now();
+  }
+
+  function saveCurrent() {
+    const decEl = document.querySelector('input[name="decision"]:checked');
+    const assayEl = document.querySelector('input[name="assay"]:checked');
+    if (!decEl || !assayEl) {
+      document.getElementById("valErr").textContent = "select both a mechanism decision and a first-choice assay.";
+      return false;
+    }
+    const item = state.ordered_cases[state.idx];
+    const cid = item.case_obj.case_id;
+    state.responses[cid] = {
+      case_id: cid,
+      arm: item.arm,
+      decision: decEl.value,
+      p_gof_estimate: parseInt(document.getElementById("probSlider").value, 10) / 100.0,
+      first_assay: assayEl.value,
+      elapsed_sec: Math.round((Date.now() - state.case_start_ms) / 100) / 10,
+    };
+    localStorage.setItem("signfold_blinded_state", JSON.stringify({
+      participant_id: state.participant_id,
+      participant_type: state.participant_type,
+      sequence: state.sequence,
+      responses: state.responses,
+    }));
+    return true;
+  }
+
+  function showCompletion() {
+    document.getElementById("casePanel").classList.add("hidden");
+    document.getElementById("donePanel").classList.remove("hidden");
+    const payload = {
+      protocol_version: packet.protocol_version,
+      answer_key_sha256_commitment: packet.answer_key_sha256_commitment,
+      participant_id: state.participant_id,
+      participant_type: state.participant_type,
+      sequence: state.sequence,
+      submitted_at_utc: new Date().toISOString(),
+      responses: state.ordered_cases.map(x => state.responses[x.case_obj.case_id]),
+    };
+    const txt = JSON.stringify(payload, null, 2);
+    document.getElementById("jsonPreview").value = txt;
+    document.getElementById("downloadBtn").onclick = () => {
+      const blob = new Blob([txt], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `submission_${state.participant_id}.json`;
+      a.click();
+    };
+    document.getElementById("copyBtn").onclick = () => navigator.clipboard.writeText(txt);
+    document.getElementById("resetBtn").onclick = () => {
+      localStorage.removeItem("signfold_blinded_state");
+      location.reload();
+    };
+  }
+
+  document.getElementById("prevBtn").addEventListener("click", () => {
+    if (state.idx > 0) { state.idx -= 1; renderCase(); }
+  });
+  document.getElementById("nextBtn").addEventListener("click", () => {
+    if (!saveCurrent()) return;
+    if (state.idx < state.ordered_cases.length - 1) {
+      state.idx += 1;
+      renderCase();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      showCompletion();
+    }
+  });
+
+  document.getElementById("startBtn").addEventListener("click", async () => {
+    const pid = document.getElementById("pidInput").value.trim();
+    if (!pid) { alert("please enter or generate an anonymous participant id."); return; }
+    const hex = await sha256Hex(pid.toLowerCase());
+    const seq = (parseInt(hex.slice(0, 8), 16) % 2 === 0) ? "AB" : "BA";
+    state.participant_id = pid;
+    state.participant_type = document.getElementById("roleSelect").value;
+    state.sequence = seq;
+    const blockA = packet.cases.filter(c => c.block === "A");
+    const blockB = packet.cases.filter(c => c.block === "B");
+    if (seq === "AB") {
+      state.ordered_cases = [
+        ...blockA.map(c => ({ case_obj: c, arm: "control" })),
+        ...blockB.map(c => ({ case_obj: c, arm: "treatment" })),
+      ];
+    } else {
+      state.ordered_cases = [
+        ...blockA.map(c => ({ case_obj: c, arm: "treatment" })),
+        ...blockB.map(c => ({ case_obj: c, arm: "control" })),
+      ];
+    }
+    state.idx = 0;
+    document.getElementById("startPanel").classList.add("hidden");
+    document.getElementById("casePanel").classList.remove("hidden");
+    renderCase();
+  });
+
+  fetch("study_cases_blinded.json")
+    .then(r => r.json())
+    .then(data => {
+      packet = data;
+      document.getElementById("commitBadge").textContent = `key sha256: ${data.answer_key_sha256_commitment.slice(0, 12)}...`;
+      document.getElementById("startBtn").disabled = false;
+    })
+    .catch(err => {
+      document.getElementById("commitBadge").textContent = "failed to load study_cases_blinded.json";
+      console.error(err);
+    });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1884 @@
+{
+  "protocol_version": "1.0",
+  "title": "Double-Blinded Crossover Evaluation of Missense Mechanism Decision Support",
+  "seed": 2026,
+  "n_cases": 40,
+  "n_block_A": 20,
+  "n_block_B": 20,
+  "answer_key_sha256_commitment": "5ef72f49791ef6d08ecf3aa6852fbdb9525550adb7505b9f6be4f93b674f1a03",
+  "pre_registered_endpoints": {
+    "primary_1": "Net decision benefit at harm ratio H=4:1: (n_correct_decisive - 4 * n_wrong_decisive) / N",
+    "primary_2": "Wrong-direction error rate (WDER) across all cases",
+    "secondary_1": "Brier score of researcher P(GOF) probability calibration",
+    "secondary_2": "Decisive call accuracy and forced-choice binary AUROC/accuracy",
+    "secondary_3": "First-choice wet-lab validation assay selection accuracy"
+  },
+  "cases": [
+    {
+      "case_id": "CASE-01",
+      "block": "A",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "P -> S",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": -23.7,
+          "hydrophobicity_delta": 0.8,
+          "blosum62": -1,
+          "grantham_distance": 73.4
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 93.9,
+          "relative_solvent_accessibility_rsa": 0.186,
+          "thermompnn_folding_ddg_kcal_mol": 0.95,
+          "esm2_650m_llr": -9.74,
+          "proteinmpnn_3d_llr": -4.98
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.222,
+          "predictor_B_p_gof": 0.009,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.073,
+          "site_multimodal_p_gof": 0.093,
+          "clinical_full_p_gof": 0.14,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "AMBIGUOUS",
+          "pesto_3d_interface_max_prob": 0.634,
+          "uniprot_3d_distance_to_functional_site_A": 19.4,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "moderate stability impact (thermompnn ddg = +0.95 kcal/mol) and evolutionary shift (esm-2 llr = -9.74, saprot llr = -12.55, fold-vs-function residual = +0.37 sd).",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.63), lipid membrane (0.47).",
+            "partially buried boundary position (rsa = 0.19, 10 contacts within 8a, plddt = 93.9).",
+            "located in a concave surface pocket or cleft (pocket concavity top 17% of the protein)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-02",
+      "block": "A",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "R -> Q",
+        "substitution_chemistry": {
+          "charge_delta": -1.0,
+          "charge_reversal": false,
+          "volume_delta_A3": -29.6,
+          "hydrophobicity_delta": 1.0,
+          "blosum62": 1,
+          "grantham_distance": 42.8
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 87.9,
+          "relative_solvent_accessibility_rsa": 0.593,
+          "thermompnn_folding_ddg_kcal_mol": 0.18,
+          "esm2_650m_llr": -4.31,
+          "proteinmpnn_3d_llr": -1.23
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.392,
+          "predictor_B_p_gof": 0.006,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.158,
+          "site_multimodal_p_gof": 0.158,
+          "clinical_full_p_gof": 0.058,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.957,
+          "uniprot_3d_distance_to_functional_site_A": 0.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = +0.18 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -4.31, saprot llr = -7.12, fold-vs-function residual = -0.27 sd), a hallmark functional-switch or gain-of-function signature.",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.96), small-molecule ligand (0.49).",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (annotated wild-type functional site 0.0a).",
+            "solvent-exposed site (rsa = 0.59, 8 contacts within 8a, plddt = 87.9), compatible with regulatory interface, ligand gating, or autoinhibitory disruption.",
+            "located in a concave surface pocket or cleft (pocket concavity top 7% of the protein)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-03",
+      "block": "A",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "S -> F",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": 100.9,
+          "hydrophobicity_delta": 3.6,
+          "blosum62": -2,
+          "grantham_distance": 154.8
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 24.7,
+          "relative_solvent_accessibility_rsa": 0.718,
+          "thermompnn_folding_ddg_kcal_mol": 0.35,
+          "esm2_650m_llr": -4.87,
+          "proteinmpnn_3d_llr": -0.58
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.405,
+          "predictor_B_p_gof": 0.129,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.169,
+          "site_multimodal_p_gof": 0.164,
+          "clinical_full_p_gof": 0.07,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.822,
+          "uniprot_3d_distance_to_functional_site_A": 40.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = +0.35 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -4.87, saprot llr = -7.10, fold-vs-function residual = +0.51 sd), a hallmark functional-switch or gain-of-function signature.",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.82), dna/rna (0.46).",
+            "solvent-exposed site (rsa = 0.72, 4 contacts within 8a, plddt = 24.7), compatible with regulatory interface, ligand gating, or autoinhibitory disruption."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-04",
+      "block": "A",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "A -> V",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": 51.4,
+          "hydrophobicity_delta": 2.4,
+          "blosum62": 0,
+          "grantham_distance": 64.4
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 97.4,
+          "relative_solvent_accessibility_rsa": 0.196,
+          "thermompnn_folding_ddg_kcal_mol": -0.4,
+          "esm2_650m_llr": -2.83,
+          "proteinmpnn_3d_llr": 0.16
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.293,
+          "predictor_B_p_gof": 0.0,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.174,
+          "site_multimodal_p_gof": 0.145,
+          "clinical_full_p_gof": 0.04,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.051,
+          "uniprot_3d_distance_to_functional_site_A": 6.4,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "moderate stability impact (thermompnn ddg = -0.40 kcal/mol) and evolutionary shift (esm-2 llr = -2.83, saprot llr = -2.83, fold-vs-function residual = +0.83 sd).",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (binding site 6.4a).",
+            "partially buried boundary position (rsa = 0.20, 6 contacts within 8a, plddt = 97.4)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-05",
+      "block": "A",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "T -> S",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": -27.1,
+          "hydrophobicity_delta": -0.1,
+          "blosum62": 1,
+          "grantham_distance": 57.7
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 97.8,
+          "relative_solvent_accessibility_rsa": 0.231,
+          "thermompnn_folding_ddg_kcal_mol": 0.32,
+          "esm2_650m_llr": -7.69,
+          "proteinmpnn_3d_llr": -0.31
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.471,
+          "predictor_B_p_gof": 0.029,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.223,
+          "site_multimodal_p_gof": 0.211,
+          "clinical_full_p_gof": 0.12,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "AMBIGUOUS",
+          "pesto_3d_interface_max_prob": 0.861,
+          "uniprot_3d_distance_to_functional_site_A": 0.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = +0.32 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -7.69, saprot llr = -7.69, fold-vs-function residual = +1.33 sd), a hallmark functional-switch or gain-of-function signature.",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.86).",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (binding site 0.0a).",
+            "partially buried boundary position (rsa = 0.23, 6 contacts within 8a, plddt = 97.8)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-06",
+      "block": "A",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "C -> S",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": -19.5,
+          "hydrophobicity_delta": -3.3,
+          "blosum62": -1,
+          "grantham_distance": 111.7
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 98.3,
+          "relative_solvent_accessibility_rsa": 0.0,
+          "thermompnn_folding_ddg_kcal_mol": 0.03,
+          "esm2_650m_llr": -10.7,
+          "proteinmpnn_3d_llr": -5.19
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.332,
+          "predictor_B_p_gof": 0.056,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.074,
+          "site_multimodal_p_gof": 0.124,
+          "clinical_full_p_gof": 0.171,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "AMBIGUOUS",
+          "pesto_3d_interface_max_prob": 0.168,
+          "uniprot_3d_distance_to_functional_site_A": 0.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = +0.03 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -10.70, saprot llr = -10.70, fold-vs-function residual = +2.12 sd), a hallmark functional-switch or gain-of-function signature.",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (binding site 0.0a).",
+            "deeply buried inside the packed structural core (rsa = 0.00, 13 c-beta contacts within 8a, plddt = 98.3)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-07",
+      "block": "A",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "V -> M",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": 22.9,
+          "hydrophobicity_delta": -2.3,
+          "blosum62": 1,
+          "grantham_distance": 21.5
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 77.1,
+          "relative_solvent_accessibility_rsa": 0.049,
+          "thermompnn_folding_ddg_kcal_mol": 0.41,
+          "esm2_650m_llr": -8.8,
+          "proteinmpnn_3d_llr": -2.08
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.925,
+          "predictor_B_p_gof": 0.275,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.227,
+          "site_multimodal_p_gof": 0.242,
+          "clinical_full_p_gof": 0.305,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "AMBIGUOUS",
+          "pesto_3d_interface_max_prob": 0.012,
+          "uniprot_3d_distance_to_functional_site_A": 28.6,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = +0.41 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -8.80, saprot llr = -12.87, fold-vs-function residual = +0.92 sd), a hallmark functional-switch or gain-of-function signature.",
+            "deeply buried inside the packed structural core (rsa = 0.05, 13 c-beta contacts within 8a, plddt = 77.1)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-08",
+      "block": "A",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "R -> H",
+        "substitution_chemistry": {
+          "charge_delta": -0.9,
+          "charge_reversal": false,
+          "volume_delta_A3": -20.2,
+          "hydrophobicity_delta": 1.3,
+          "blosum62": 0,
+          "grantham_distance": 28.8
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 84.8,
+          "relative_solvent_accessibility_rsa": 0.702,
+          "thermompnn_folding_ddg_kcal_mol": -0.01,
+          "esm2_650m_llr": -10.21,
+          "proteinmpnn_3d_llr": -2.2
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.132,
+          "predictor_B_p_gof": 0.006,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.107,
+          "site_multimodal_p_gof": 0.114,
+          "clinical_full_p_gof": 0.103,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "AMBIGUOUS",
+          "pesto_3d_interface_max_prob": 0.841,
+          "uniprot_3d_distance_to_functional_site_A": 0.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = -0.01 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -10.21, saprot llr = -13.26, fold-vs-function residual = +1.89 sd), a hallmark functional-switch or gain-of-function signature.",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.74), dna/rna (0.84).",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (annotated wild-type functional site 0.0a).",
+            "solvent-exposed site (rsa = 0.70, 6 contacts within 8a, plddt = 84.8), compatible with regulatory interface, ligand gating, or autoinhibitory disruption.",
+            "sits on a high-leverage 3d elastic-network hinge or allosteric driver site (gnm hinge strain top 63%, prs effectiveness top 16%)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-09",
+      "block": "A",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "L -> V",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": -26.7,
+          "hydrophobicity_delta": 0.4,
+          "blosum62": 1,
+          "grantham_distance": 31.8
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 98.1,
+          "relative_solvent_accessibility_rsa": 0.267,
+          "thermompnn_folding_ddg_kcal_mol": 0.84,
+          "esm2_650m_llr": -6.52,
+          "proteinmpnn_3d_llr": -5.28
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.036,
+          "predictor_B_p_gof": 0.009,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.111,
+          "site_multimodal_p_gof": 0.132,
+          "clinical_full_p_gof": 0.076,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.264,
+          "uniprot_3d_distance_to_functional_site_A": 10.4,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "moderate stability impact (thermompnn ddg = +0.84 kcal/mol) and evolutionary shift (esm-2 llr = -6.52, saprot llr = -8.84, fold-vs-function residual = -1.39 sd).",
+            "solvent-exposed site (rsa = 0.27, 9 contacts within 8a, plddt = 98.1), compatible with regulatory interface, ligand gating, or autoinhibitory disruption.",
+            "located in a concave surface pocket or cleft (pocket concavity top 15% of the protein)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-10",
+      "block": "A",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "Y -> F",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": -3.7,
+          "hydrophobicity_delta": 4.1,
+          "blosum62": 3,
+          "grantham_distance": 21.6
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 58.7,
+          "relative_solvent_accessibility_rsa": 0.821,
+          "thermompnn_folding_ddg_kcal_mol": -0.04,
+          "esm2_650m_llr": -9.3,
+          "proteinmpnn_3d_llr": -0.06
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.548,
+          "predictor_B_p_gof": 0.005,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.181,
+          "site_multimodal_p_gof": 0.212,
+          "clinical_full_p_gof": 0.181,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "AMBIGUOUS",
+          "pesto_3d_interface_max_prob": 0.953,
+          "uniprot_3d_distance_to_functional_site_A": 0.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = -0.04 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -9.30, saprot llr = -9.30, fold-vs-function residual = +1.89 sd), a hallmark functional-switch or gain-of-function signature.",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.95).",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (binding site 0.0a).",
+            "solvent-exposed site (rsa = 0.82, 6 contacts within 8a, plddt = 58.7), compatible with regulatory interface, ligand gating, or autoinhibitory disruption."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-11",
+      "block": "A",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "Q -> L",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": 22.9,
+          "hydrophobicity_delta": 7.3,
+          "blosum62": -2,
+          "grantham_distance": 112.4
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 92.2,
+          "relative_solvent_accessibility_rsa": 0.314,
+          "thermompnn_folding_ddg_kcal_mol": -0.12,
+          "esm2_650m_llr": -9.79,
+          "proteinmpnn_3d_llr": 0.99
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.621,
+          "predictor_B_p_gof": 0.046,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.194,
+          "site_multimodal_p_gof": 0.203,
+          "clinical_full_p_gof": 0.278,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "AMBIGUOUS",
+          "pesto_3d_interface_max_prob": 0.313,
+          "uniprot_3d_distance_to_functional_site_A": 3.9,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = -0.12 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -9.79, saprot llr = -9.79, fold-vs-function residual = +2.04 sd), a hallmark functional-switch or gain-of-function signature.",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (binding site 3.9a).",
+            "solvent-exposed site (rsa = 0.31, 6 contacts within 8a, plddt = 92.2), compatible with regulatory interface, ligand gating, or autoinhibitory disruption."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-12",
+      "block": "A",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "R -> Q",
+        "substitution_chemistry": {
+          "charge_delta": -1.0,
+          "charge_reversal": false,
+          "volume_delta_A3": -29.6,
+          "hydrophobicity_delta": 1.0,
+          "blosum62": 1,
+          "grantham_distance": 42.8
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 90.6,
+          "relative_solvent_accessibility_rsa": 0.699,
+          "thermompnn_folding_ddg_kcal_mol": 0.01,
+          "esm2_650m_llr": -3.76,
+          "proteinmpnn_3d_llr": 0.08
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.419,
+          "predictor_B_p_gof": 0.013,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.144,
+          "site_multimodal_p_gof": 0.169,
+          "clinical_full_p_gof": 0.096,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.971,
+          "uniprot_3d_distance_to_functional_site_A": 16.2,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = +0.01 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -3.76, saprot llr = -4.48, fold-vs-function residual = -0.60 sd), a hallmark functional-switch or gain-of-function signature.",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: dna/rna (0.97).",
+            "solvent-exposed site (rsa = 0.70, 4 contacts within 8a, plddt = 90.6), compatible with regulatory interface, ligand gating, or autoinhibitory disruption.",
+            "located in a concave surface pocket or cleft (pocket concavity top 8% of the protein)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-13",
+      "block": "A",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "K -> R",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": 4.8,
+          "hydrophobicity_delta": -0.6,
+          "blosum62": 2,
+          "grantham_distance": 26.0
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 89.6,
+          "relative_solvent_accessibility_rsa": 0.064,
+          "thermompnn_folding_ddg_kcal_mol": -0.07,
+          "esm2_650m_llr": -8.92,
+          "proteinmpnn_3d_llr": -3.86
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.37,
+          "predictor_B_p_gof": 0.013,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.112,
+          "site_multimodal_p_gof": 0.2,
+          "clinical_full_p_gof": 0.275,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "AMBIGUOUS",
+          "pesto_3d_interface_max_prob": 0.99,
+          "uniprot_3d_distance_to_functional_site_A": 0.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = -0.07 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -8.92, saprot llr = -8.92, fold-vs-function residual = +1.83 sd), a hallmark functional-switch or gain-of-function signature.",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.99).",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (binding site 0.0a).",
+            "deeply buried inside the packed structural core (rsa = 0.06, 13 c-beta contacts within 8a, plddt = 89.6)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-14",
+      "block": "A",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "C -> S",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": -19.5,
+          "hydrophobicity_delta": -3.3,
+          "blosum62": -1,
+          "grantham_distance": 111.7
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 98.4,
+          "relative_solvent_accessibility_rsa": 0.031,
+          "thermompnn_folding_ddg_kcal_mol": -0.54,
+          "esm2_650m_llr": -6.96,
+          "proteinmpnn_3d_llr": -0.58
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.025,
+          "predictor_B_p_gof": 0.001,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.131,
+          "site_multimodal_p_gof": 0.105,
+          "clinical_full_p_gof": 0.068,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.051,
+          "uniprot_3d_distance_to_functional_site_A": 0.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = -0.54 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -6.96, saprot llr = -6.96, fold-vs-function residual = +1.75 sd), a hallmark functional-switch or gain-of-function signature.",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (binding site 0.0a).",
+            "deeply buried inside the packed structural core (rsa = 0.03, 13 c-beta contacts within 8a, plddt = 98.4)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-15",
+      "block": "A",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "G -> R",
+        "substitution_chemistry": {
+          "charge_delta": 1.0,
+          "charge_reversal": false,
+          "volume_delta_A3": 113.3,
+          "hydrophobicity_delta": -4.1,
+          "blosum62": -2,
+          "grantham_distance": 125.1
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 93.5,
+          "relative_solvent_accessibility_rsa": 0.572,
+          "thermompnn_folding_ddg_kcal_mol": 0.55,
+          "esm2_650m_llr": -8.97,
+          "proteinmpnn_3d_llr": -1.27
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.226,
+          "predictor_B_p_gof": 0.0,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.186,
+          "site_multimodal_p_gof": 0.169,
+          "clinical_full_p_gof": 0.05,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.969,
+          "uniprot_3d_distance_to_functional_site_A": 8.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = +0.55 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -8.97, saprot llr = -8.97, fold-vs-function residual = +1.43 sd), a hallmark functional-switch or gain-of-function signature.",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.97).",
+            "solvent-exposed site (rsa = 0.57, 6 contacts within 8a, plddt = 93.5), compatible with regulatory interface, ligand gating, or autoinhibitory disruption."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-16",
+      "block": "A",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "G -> D",
+        "substitution_chemistry": {
+          "charge_delta": -1.0,
+          "charge_reversal": false,
+          "volume_delta_A3": 51.0,
+          "hydrophobicity_delta": -3.1,
+          "blosum62": -1,
+          "grantham_distance": 93.8
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 88.3,
+          "relative_solvent_accessibility_rsa": 0.31,
+          "thermompnn_folding_ddg_kcal_mol": -0.55,
+          "esm2_650m_llr": -5.35,
+          "proteinmpnn_3d_llr": 0.72
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.292,
+          "predictor_B_p_gof": 0.003,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.17,
+          "site_multimodal_p_gof": 0.161,
+          "clinical_full_p_gof": 0.094,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.231,
+          "uniprot_3d_distance_to_functional_site_A": 0.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = -0.55 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -5.35, saprot llr = -14.40, fold-vs-function residual = +1.35 sd), a hallmark functional-switch or gain-of-function signature.",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (binding site 0.0a).",
+            "solvent-exposed site (rsa = 0.31, 9 contacts within 8a, plddt = 88.3), compatible with regulatory interface, ligand gating, or autoinhibitory disruption.",
+            "sits on a high-leverage 3d elastic-network hinge or allosteric driver site (gnm hinge strain top 8%, prs effectiveness top 99%).",
+            "located in a concave surface pocket or cleft (pocket concavity top 9% of the protein)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-17",
+      "block": "A",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "Y -> F",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": -3.7,
+          "hydrophobicity_delta": 4.1,
+          "blosum62": 3,
+          "grantham_distance": 21.6
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 78.1,
+          "relative_solvent_accessibility_rsa": 0.122,
+          "thermompnn_folding_ddg_kcal_mol": 0.34,
+          "esm2_650m_llr": -4.19,
+          "proteinmpnn_3d_llr": -0.6
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.769,
+          "predictor_B_p_gof": 0.505,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.202,
+          "site_multimodal_p_gof": 0.275,
+          "clinical_full_p_gof": 0.434,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "AMBIGUOUS",
+          "pesto_3d_interface_max_prob": 0.123,
+          "uniprot_3d_distance_to_functional_site_A": 0.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = +0.34 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -4.19, saprot llr = -4.19, fold-vs-function residual = +0.61 sd), a hallmark functional-switch or gain-of-function signature.",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (binding site 0.0a).",
+            "partially buried boundary position (rsa = 0.12, 6 contacts within 8a, plddt = 78.1)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-18",
+      "block": "A",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "E -> Q",
+        "substitution_chemistry": {
+          "charge_delta": 1.0,
+          "charge_reversal": false,
+          "volume_delta_A3": 5.4,
+          "hydrophobicity_delta": 0.0,
+          "blosum62": 2,
+          "grantham_distance": 29.3
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 98.7,
+          "relative_solvent_accessibility_rsa": 0.029,
+          "thermompnn_folding_ddg_kcal_mol": 0.22,
+          "esm2_650m_llr": -11.34,
+          "proteinmpnn_3d_llr": -1.2
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.039,
+          "predictor_B_p_gof": 0.001,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.117,
+          "site_multimodal_p_gof": 0.085,
+          "clinical_full_p_gof": 0.126,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "AMBIGUOUS",
+          "pesto_3d_interface_max_prob": 0.528,
+          "uniprot_3d_distance_to_functional_site_A": 3.8,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = +0.22 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -11.34, saprot llr = -11.34, fold-vs-function residual = +2.12 sd), a hallmark functional-switch or gain-of-function signature.",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.53).",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (binding site 3.8a).",
+            "deeply buried inside the packed structural core (rsa = 0.03, 13 c-beta contacts within 8a, plddt = 98.7)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-19",
+      "block": "A",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "G -> R",
+        "substitution_chemistry": {
+          "charge_delta": 1.0,
+          "charge_reversal": false,
+          "volume_delta_A3": 113.3,
+          "hydrophobicity_delta": -4.1,
+          "blosum62": -2,
+          "grantham_distance": 125.1
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 86.8,
+          "relative_solvent_accessibility_rsa": 0.246,
+          "thermompnn_folding_ddg_kcal_mol": 2.47,
+          "esm2_650m_llr": -7.81,
+          "proteinmpnn_3d_llr": -5.54
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.456,
+          "predictor_B_p_gof": 0.001,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.107,
+          "site_multimodal_p_gof": 0.124,
+          "clinical_full_p_gof": 0.064,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.776,
+          "uniprot_3d_distance_to_functional_site_A": 5.8,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "strongly destabilizes the 3d protein fold (thermompnn ddg = +2.47 kcal/mol), characteristic of misfolding or degradation driven loss-of-function.",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.78).",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (annotated wild-type functional site 5.8a).",
+            "partially buried boundary position (rsa = 0.25, 9 contacts within 8a, plddt = 86.8).",
+            "sits on a high-leverage 3d elastic-network hinge or allosteric driver site (gnm hinge strain top 9%, prs effectiveness top 99%).",
+            "located in a concave surface pocket or cleft (pocket concavity top 7% of the protein)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-20",
+      "block": "A",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "R -> Q",
+        "substitution_chemistry": {
+          "charge_delta": -1.0,
+          "charge_reversal": false,
+          "volume_delta_A3": -29.6,
+          "hydrophobicity_delta": 1.0,
+          "blosum62": 1,
+          "grantham_distance": 42.8
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 52.3,
+          "relative_solvent_accessibility_rsa": 0.641,
+          "thermompnn_folding_ddg_kcal_mol": 0.0,
+          "esm2_650m_llr": -3.39,
+          "proteinmpnn_3d_llr": 0.42
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.433,
+          "predictor_B_p_gof": 0.009,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.097,
+          "site_multimodal_p_gof": 0.074,
+          "clinical_full_p_gof": 0.073,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.935,
+          "uniprot_3d_distance_to_functional_site_A": 8.4,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = +0.00 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -3.39, saprot llr = -6.42, fold-vs-function residual = -0.39 sd), a hallmark functional-switch or gain-of-function signature.",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.94), dna/rna (0.92).",
+            "solvent-exposed site (rsa = 0.64, 6 contacts within 8a, plddt = 52.3), compatible with regulatory interface, ligand gating, or autoinhibitory disruption.",
+            "sits on a high-leverage 3d elastic-network hinge or allosteric driver site (gnm hinge strain top 66%, prs effectiveness top 10%)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-21",
+      "block": "B",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "E -> K",
+        "substitution_chemistry": {
+          "charge_delta": 2.0,
+          "charge_reversal": true,
+          "volume_delta_A3": 30.2,
+          "hydrophobicity_delta": -0.4,
+          "blosum62": 1,
+          "grantham_distance": 56.9
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 92.0,
+          "relative_solvent_accessibility_rsa": 0.097,
+          "thermompnn_folding_ddg_kcal_mol": -0.54,
+          "esm2_650m_llr": -10.92,
+          "proteinmpnn_3d_llr": 0.24
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.207,
+          "predictor_B_p_gof": 0.015,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.114,
+          "site_multimodal_p_gof": 0.109,
+          "clinical_full_p_gof": 0.067,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.071,
+          "uniprot_3d_distance_to_functional_site_A": 40.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = -0.54 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -10.92, saprot llr = -12.58, fold-vs-function residual = +2.35 sd), a hallmark functional-switch or gain-of-function signature.",
+            "deeply buried inside the packed structural core (rsa = 0.10, 14 c-beta contacts within 8a, plddt = 92.0).",
+            "reverses formal side-chain charge (E -> K), strongly perturbing local electrostatic gating or salt bridges."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-22",
+      "block": "B",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "D -> E",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": 27.3,
+          "hydrophobicity_delta": 0.0,
+          "blosum62": 2,
+          "grantham_distance": 44.6
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 98.4,
+          "relative_solvent_accessibility_rsa": 0.08,
+          "thermompnn_folding_ddg_kcal_mol": 0.09,
+          "esm2_650m_llr": -9.95,
+          "proteinmpnn_3d_llr": -1.53
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.216,
+          "predictor_B_p_gof": 0.006,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.085,
+          "site_multimodal_p_gof": 0.067,
+          "clinical_full_p_gof": 0.044,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.085,
+          "uniprot_3d_distance_to_functional_site_A": 8.3,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = +0.09 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -9.95, saprot llr = -9.95, fold-vs-function residual = +1.93 sd), a hallmark functional-switch or gain-of-function signature.",
+            "deeply buried inside the packed structural core (rsa = 0.08, 13 c-beta contacts within 8a, plddt = 98.4)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-23",
+      "block": "B",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "R -> Q",
+        "substitution_chemistry": {
+          "charge_delta": -1.0,
+          "charge_reversal": false,
+          "volume_delta_A3": -29.6,
+          "hydrophobicity_delta": 1.0,
+          "blosum62": 1,
+          "grantham_distance": 42.8
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 47.3,
+          "relative_solvent_accessibility_rsa": 0.756,
+          "thermompnn_folding_ddg_kcal_mol": -0.08,
+          "esm2_650m_llr": -4.72,
+          "proteinmpnn_3d_llr": -0.44
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.219,
+          "predictor_B_p_gof": 0.031,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.179,
+          "site_multimodal_p_gof": 0.176,
+          "clinical_full_p_gof": 0.164,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "AMBIGUOUS",
+          "pesto_3d_interface_max_prob": 0.985,
+          "uniprot_3d_distance_to_functional_site_A": 27.4,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = -0.08 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -4.72, saprot llr = -6.56, fold-vs-function residual = +0.07 sd), a hallmark functional-switch or gain-of-function signature.",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.98), dna/rna (0.82).",
+            "solvent-exposed site (rsa = 0.76, 3 contacts within 8a, plddt = 47.3), compatible with regulatory interface, ligand gating, or autoinhibitory disruption."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-24",
+      "block": "B",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "R -> H",
+        "substitution_chemistry": {
+          "charge_delta": -0.9,
+          "charge_reversal": false,
+          "volume_delta_A3": -20.2,
+          "hydrophobicity_delta": 1.3,
+          "blosum62": 0,
+          "grantham_distance": 28.8
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 83.4,
+          "relative_solvent_accessibility_rsa": 0.525,
+          "thermompnn_folding_ddg_kcal_mol": 0.47,
+          "esm2_650m_llr": -6.0,
+          "proteinmpnn_3d_llr": -0.47
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.389,
+          "predictor_B_p_gof": 0.005,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.152,
+          "site_multimodal_p_gof": 0.136,
+          "clinical_full_p_gof": 0.076,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.423,
+          "uniprot_3d_distance_to_functional_site_A": 15.1,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = +0.47 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -6.00, saprot llr = -2.42, fold-vs-function residual = -1.59 sd), a hallmark functional-switch or gain-of-function signature.",
+            "solvent-exposed site (rsa = 0.52, 6 contacts within 8a, plddt = 83.4), compatible with regulatory interface, ligand gating, or autoinhibitory disruption.",
+            "located in a concave surface pocket or cleft (pocket concavity top 10% of the protein)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-25",
+      "block": "B",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "C -> S",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": -19.5,
+          "hydrophobicity_delta": -3.3,
+          "blosum62": -1,
+          "grantham_distance": 111.7
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 97.8,
+          "relative_solvent_accessibility_rsa": 0.0,
+          "thermompnn_folding_ddg_kcal_mol": -0.17,
+          "esm2_650m_llr": -10.01,
+          "proteinmpnn_3d_llr": -2.4
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.21,
+          "predictor_B_p_gof": 0.002,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.095,
+          "site_multimodal_p_gof": 0.111,
+          "clinical_full_p_gof": 0.067,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.097,
+          "uniprot_3d_distance_to_functional_site_A": 0.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = -0.17 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -10.01, saprot llr = -10.01, fold-vs-function residual = +2.11 sd), a hallmark functional-switch or gain-of-function signature.",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (binding site 0.0a).",
+            "deeply buried inside the packed structural core (rsa = 0.00, 13 c-beta contacts within 8a, plddt = 97.8)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-26",
+      "block": "B",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "K -> R",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": 4.8,
+          "hydrophobicity_delta": -0.6,
+          "blosum62": 2,
+          "grantham_distance": 26.0
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 93.8,
+          "relative_solvent_accessibility_rsa": 0.256,
+          "thermompnn_folding_ddg_kcal_mol": 0.06,
+          "esm2_650m_llr": -8.0,
+          "proteinmpnn_3d_llr": -1.19
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.701,
+          "predictor_B_p_gof": 0.004,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.209,
+          "site_multimodal_p_gof": 0.275,
+          "clinical_full_p_gof": 0.382,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "AMBIGUOUS",
+          "pesto_3d_interface_max_prob": 0.185,
+          "uniprot_3d_distance_to_functional_site_A": 0.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = +0.06 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -8.00, saprot llr = -8.00, fold-vs-function residual = +1.56 sd), a hallmark functional-switch or gain-of-function signature.",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (binding site 0.0a).",
+            "solvent-exposed site (rsa = 0.26, 6 contacts within 8a, plddt = 93.8), compatible with regulatory interface, ligand gating, or autoinhibitory disruption."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-27",
+      "block": "B",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "E -> K",
+        "substitution_chemistry": {
+          "charge_delta": 2.0,
+          "charge_reversal": true,
+          "volume_delta_A3": 30.2,
+          "hydrophobicity_delta": -0.4,
+          "blosum62": 1,
+          "grantham_distance": 56.9
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 77.2,
+          "relative_solvent_accessibility_rsa": 0.41,
+          "thermompnn_folding_ddg_kcal_mol": 0.0,
+          "esm2_650m_llr": -1.78,
+          "proteinmpnn_3d_llr": 0.47
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.289,
+          "predictor_B_p_gof": 0.141,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.213,
+          "site_multimodal_p_gof": 0.223,
+          "clinical_full_p_gof": 0.183,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "AMBIGUOUS",
+          "pesto_3d_interface_max_prob": 0.867,
+          "uniprot_3d_distance_to_functional_site_A": 40.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "moderate stability impact (thermompnn ddg = +0.00 kcal/mol) and evolutionary shift (esm-2 llr = -1.78, saprot llr = -1.78, fold-vs-function residual = +0.36 sd).",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.87).",
+            "solvent-exposed site (rsa = 0.41, 6 contacts within 8a, plddt = 77.2), compatible with regulatory interface, ligand gating, or autoinhibitory disruption.",
+            "reverses formal side-chain charge (E -> K), strongly perturbing local electrostatic gating or salt bridges."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-28",
+      "block": "B",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "C -> S",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": -19.5,
+          "hydrophobicity_delta": -3.3,
+          "blosum62": -1,
+          "grantham_distance": 111.7
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 98.2,
+          "relative_solvent_accessibility_rsa": 0.111,
+          "thermompnn_folding_ddg_kcal_mol": 1.21,
+          "esm2_650m_llr": -11.59,
+          "proteinmpnn_3d_llr": -5.29
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.062,
+          "predictor_B_p_gof": 0.003,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.071,
+          "site_multimodal_p_gof": 0.078,
+          "clinical_full_p_gof": 0.072,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.823,
+          "uniprot_3d_distance_to_functional_site_A": 0.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "moderate stability impact (thermompnn ddg = +1.21 kcal/mol) and evolutionary shift (esm-2 llr = -11.59, saprot llr = -16.03, fold-vs-function residual = +0.15 sd).",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.60), dna/rna (0.82).",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (annotated wild-type functional site 0.0a).",
+            "deeply buried inside the packed structural core (rsa = 0.11, 11 c-beta contacts within 8a, plddt = 98.2)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-29",
+      "block": "B",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "Y -> F",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": -3.7,
+          "hydrophobicity_delta": 4.1,
+          "blosum62": 3,
+          "grantham_distance": 21.6
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 50.4,
+          "relative_solvent_accessibility_rsa": 0.236,
+          "thermompnn_folding_ddg_kcal_mol": -0.01,
+          "esm2_650m_llr": -7.3,
+          "proteinmpnn_3d_llr": 0.2
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.917,
+          "predictor_B_p_gof": 0.515,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.23,
+          "site_multimodal_p_gof": 0.298,
+          "clinical_full_p_gof": 0.532,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "ELEVATED_GOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.412,
+          "uniprot_3d_distance_to_functional_site_A": 0.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = -0.01 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -7.30, saprot llr = -7.30, fold-vs-function residual = +1.47 sd), a hallmark functional-switch or gain-of-function signature.",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (binding site 0.0a).",
+            "partially buried boundary position (rsa = 0.24, 6 contacts within 8a, plddt = 50.4)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-30",
+      "block": "B",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "E -> K",
+        "substitution_chemistry": {
+          "charge_delta": 2.0,
+          "charge_reversal": true,
+          "volume_delta_A3": 30.2,
+          "hydrophobicity_delta": -0.4,
+          "blosum62": 1,
+          "grantham_distance": 56.9
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 98.8,
+          "relative_solvent_accessibility_rsa": 0.048,
+          "thermompnn_folding_ddg_kcal_mol": 0.51,
+          "esm2_650m_llr": -7.97,
+          "proteinmpnn_3d_llr": -6.51
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.057,
+          "predictor_B_p_gof": 0.0,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.069,
+          "site_multimodal_p_gof": 0.059,
+          "clinical_full_p_gof": 0.024,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.032,
+          "uniprot_3d_distance_to_functional_site_A": 0.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = +0.51 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -7.97, saprot llr = -9.37, fold-vs-function residual = +0.84 sd), a hallmark functional-switch or gain-of-function signature.",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (annotated wild-type functional site 0.0a).",
+            "deeply buried inside the packed structural core (rsa = 0.05, 10 c-beta contacts within 8a, plddt = 98.8).",
+            "reverses formal side-chain charge (E -> K), strongly perturbing local electrostatic gating or salt bridges."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-31",
+      "block": "B",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "E -> K",
+        "substitution_chemistry": {
+          "charge_delta": 2.0,
+          "charge_reversal": true,
+          "volume_delta_A3": 30.2,
+          "hydrophobicity_delta": -0.4,
+          "blosum62": 1,
+          "grantham_distance": 56.9
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 87.6,
+          "relative_solvent_accessibility_rsa": 0.347,
+          "thermompnn_folding_ddg_kcal_mol": 0.64,
+          "esm2_650m_llr": -7.62,
+          "proteinmpnn_3d_llr": 0.19
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.036,
+          "predictor_B_p_gof": 0.002,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.11,
+          "site_multimodal_p_gof": 0.113,
+          "clinical_full_p_gof": 0.055,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.311,
+          "uniprot_3d_distance_to_functional_site_A": 40.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = +0.64 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -7.62, saprot llr = -9.69, fold-vs-function residual = -0.12 sd), a hallmark functional-switch or gain-of-function signature.",
+            "solvent-exposed site (rsa = 0.35, 9 contacts within 8a, plddt = 87.6), compatible with regulatory interface, ligand gating, or autoinhibitory disruption.",
+            "located in a concave surface pocket or cleft (pocket concavity top 9% of the protein).",
+            "reverses formal side-chain charge (E -> K), strongly perturbing local electrostatic gating or salt bridges."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-32",
+      "block": "B",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "D -> N",
+        "substitution_chemistry": {
+          "charge_delta": 1.0,
+          "charge_reversal": false,
+          "volume_delta_A3": 3.0,
+          "hydrophobicity_delta": 0.0,
+          "blosum62": 1,
+          "grantham_distance": 23.0
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 98.4,
+          "relative_solvent_accessibility_rsa": 0.208,
+          "thermompnn_folding_ddg_kcal_mol": 1.25,
+          "esm2_650m_llr": -8.96,
+          "proteinmpnn_3d_llr": -3.06
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.137,
+          "predictor_B_p_gof": 0.003,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.124,
+          "site_multimodal_p_gof": 0.122,
+          "clinical_full_p_gof": 0.058,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.546,
+          "uniprot_3d_distance_to_functional_site_A": 0.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "moderate stability impact (thermompnn ddg = +1.25 kcal/mol) and evolutionary shift (esm-2 llr = -8.96, saprot llr = -8.96, fold-vs-function residual = +0.96 sd).",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.55).",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (binding site 0.0a).",
+            "partially buried boundary position (rsa = 0.21, 6 contacts within 8a, plddt = 98.4)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-33",
+      "block": "B",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "E -> K",
+        "substitution_chemistry": {
+          "charge_delta": 2.0,
+          "charge_reversal": true,
+          "volume_delta_A3": 30.2,
+          "hydrophobicity_delta": -0.4,
+          "blosum62": 1,
+          "grantham_distance": 56.9
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 88.4,
+          "relative_solvent_accessibility_rsa": 0.643,
+          "thermompnn_folding_ddg_kcal_mol": -0.35,
+          "esm2_650m_llr": -3.63,
+          "proteinmpnn_3d_llr": 2.07
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.65,
+          "predictor_B_p_gof": 0.468,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.24,
+          "site_multimodal_p_gof": 0.235,
+          "clinical_full_p_gof": 0.201,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "AMBIGUOUS",
+          "pesto_3d_interface_max_prob": 0.655,
+          "uniprot_3d_distance_to_functional_site_A": 35.9,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "moderate stability impact (thermompnn ddg = -0.35 kcal/mol) and evolutionary shift (esm-2 llr = -3.63, saprot llr = -3.63, fold-vs-function residual = -0.05 sd).",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.65), lipid membrane (0.64).",
+            "solvent-exposed site (rsa = 0.64, 8 contacts within 8a, plddt = 88.4), compatible with regulatory interface, ligand gating, or autoinhibitory disruption.",
+            "located in a concave surface pocket or cleft (pocket concavity top 17% of the protein).",
+            "reverses formal side-chain charge (E -> K), strongly perturbing local electrostatic gating or salt bridges."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-34",
+      "block": "B",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "E -> K",
+        "substitution_chemistry": {
+          "charge_delta": 2.0,
+          "charge_reversal": true,
+          "volume_delta_A3": 30.2,
+          "hydrophobicity_delta": -0.4,
+          "blosum62": 1,
+          "grantham_distance": 56.9
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 89.7,
+          "relative_solvent_accessibility_rsa": 0.502,
+          "thermompnn_folding_ddg_kcal_mol": 0.84,
+          "esm2_650m_llr": -7.62,
+          "proteinmpnn_3d_llr": -2.69
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.366,
+          "predictor_B_p_gof": 0.006,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.127,
+          "site_multimodal_p_gof": 0.165,
+          "clinical_full_p_gof": 0.084,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.949,
+          "uniprot_3d_distance_to_functional_site_A": 40.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "moderate stability impact (thermompnn ddg = +0.84 kcal/mol) and evolutionary shift (esm-2 llr = -7.62, saprot llr = -10.68, fold-vs-function residual = -0.82 sd).",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.95), lipid membrane (0.66).",
+            "solvent-exposed site (rsa = 0.50, 6 contacts within 8a, plddt = 89.7), compatible with regulatory interface, ligand gating, or autoinhibitory disruption.",
+            "located in a concave surface pocket or cleft (pocket concavity top 3% of the protein).",
+            "reverses formal side-chain charge (E -> K), strongly perturbing local electrostatic gating or salt bridges."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-35",
+      "block": "B",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "C -> S",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": -19.5,
+          "hydrophobicity_delta": -3.3,
+          "blosum62": -1,
+          "grantham_distance": 111.7
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 97.8,
+          "relative_solvent_accessibility_rsa": 0.031,
+          "thermompnn_folding_ddg_kcal_mol": -0.76,
+          "esm2_650m_llr": -6.79,
+          "proteinmpnn_3d_llr": -2.16
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.126,
+          "predictor_B_p_gof": 0.002,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.111,
+          "site_multimodal_p_gof": 0.137,
+          "clinical_full_p_gof": 0.222,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "AMBIGUOUS",
+          "pesto_3d_interface_max_prob": 0.655,
+          "uniprot_3d_distance_to_functional_site_A": 0.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = -0.76 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -6.79, saprot llr = -6.79, fold-vs-function residual = +1.86 sd), a hallmark functional-switch or gain-of-function signature.",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.65).",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (binding site 0.0a).",
+            "deeply buried inside the packed structural core (rsa = 0.03, 13 c-beta contacts within 8a, plddt = 97.8)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-36",
+      "block": "B",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "K -> R",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": 4.8,
+          "hydrophobicity_delta": -0.6,
+          "blosum62": 2,
+          "grantham_distance": 26.0
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 94.9,
+          "relative_solvent_accessibility_rsa": 0.102,
+          "thermompnn_folding_ddg_kcal_mol": -0.08,
+          "esm2_650m_llr": -11.68,
+          "proteinmpnn_3d_llr": -4.8
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.617,
+          "predictor_B_p_gof": 0.083,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.133,
+          "site_multimodal_p_gof": 0.21,
+          "clinical_full_p_gof": 0.403,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "AMBIGUOUS",
+          "pesto_3d_interface_max_prob": 0.066,
+          "uniprot_3d_distance_to_functional_site_A": 0.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = -0.08 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -11.68, saprot llr = -11.68, fold-vs-function residual = +2.39 sd), a hallmark functional-switch or gain-of-function signature.",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (binding site 0.0a).",
+            "deeply buried inside the packed structural core (rsa = 0.10, 13 c-beta contacts within 8a, plddt = 94.9)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-37",
+      "block": "B",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "R -> L",
+        "substitution_chemistry": {
+          "charge_delta": -1.0,
+          "charge_reversal": false,
+          "volume_delta_A3": -6.7,
+          "hydrophobicity_delta": 8.3,
+          "blosum62": -2,
+          "grantham_distance": 101.9
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 92.9,
+          "relative_solvent_accessibility_rsa": 0.69,
+          "thermompnn_folding_ddg_kcal_mol": -0.16,
+          "esm2_650m_llr": -10.44,
+          "proteinmpnn_3d_llr": -0.5
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.291,
+          "predictor_B_p_gof": 0.001,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.088,
+          "site_multimodal_p_gof": 0.064,
+          "clinical_full_p_gof": 0.12,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "AMBIGUOUS",
+          "pesto_3d_interface_max_prob": 0.864,
+          "uniprot_3d_distance_to_functional_site_A": 40.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = -0.16 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -10.44, saprot llr = -6.11, fold-vs-function residual = +3.79 sd), a hallmark functional-switch or gain-of-function signature.",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.65), dna/rna (0.86).",
+            "solvent-exposed site (rsa = 0.69, 6 contacts within 8a, plddt = 92.9), compatible with regulatory interface, ligand gating, or autoinhibitory disruption.",
+            "located in a concave surface pocket or cleft (pocket concavity top 9% of the protein)."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-38",
+      "block": "B",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "R -> T",
+        "substitution_chemistry": {
+          "charge_delta": -1.0,
+          "charge_reversal": false,
+          "volume_delta_A3": -57.3,
+          "hydrophobicity_delta": 3.8,
+          "blosum62": -1,
+          "grantham_distance": 71.0
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 98.1,
+          "relative_solvent_accessibility_rsa": 0.404,
+          "thermompnn_folding_ddg_kcal_mol": 0.01,
+          "esm2_650m_llr": -4.11,
+          "proteinmpnn_3d_llr": 0.26
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.654,
+          "predictor_B_p_gof": 0.001,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.145,
+          "site_multimodal_p_gof": 0.111,
+          "clinical_full_p_gof": 0.059,
+          "selective_precision_call_alpha10": "CONFIDENT_LOF",
+          "direction_priority_flag": "LOF_CANDIDATE",
+          "pesto_3d_interface_max_prob": 0.137,
+          "uniprot_3d_distance_to_functional_site_A": 0.0,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = +0.01 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -4.11, saprot llr = -4.11, fold-vs-function residual = +0.81 sd), a hallmark functional-switch or gain-of-function signature.",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (binding site 0.0a).",
+            "solvent-exposed site (rsa = 0.40, 6 contacts within 8a, plddt = 98.1), compatible with regulatory interface, ligand gating, or autoinhibitory disruption."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-39",
+      "block": "B",
+      "domain_type": "clinical_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen clinical disease gene (pathogenic missense variant; determine GOF vs LOF mechanism)",
+        "amino_acid_change": "E -> K",
+        "substitution_chemistry": {
+          "charge_delta": 2.0,
+          "charge_reversal": true,
+          "volume_delta_A3": 30.2,
+          "hydrophobicity_delta": -0.4,
+          "blosum62": 1,
+          "grantham_distance": 56.9
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 92.7,
+          "relative_solvent_accessibility_rsa": 0.314,
+          "thermompnn_folding_ddg_kcal_mol": 0.32,
+          "esm2_650m_llr": -5.02,
+          "proteinmpnn_3d_llr": -1.74
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.538,
+          "predictor_B_p_gof": 0.014,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.115,
+          "site_multimodal_p_gof": 0.138,
+          "clinical_full_p_gof": 0.365,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "AMBIGUOUS",
+          "pesto_3d_interface_max_prob": 0.422,
+          "uniprot_3d_distance_to_functional_site_A": 21.7,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = +0.32 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -5.02, saprot llr = -5.02, fold-vs-function residual = -1.23 sd), a hallmark functional-switch or gain-of-function signature.",
+            "solvent-exposed site (rsa = 0.31, 10 contacts within 8a, plddt = 92.7), compatible with regulatory interface, ligand gating, or autoinhibitory disruption.",
+            "reverses formal side-chain charge (E -> K), strongly perturbing local electrostatic gating or salt bridges."
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "CASE-40",
+      "block": "B",
+      "domain_type": "experimental_mutagenesis_unseen_gene",
+      "control_dossier": {
+        "study_context": "Unseen human protein experimental mutagenesis screen (functional missense variant; determine activating GOF vs inactivating LOF)",
+        "amino_acid_change": "Q -> L",
+        "substitution_chemistry": {
+          "charge_delta": 0.0,
+          "charge_reversal": false,
+          "volume_delta_A3": 22.9,
+          "hydrophobicity_delta": 7.3,
+          "blosum62": -2,
+          "grantham_distance": 112.4
+        },
+        "standard_structure_and_foundation_scores": {
+          "alphafold2_plddt": 68.8,
+          "relative_solvent_accessibility_rsa": 0.161,
+          "thermompnn_folding_ddg_kcal_mol": -0.01,
+          "esm2_650m_llr": -7.64,
+          "proteinmpnn_3d_llr": 0.01
+        },
+        "existing_supervised_predictors": {
+          "predictor_A_p_gof": 0.468,
+          "predictor_B_p_gof": 0.053,
+          "note": "Predictor A and Predictor B are published genome-wide supervised GOF vs LOF classifiers (outputting P(GOF | pathogenic) relative to clinical training base rates: Predictor A typically spans 0.05-0.85 with midpoint ~0.35; Predictor B is calibrated to ~12% GOF prevalence, so values <0.02 favor LOF and >0.15 indicate elevated GOF)."
+        }
+      },
+      "treatment_addition": {
+        "predictor_C_disentangled_biophysics": {
+          "site_within_gene_p_gof": 0.183,
+          "site_multimodal_p_gof": 0.187,
+          "clinical_full_p_gof": 0.187,
+          "selective_precision_call_alpha10": "DEFER_AMBIGUOUS",
+          "direction_priority_flag": "AMBIGUOUS",
+          "pesto_3d_interface_max_prob": 0.646,
+          "uniprot_3d_distance_to_functional_site_A": 3.8,
+          "domain_usage_guidance": "Predictor C outputs probabilities calibrated to the natural ~12% GOF base rate (so site_within_gene_p_gof <= 0.10 strongly favors LOF, ~0.12-0.16 is neutral, and >= 0.18 indicates elevated GOF enrichment). It separates pure 3D site biophysics (site_within_gene_p_gof) from clinical gene-prevalence priors (clinical_full_p_gof). For unseen clinical disease genes, inspect both clinical_full_p_gof and selective_precision_call_alpha10 (calibrated for >=90% gene-clustered LOF precision while abstaining on uncertain GOF). For non-clinical experimental mutagenesis screens, rely primarily on site_within_gene_p_gof (pure 3D biophysics without clinical gene prior shift).",
+          "biophysical_rationale": [
+            "preserves thermodynamic fold stability (ddg = -0.01 kcal/mol) despite strong evolutionary constraint (esm-2 llr = -7.64, saprot llr = -7.64, fold-vs-function residual = +1.53 sd), a hallmark functional-switch or gain-of-function signature.",
+            "sits directly on a predicted 3d quaternary binding interface in pesto: protein-protein (0.65).",
+            "lies within 8a in 3d space of an annotated uniprot functional switch (binding site 3.8a).",
+            "partially buried boundary position (rsa = 0.16, 6 contacts within 8a, plddt = 68.8)."
+          ]
+        }
+      }
+    }
+  ]
+}

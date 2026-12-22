@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>signfold: disentangled 3d biophysical gof vs lof missense prediction</title>
+  <style>
+    body { margin: 0; padding: 28px; background: #0b1120; color: #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.55; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 18px; }
+    h1 { margin: 0 0 8px 0; font-size: 26px; }
+    h2 { margin: 0 0 10px 0; font-size: 16px; color: #38bdf8; }
+    a { color: #38bdf8; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .btn { display: inline-block; background: #38bdf8; color: #0b1120; font-weight: 700; padding: 10px 16px; border-radius: 8px; margin-right: 10px; margin-top: 8px; }
+    .btn.sec { background: #334155; color: #e2e8f0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .tile { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; font-size: 13.5px; }
+    .muted { color: #94a3b8; font-size: 13px; }
+    code { background: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>signfold v3.2</h1>
+    <p class="muted">disentangled 3d biophysical gain-of-function vs loss-of-function missense predictor with asymmetric gene-clustered selective precision control.</p>
+    <a class="btn" href="blinded_study/index.html">participate in double-blinded researcher study</a>
+    <a class="btn sec" href="https://github.com/Cole-Godfrey/signfold">github repository &amp; automated ci</a>
+  </div>
+
+  <div class="card">
+    <h2>double-blinded crossover researcher evaluation</h2>
+    <p>
+      evaluate 40 strictly unseen, gene-anonymized human missense variants (20 clinical disease variants + 20 experimental mutagenesis variants) in a counterbalanced crossover design comparing standard computational baselines against disentangled 3d biophysics and selective precision control. zero ground-truth labels are embedded in the client bundle.
+    </p>
+    <a href="blinded_study/index.html">launch blinded evaluation app &rarr;</a>
+  </div>
+
+  <div class="card">
+    <h2>interactive 3dmol.js biophysical variant reports (v3.1 / v3.2)</h2>
+    <div class="grid">
+      <div class="tile"><a href="reports/report_BRAF_V600E.html"><b>BRAF V600E</b></a><div class="muted">oncogenic kinase GOF &middot; ELEVATED_GOF_CANDIDATE</div></div>
+      <div class="tile"><a href="reports/report_TP53_R175H.html"><b>TP53 R175H</b></a><div class="muted">tumor suppressor LOF &middot; DEFER_AMBIGUOUS</div></div>
+      <div class="tile"><a href="reports/report_KCNJ11_R201H.html"><b>KCNJ11 R201H</b></a><div class="muted">neonatal diabetes GOF &middot; DEFER_AMBIGUOUS</div></div>
+      <div class="tile"><a href="reports/report_KCNJ11_R301C.html"><b>KCNJ11 R301C</b></a><div class="muted">hyperinsulinism LOF &middot; v3.1 fixed false GOF</div></div>
+      <div class="tile"><a href="reports/report_CASR_A116T.html"><b>CASR A116T</b></a><div class="muted">hypocalcemia GOF &middot; within-gene 0.264</div></div>
+      <div class="tile"><a href="reports/report_CASR_R185Q.html"><b>CASR R185Q</b></a><div class="muted">FHH1 LOF &middot; v3.1 fixed false GOF</div></div>
+      <div class="tile"><a href="reports/report_GCK_V455M.html"><b>GCK V455M</b></a><div class="muted">hyperinsulinism GOF &middot; within-gene 0.227</div></div>
+      <div class="tile"><a href="reports/report_GCK_F260S.html"><b>GCK F260S</b></a><div class="muted">MODY2 LOF &middot; CONFIDENT_LOF</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>independent local verification</h2>
+    <p>clone the repository and verify every model checksum, test invariant, benchmark metric, and blinded commitment locally:</p>
+    <p><code>uv venv .venv --python 3.12 &amp;&amp; uv pip install --python .venv/bin/python -e ".[dev]" &amp;&amp; .venv/bin/signfold verify --strict</code></p>
+  </div>
+</div>
+</body>
+</html>

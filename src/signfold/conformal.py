@@ -384,3 +384,83 @@ class SelectiveRiskCalibrator:
             cal_gof_max_precision_gene_lcb95=d.get("cal_gof_max_precision_gene_lcb95"),
             cal_gof_max_precision_n_genes=int(d.get("cal_gof_max_precision_n_genes", 0)),
         )
+
+
+# exact pathogenic gof prevalence in the 3d-mapped glof calibration cohort (2,701 / 22,920)
+DEFAULT_CALIBRATION_GOF_BASE_RATE = 2701.0 / (20219.0 + 2701.0)
+
+
+def bayes_likelihood_ratio(
+    p_gof: float,
+    base_rate: float = DEFAULT_CALIBRATION_GOF_BASE_RATE,
+) -> float:
+    """convert a base-rate-calibrated p_gof into a prior-free bayes likelihood ratio.
+
+    lr > 1.0 shifts odds toward gof relative to the calibration base rate;
+    lr < 1.0 shifts odds toward lof; lr == 1.0 is neutral.
+    """
+    eps = 1e-6
+    p = float(np.clip(p_gof, eps, 1.0 - eps))
+    pi0 = float(np.clip(base_rate, eps, 1.0 - eps))
+    odds_post = p / (1.0 - p)
+    odds_prior = pi0 / (1.0 - pi0)
+    return float(odds_post / odds_prior)
+
+
+def adjust_probability_for_prior(
+    p_gof: float,
+    target_prior: float,
+    base_rate: float = DEFAULT_CALIBRATION_GOF_BASE_RATE,
+) -> float:
+    """reweight a calibrated p_gof to a user-specified cohort gof prior via exact bayes rule."""
+    eps = 1e-6
+    lr = bayes_likelihood_ratio(p_gof, base_rate=base_rate)
+    pi_t = float(np.clip(target_prior, eps, 1.0 - eps))
+    odds_new = lr * (pi_t / (1.0 - pi_t))
+    return float(odds_new / (1.0 + odds_new))
+
+
+def evaluate_conflict_and_prior_guard(
+    p_gof_full: float,
+    p_gof_within_gene: float,
+    tau_lof: float,
+    tau_gof: float,
+    lof_supported: bool,
+    gof_supported: bool,
+    base_rate: float = DEFAULT_CALIBRATION_GOF_BASE_RATE,
+    prior_gof: Optional[float] = None,
+) -> Dict[str, Any]:
+    """compute prior-free bayes likelihood ratios, prior-adjusted probabilities, and zero-parameter conflict guard.
+
+    flags site_vs_prior_conflict when the clinical full model wants to call CONFIDENT_LOF
+    (p_gof_full <= tau_lof) while pure 3d site biophysics opposes lof (lr_gof_within_gene > 1.0).
+    """
+    eff_prior = float(base_rate) if prior_gof is None else float(np.clip(prior_gof, 1e-4, 1.0 - 1e-4))
+    lr_wg = bayes_likelihood_ratio(p_gof_within_gene, base_rate=base_rate)
+    lr_full = bayes_likelihood_ratio(p_gof_full, base_rate=base_rate)
+    p_wg_adj = adjust_probability_for_prior(p_gof_within_gene, eff_prior, base_rate=base_rate)
+    p_full_adj = adjust_probability_for_prior(p_gof_full, eff_prior, base_rate=base_rate)
+
+    # zero-tuned-parameter physics conflict check: site biophysics points toward gof (lr > 1)
+    # while the gene prior drags p_gof_full below the confident-lof threshold
+    site_vs_prior_conflict = bool(lof_supported and (p_gof_full <= tau_lof) and (lr_wg > 1.0))
+
+    if site_vs_prior_conflict:
+        guarded_call = "DEFER_SITE_PRIOR_CONFLICT"
+    elif gof_supported and p_full_adj >= tau_gof:
+        guarded_call = "CONFIDENT_GOF"
+    elif lof_supported and p_full_adj <= tau_lof:
+        guarded_call = "CONFIDENT_LOF"
+    else:
+        guarded_call = "DEFER_AMBIGUOUS"
+
+    return {
+        "calibration_gof_base_rate": round(float(base_rate), 4),
+        "assumed_prior_gof": round(eff_prior, 4),
+        "lr_gof_within_gene": round(lr_wg, 3),
+        "lr_gof_full": round(lr_full, 3),
+        "p_gof_within_gene_prior_adjusted": round(p_wg_adj, 4),
+        "p_gof_full_prior_adjusted": round(p_full_adj, 4),
+        "site_vs_prior_conflict": site_vs_prior_conflict,
+        "prior_adjusted_selective_call": guarded_call,
+    }

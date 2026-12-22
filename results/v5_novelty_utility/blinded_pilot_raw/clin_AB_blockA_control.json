@@ -1,0 +1,22 @@
+[
+  {"case_id": "CASE-01", "decision": "CALL_LOF", "p_gof_estimate": 0.12, "first_assay": "stability_expression"},
+  {"case_id": "CASE-02", "decision": "DEFER", "p_gof_estimate": 0.31, "first_assay": "interface_binding"},
+  {"case_id": "CASE-03", "decision": "DEFER", "p_gof_estimate": 0.60, "first_assay": "activity_gating"},
+  {"case_id": "CASE-04", "decision": "DEFER", "p_gof_estimate": 0.36, "first_assay": "activity_gating"},
+  {"case_id": "CASE-05", "decision": "DEFER", "p_gof_estimate": 0.48, "first_assay": "activity_gating"},
+  {"case_id": "CASE-06", "decision": "DEFER", "p_gof_estimate": 0.25, "first_assay": "activity_gating"},
+  {"case_id": "CASE-07", "decision": "CALL_GOF", "p_gof_estimate": 0.82, "first_assay": "activity_gating"},
+  {"case_id": "CASE-08", "decision": "CALL_LOF", "p_gof_estimate": 0.16, "first_assay": "interface_binding"},
+  {"case_id": "CASE-09", "decision": "CALL_LOF", "p_gof_estimate": 0.08, "first_assay": "stability_expression"},
+  {"case_id": "CASE-10", "decision": "DEFER", "p_gof_estimate": 0.46, "first_assay": "interface_binding"},
+  {"case_id": "CASE-11", "decision": "DEFER", "p_gof_estimate": 0.57, "first_assay": "activity_gating"},
+  {"case_id": "CASE-12", "decision": "DEFER", "p_gof_estimate": 0.39, "first_assay": "interface_binding"},
+  {"case_id": "CASE-13", "decision": "DEFER", "p_gof_estimate": 0.27, "first_assay": "activity_gating"},
+  {"case_id": "CASE-14", "decision": "CALL_LOF", "p_gof_estimate": 0.09, "first_assay": "activity_gating"},
+  {"case_id": "CASE-15", "decision": "CALL_LOF", "p_gof_estimate": 0.17, "first_assay": "interface_binding"},
+  {"case_id": "CASE-16", "decision": "DEFER", "p_gof_estimate": 0.33, "first_assay": "activity_gating"},
+  {"case_id": "CASE-17", "decision": "CALL_GOF", "p_gof_estimate": 0.84, "first_assay": "activity_gating"},
+  {"case_id": "CASE-18", "decision": "CALL_LOF", "p_gof_estimate": 0.07, "first_assay": "activity_gating"},
+  {"case_id": "CASE-19", "decision": "CALL_LOF", "p_gof_estimate": 0.11, "first_assay": "stability_expression"},
+  {"case_id": "CASE-20", "decision": "DEFER", "p_gof_estimate": 0.43, "first_assay": "interface_binding"}
+]

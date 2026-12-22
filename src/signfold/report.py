@@ -154,6 +154,22 @@ def render_variant_html_report(
     p_neu = float(result.get("p_neutral", 1.0 - p_path))
     p_lof = float(result.get("p_lof", p_path * (1.0 - p_full)))
     p_gof = float(result.get("p_gof", p_path * p_full))
+    lr_wg = result.get("lr_gof_within_gene")
+    lr_full = result.get("lr_gof_full")
+    base_rate = float(result.get("calibration_gof_base_rate", 0.1178))
+    conflict_flag = bool(result.get("site_vs_prior_conflict", False))
+    conflict_html = (
+        '<div style="background:#451a03;border:1px solid #f59e0b;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:13px;color:#fde68a;">'
+        '<strong>site vs gene-prior conflict:</strong> pure 3d site biophysics favors gof above baseline '
+        f'(lr = {lr_wg:.2f}x) while the clinical gene prior pulled p_gof_full below the confident-lof cutoff. '
+        'defer this variant to functional testing instead of treating it as confident lof.'
+        '</div>'
+        if conflict_flag and lr_wg is not None else ""
+    )
+    lr_note = (
+        f" &middot; bayes lr (site / full): {lr_wg:.2f}x / {lr_full:.2f}x (base rate {base_rate*100:.1f}%)"
+        if lr_wg is not None and lr_full is not None else ""
+    )
 
     call_color = {
         "CONFIDENT_GOF": "#d946ef",
@@ -221,10 +237,11 @@ def render_variant_html_report(
     <div class="header">
       <div>
         <h1>signfold: {gene} {variant} <span class="muted">({uniprot})</span></h1>
-        <div class="muted">precision-controlled selective calling (target precision &ge; {(1.0 - alpha)*100:.0f}%) &middot; path: {html.escape(path_call)} &middot; direction: {html.escape(sel_dir_call)} ({html.escape(dir_priority)}) &middot; mondrian coverage set: {html.escape(m_set_str)}</div>
+        <div class="muted">precision-controlled selective calling (target precision &ge; {(1.0 - alpha)*100:.0f}%) &middot; path: {html.escape(path_call)} &middot; direction: {html.escape(sel_dir_call)} ({html.escape(dir_priority)}) &middot; mondrian coverage set: {html.escape(m_set_str)}{lr_note}</div>
       </div>
       <div class="badge">{html.escape(call)}</div>
     </div>
+    {conflict_html}
 
     <div class="scores">
       <div class="metric">
