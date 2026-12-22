@@ -33,10 +33,14 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from signfold.conformal import SelectiveRiskCalibrator
+from signfold.conformal import (
+    DEFAULT_CALIBRATION_GOF_BASE_RATE,
+    SelectiveRiskCalibrator,
+    evaluate_conflict_and_prior_guard,
+)
 from signfold.metrics import safe_auc
 
-V4 = ROOT / "results" / "v4_audit"
+SHARE = ROOT / "data" / "shareable"
 V5 = ROOT / "results" / "v5_novelty_utility"
 V5.mkdir(parents=True, exist_ok=True)
 
@@ -203,19 +207,31 @@ def main() -> None:
     sel10 = SelectiveRiskCalibrator.from_dict(manifest["selective_calibrators"]["alpha_0.10"])
     sel05 = SelectiveRiskCalibrator.from_dict(manifest["selective_calibrators"]["alpha_0.05"])
 
-    pm = pd.read_parquet(V4 / "v4_shipped_preds_premode.parquet")
-    hg = pd.read_parquet(V4 / "v4_shipped_preds_hgmd_dir.parquet")
-    up = pd.read_parquet(V5 / "fresh_uniprot_with_logofunc.parquet")
-    dms = pd.read_parquet(V4 / "v4_fresh_preds_dms.parquet")
-
-    # assemble 401 unseen clinical genes
-    c401 = pd.concat([
-        pm[~pm["in_glof_gene"]][["gene", "ref_aa", "pos", "alt_aa", "y_dir", "ship_full", "ship_wg", "jennie_dir", "esm2_wt_llr", "logofunc_dir"]],
-        hg[~hg["in_glof_gene"]][["gene", "ref_aa", "pos", "alt_aa", "y_dir", "ship_full", "ship_wg", "jennie_dir", "esm2_wt_llr"]].assign(logofunc_dir=np.nan),
-    ], ignore_index=True).drop_duplicates(["gene", "ref_aa", "pos", "alt_aa"]).reset_index(drop=True)
+    # read strictly from tracked open-licensed shareable datasets so any fresh clone reproduces 100%
+    c401 = pd.read_parquet(SHARE / "unseen_clinical_401_predictions_cc_by.parquet")
+    up = pd.read_parquet(SHARE / "uniprot_fresh_mutagenesis_cc_by_4.parquet")
+    dms = pd.read_parquet(SHARE / "proteingym_fresh_dms_preds_mit.parquet")
 
     # 153 non-Itan unseen clinical genes (unseen by BOTH SignFold and LoGoFunc)
-    c153 = pm[(~pm["in_glof_gene"]) & (~pm["data_source"].str.contains("Itan", na=False)) & pm["logofunc_dir"].notna()].copy()
+    c153 = c401[
+        (~c401["data_source"].str.contains("Itan", na=False))
+        & (c401["data_source"] != "Gerasimavicius_NatComm2022")
+        & c401["logofunc_dir"].notna()
+    ].copy()
+
+    def _v32_conflict_guarded_calls(p_full_arr: np.ndarray, p_wg_arr: np.ndarray) -> List[str]:
+        return [
+            evaluate_conflict_and_prior_guard(
+                p_gof_full=float(pf),
+                p_gof_within_gene=float(pw),
+                tau_lof=sel10.tau_lof,
+                tau_gof=sel10.tau_gof,
+                lof_supported=sel10.lof_calling_supported,
+                gof_supported=sel10.gof_calling_supported,
+                base_rate=DEFAULT_CALIBRATION_GOF_BASE_RATE,
+            )["prior_adjusted_selective_call"]
+            for pf, pw in zip(p_full_arr, p_wg_arr)
+        ]
 
     print("[1/3] computing clinical decision curve analysis (net benefit across harm ratios)...", flush=True)
     y401 = c401["y_dir"].to_numpy(dtype=np.int32)
@@ -235,6 +251,9 @@ def main() -> None:
             g401,
         ),
         "signfold_v31_selective_alpha10": decision_curve_triage_utility(y401, sel10.predict_calls(c401["ship_full"].values), g401),
+        "signfold_v32_conflict_guarded_alpha10": decision_curve_triage_utility(
+            y401, _v32_conflict_guarded_calls(c401["ship_full"].values, c401["ship_wg"].values), g401
+        ),
         "signfold_v31_selective_alpha05": decision_curve_triage_utility(y401, sel05.predict_calls(c401["ship_full"].values), g401),
     }
 
@@ -254,7 +273,19 @@ def main() -> None:
             g153,
         ),
         "signfold_v31_selective_alpha10": decision_curve_triage_utility(y153, sel10.predict_calls(c153["ship_full"].values), g153),
+        "signfold_v32_conflict_guarded_alpha10": decision_curve_triage_utility(
+            y153, _v32_conflict_guarded_calls(c153["ship_full"].values, c153["ship_wg"].values), g153
+        ),
         "signfold_v31_selective_alpha05": decision_curve_triage_utility(y153, sel05.predict_calls(c153["ship_full"].values), g153),
+    }
+
+    y_up_all = up["y_dir"].to_numpy(dtype=np.int32)
+    g_up_all = up["gene"].astype(str).to_numpy()
+    dca_uniprot_1193 = {
+        "signfold_v31_selective_alpha10": decision_curve_triage_utility(y_up_all, sel10.predict_calls(up["ship_full"].values), g_up_all),
+        "signfold_v32_conflict_guarded_alpha10": decision_curve_triage_utility(
+            y_up_all, _v32_conflict_guarded_calls(up["ship_full"].values, up["ship_wg"].values), g_up_all
+        ),
     }
 
     print("[2/3] computing clingen svi / acmg-amp empirical likelihood ratios on unseen genes...", flush=True)
@@ -291,10 +322,12 @@ def main() -> None:
         "AF2_neg_pLDDT": wetlab_enrichment_budget(y_u, -up_m["plddt"].values, g_u),
     }
 
-    # paired CARD11 wet-lab screening yield
-    lf_fetched = pd.read_parquet(ROOT / "data" / "external_baselines" / "official_logofunc_fetched.parquet")
+    # paired CARD11 wet-lab screening yield (uses bundled logofunc_dir directly from shareable parquet)
     dms["pos"] = dms["pos"].astype(int)
-    dms_m = dms.merge(lf_fetched[["gene", "ref_aa", "pos", "alt_aa", "logofunc_dir"]], on=["gene", "ref_aa", "pos", "alt_aa"], how="left")
+    dms_m = dms.copy()
+    if "logofunc_dir" not in dms_m.columns:
+        lf_fetched = pd.read_parquet(ROOT / "data" / "external_baselines" / "official_logofunc_fetched.parquet")
+        dms_m = dms_m.merge(lf_fetched[["gene", "ref_aa", "pos", "alt_aa", "logofunc_dir"]], on=["gene", "ref_aa", "pos", "alt_aa"], how="left")
     c_gof = dms_m[(dms_m["assay"] == "CAR11_HUMAN_Meitlis_2020_gof") & (dms_m["dms_bin"] == 1)].copy()
     c_lof = dms_m[(dms_m["assay"] == "CAR11_HUMAN_Meitlis_2020_lof") & (dms_m["dms_bin"] == 0)].copy()
     k_g = set(zip(c_gof["ref_aa"], c_gof["pos"], c_gof["alt_aa"]))
@@ -318,6 +351,7 @@ def main() -> None:
     report = {
         "clinical_decision_curve_401_unseen": dca_401,
         "clinical_decision_curve_153_non_itan_vs_logofunc": dca_153,
+        "uniprot_1193_selective_conflict_guard": dca_uniprot_1193,
         "clingen_svi_likelihood_ratios": clingen_lr,
         "wetlab_gof_screening_1193_unseen_uniprot": wetlab_uniprot,
         "wetlab_gof_screening_card11_paired": wetlab_card11,

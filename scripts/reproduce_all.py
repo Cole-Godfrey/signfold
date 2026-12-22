@@ -33,11 +33,11 @@ def main() -> int:
     py = sys.executable
     run_step([py, "-m", "pytest", "-v", "tests/test_signfold.py"], "1. automated test suite")
     run_step([py, "-m", "signfold.cli", "verify", "--strict"], "2. checksum, live checkpoint parity & benchmark verification")
+    run_step([py, "scripts/evaluate_decision_utility.py"], "3. standalone clinical & wet-lab decision-utility evaluation")
+    run_step([py, "scripts/generate_figures.py"], "4. regenerate all 6 figures from verified json artifacts")
 
     if args.full_audits:
-        run_step([py, "scripts/audit_novelty_and_added_value.py"], "3. novelty, methodological ablation & orthogonal added-value audit")
-        run_step([py, "scripts/evaluate_decision_utility.py"], "4. clinical & wet-lab decision-utility evaluation")
-        run_step([py, "scripts/generate_figures.py"], "5. regenerate figures from verified json artifacts")
+        run_step([py, "scripts/audit_novelty_and_added_value.py"], "5. novelty, methodological ablation & orthogonal added-value audit")
 
     print("\nall requested signfold verification steps passed.", flush=True)
     return 0

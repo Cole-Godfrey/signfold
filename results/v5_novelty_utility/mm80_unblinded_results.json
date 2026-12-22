@@ -1,0 +1,412 @@
+{
+  "answer_key_sha256": "dd773461fdf783a994d8571cb73ab71b337775fb9b538012b3625a59e7acf029",
+  "n_participants": 6,
+  "participant_types": [
+    "blinded_ai_analyst_flash",
+    "blinded_ai_analyst_flash_lite",
+    "blinded_ai_analyst_pro"
+  ],
+  "overall_control": {
+    "n_evaluations": 240,
+    "net_benefit_H4": 0.2042,
+    "wrong_direction_error_rate": 0.0542,
+    "decisive_call_rate": 0.475,
+    "decisive_precision": 0.886,
+    "forced_choice_accuracy": 0.8125,
+    "probability_auroc": 0.7044,
+    "brier_score": 0.1411,
+    "assay_selection_accuracy": 0.4292,
+    "n_correct_decisive": 101,
+    "n_wrong_decisive": 13,
+    "n_deferred": 126
+  },
+  "overall_treatment": {
+    "n_evaluations": 240,
+    "net_benefit_H4": 0.1167,
+    "wrong_direction_error_rate": 0.0208,
+    "decisive_call_rate": 0.2208,
+    "decisive_precision": 0.9057,
+    "forced_choice_accuracy": 0.8042,
+    "probability_auroc": 0.7082,
+    "brier_score": 0.1432,
+    "assay_selection_accuracy": 0.7625,
+    "n_correct_decisive": 48,
+    "n_wrong_decisive": 5,
+    "n_deferred": 187
+  },
+  "paired_case_level_tests": {
+    "net_benefit_H4": {
+      "n_paired_cases": 80,
+      "control_mean": 0.2042,
+      "treatment_mean": 0.1167,
+      "delta_treatment_minus_control": -0.0875,
+      "ci_95": [
+        -0.2125,
+        0.0583
+      ],
+      "boot_p": 0.233,
+      "wilcoxon_p": 0.01613,
+      "improved": false
+    },
+    "wrong_decisive": {
+      "n_paired_cases": 80,
+      "control_mean": 0.0542,
+      "treatment_mean": 0.0208,
+      "delta_treatment_minus_control": -0.0333,
+      "ci_95": [
+        -0.0625,
+        -0.0083
+      ],
+      "boot_p": 0.007,
+      "wilcoxon_p": 0.02314,
+      "improved": true
+    },
+    "brier": {
+      "n_paired_cases": 80,
+      "control_mean": 0.1411,
+      "treatment_mean": 0.1432,
+      "delta_treatment_minus_control": 0.0021,
+      "ci_95": [
+        -0.0152,
+        0.0199
+      ],
+      "boot_p": 0.829,
+      "wilcoxon_p": 0.02686,
+      "improved": false
+    },
+    "forced_correct": {
+      "n_paired_cases": 80,
+      "control_mean": 0.8125,
+      "treatment_mean": 0.8042,
+      "delta_treatment_minus_control": -0.0083,
+      "ci_95": [
+        -0.0417,
+        0.0125
+      ],
+      "boot_p": 0.614,
+      "wilcoxon_p": 0.58071,
+      "improved": false
+    },
+    "assay_correct": {
+      "n_paired_cases": 80,
+      "control_mean": 0.4292,
+      "treatment_mean": 0.7625,
+      "delta_treatment_minus_control": 0.3333,
+      "ci_95": [
+        0.2333,
+        0.4333
+      ],
+      "boot_p": 0.0005,
+      "wilcoxon_p": 0.0,
+      "improved": true
+    }
+  },
+  "by_domain": {
+    "clinical_unseen_gene": {
+      "control": {
+        "n_evaluations": 120,
+        "net_benefit_H4": 0.225,
+        "wrong_direction_error_rate": 0.0417,
+        "decisive_call_rate": 0.4333,
+        "decisive_precision": 0.9038,
+        "forced_choice_accuracy": 0.825,
+        "probability_auroc": 0.7411,
+        "brier_score": 0.1345,
+        "assay_selection_accuracy": 0.2583,
+        "n_correct_decisive": 47,
+        "n_wrong_decisive": 5,
+        "n_deferred": 68
+      },
+      "treatment": {
+        "n_evaluations": 120,
+        "net_benefit_H4": 0.1083,
+        "wrong_direction_error_rate": 0.0083,
+        "decisive_call_rate": 0.15,
+        "decisive_precision": 0.9444,
+        "forced_choice_accuracy": 0.8083,
+        "probability_auroc": 0.7782,
+        "brier_score": 0.1362,
+        "assay_selection_accuracy": 0.7583,
+        "n_correct_decisive": 17,
+        "n_wrong_decisive": 1,
+        "n_deferred": 102
+      }
+    },
+    "experimental_mutagenesis_unseen_gene": {
+      "control": {
+        "n_evaluations": 120,
+        "net_benefit_H4": 0.1833,
+        "wrong_direction_error_rate": 0.0667,
+        "decisive_call_rate": 0.5167,
+        "decisive_precision": 0.871,
+        "forced_choice_accuracy": 0.8,
+        "probability_auroc": 0.6795,
+        "brier_score": 0.1477,
+        "assay_selection_accuracy": 0.6,
+        "n_correct_decisive": 54,
+        "n_wrong_decisive": 8,
+        "n_deferred": 58
+      },
+      "treatment": {
+        "n_evaluations": 120,
+        "net_benefit_H4": 0.125,
+        "wrong_direction_error_rate": 0.0333,
+        "decisive_call_rate": 0.2917,
+        "decisive_precision": 0.8857,
+        "forced_choice_accuracy": 0.8,
+        "probability_auroc": 0.6573,
+        "brier_score": 0.1502,
+        "assay_selection_accuracy": 0.7667,
+        "n_correct_decisive": 31,
+        "n_wrong_decisive": 4,
+        "n_deferred": 85
+      }
+    }
+  },
+  "per_participant": [
+    {
+      "participant_id": "mm80_flash_AB",
+      "participant_type": "blinded_ai_analyst_flash",
+      "sequence": "AB",
+      "control": {
+        "n_evaluations": 40,
+        "net_benefit_H4": 0.4,
+        "wrong_direction_error_rate": 0.075,
+        "decisive_call_rate": 0.775,
+        "decisive_precision": 0.9032,
+        "forced_choice_accuracy": 0.825,
+        "probability_auroc": 0.7109,
+        "brier_score": 0.1362,
+        "assay_selection_accuracy": 0.35,
+        "n_correct_decisive": 28,
+        "n_wrong_decisive": 3,
+        "n_deferred": 9
+      },
+      "treatment": {
+        "n_evaluations": 40,
+        "net_benefit_H4": 0.025,
+        "wrong_direction_error_rate": 0.05,
+        "decisive_call_rate": 0.275,
+        "decisive_precision": 0.8182,
+        "forced_choice_accuracy": 0.775,
+        "probability_auroc": 0.6797,
+        "brier_score": 0.1478,
+        "assay_selection_accuracy": 0.875,
+        "n_correct_decisive": 9,
+        "n_wrong_decisive": 2,
+        "n_deferred": 29
+      },
+      "delta_net_benefit_H4": -0.375,
+      "delta_wder": -0.025,
+      "delta_brier": 0.0117,
+      "delta_forced_acc": -0.05
+    },
+    {
+      "participant_id": "mm80_flash_BA",
+      "participant_type": "blinded_ai_analyst_flash",
+      "sequence": "BA",
+      "control": {
+        "n_evaluations": 40,
+        "net_benefit_H4": 0.225,
+        "wrong_direction_error_rate": 0.1,
+        "decisive_call_rate": 0.725,
+        "decisive_precision": 0.8621,
+        "forced_choice_accuracy": 0.8,
+        "probability_auroc": 0.6777,
+        "brier_score": 0.1418,
+        "assay_selection_accuracy": 0.45,
+        "n_correct_decisive": 25,
+        "n_wrong_decisive": 4,
+        "n_deferred": 11
+      },
+      "treatment": {
+        "n_evaluations": 40,
+        "net_benefit_H4": 0.125,
+        "wrong_direction_error_rate": 0.025,
+        "decisive_call_rate": 0.25,
+        "decisive_precision": 0.9,
+        "forced_choice_accuracy": 0.825,
+        "probability_auroc": 0.7344,
+        "brier_score": 0.1408,
+        "assay_selection_accuracy": 0.85,
+        "n_correct_decisive": 9,
+        "n_wrong_decisive": 1,
+        "n_deferred": 30
+      },
+      "delta_net_benefit_H4": -0.1,
+      "delta_wder": -0.075,
+      "delta_brier": -0.001,
+      "delta_forced_acc": 0.025
+    },
+    {
+      "participant_id": "mm80_lite_AB",
+      "participant_type": "blinded_ai_analyst_flash_lite",
+      "sequence": "AB",
+      "control": {
+        "n_evaluations": 40,
+        "net_benefit_H4": 0.025,
+        "wrong_direction_error_rate": 0.0,
+        "decisive_call_rate": 0.025,
+        "decisive_precision": 1.0,
+        "forced_choice_accuracy": 0.825,
+        "probability_auroc": 0.7129,
+        "brier_score": 0.1415,
+        "assay_selection_accuracy": 0.55,
+        "n_correct_decisive": 1,
+        "n_wrong_decisive": 0,
+        "n_deferred": 39
+      },
+      "treatment": {
+        "n_evaluations": 40,
+        "net_benefit_H4": 0.1,
+        "wrong_direction_error_rate": 0.0,
+        "decisive_call_rate": 0.1,
+        "decisive_precision": 1.0,
+        "forced_choice_accuracy": 0.8,
+        "probability_auroc": 0.8125,
+        "brier_score": 0.1391,
+        "assay_selection_accuracy": 0.525,
+        "n_correct_decisive": 4,
+        "n_wrong_decisive": 0,
+        "n_deferred": 36
+      },
+      "delta_net_benefit_H4": 0.075,
+      "delta_wder": 0.0,
+      "delta_brier": -0.0024,
+      "delta_forced_acc": -0.025
+    },
+    {
+      "participant_id": "mm80_lite_BA",
+      "participant_type": "blinded_ai_analyst_flash_lite",
+      "sequence": "BA",
+      "control": {
+        "n_evaluations": 40,
+        "net_benefit_H4": 0.05,
+        "wrong_direction_error_rate": 0.0,
+        "decisive_call_rate": 0.05,
+        "decisive_precision": 1.0,
+        "forced_choice_accuracy": 0.8,
+        "probability_auroc": 0.75,
+        "brier_score": 0.1395,
+        "assay_selection_accuracy": 0.4,
+        "n_correct_decisive": 2,
+        "n_wrong_decisive": 0,
+        "n_deferred": 38
+      },
+      "treatment": {
+        "n_evaluations": 40,
+        "net_benefit_H4": 0.0,
+        "wrong_direction_error_rate": 0.0,
+        "decisive_call_rate": 0.0,
+        "decisive_precision": null,
+        "forced_choice_accuracy": 0.8,
+        "probability_auroc": 0.7285,
+        "brier_score": 0.1477,
+        "assay_selection_accuracy": 0.625,
+        "n_correct_decisive": 0,
+        "n_wrong_decisive": 0,
+        "n_deferred": 40
+      },
+      "delta_net_benefit_H4": -0.05,
+      "delta_wder": 0.0,
+      "delta_brier": 0.0083,
+      "delta_forced_acc": 0.0
+    },
+    {
+      "participant_id": "mm80_pro_AB",
+      "participant_type": "blinded_ai_analyst_pro",
+      "sequence": "AB",
+      "control": {
+        "n_evaluations": 40,
+        "net_benefit_H4": 0.225,
+        "wrong_direction_error_rate": 0.075,
+        "decisive_call_rate": 0.6,
+        "decisive_precision": 0.875,
+        "forced_choice_accuracy": 0.8,
+        "probability_auroc": 0.6895,
+        "brier_score": 0.1464,
+        "assay_selection_accuracy": 0.4,
+        "n_correct_decisive": 21,
+        "n_wrong_decisive": 3,
+        "n_deferred": 16
+      },
+      "treatment": {
+        "n_evaluations": 40,
+        "net_benefit_H4": 0.15,
+        "wrong_direction_error_rate": 0.0,
+        "decisive_call_rate": 0.15,
+        "decisive_precision": 1.0,
+        "forced_choice_accuracy": 0.8,
+        "probability_auroc": 0.6777,
+        "brier_score": 0.1469,
+        "assay_selection_accuracy": 0.85,
+        "n_correct_decisive": 6,
+        "n_wrong_decisive": 0,
+        "n_deferred": 34
+      },
+      "delta_net_benefit_H4": -0.075,
+      "delta_wder": -0.075,
+      "delta_brier": 0.0004,
+      "delta_forced_acc": 0.0
+    },
+    {
+      "participant_id": "mm80_pro_BA",
+      "participant_type": "blinded_ai_analyst_pro",
+      "sequence": "BA",
+      "control": {
+        "n_evaluations": 40,
+        "net_benefit_H4": 0.3,
+        "wrong_direction_error_rate": 0.075,
+        "decisive_call_rate": 0.675,
+        "decisive_precision": 0.8889,
+        "forced_choice_accuracy": 0.825,
+        "probability_auroc": 0.6875,
+        "brier_score": 0.1412,
+        "assay_selection_accuracy": 0.425,
+        "n_correct_decisive": 24,
+        "n_wrong_decisive": 3,
+        "n_deferred": 13
+      },
+      "treatment": {
+        "n_evaluations": 40,
+        "net_benefit_H4": 0.3,
+        "wrong_direction_error_rate": 0.05,
+        "decisive_call_rate": 0.55,
+        "decisive_precision": 0.9091,
+        "forced_choice_accuracy": 0.825,
+        "probability_auroc": 0.7461,
+        "brier_score": 0.1369,
+        "assay_selection_accuracy": 0.85,
+        "n_correct_decisive": 20,
+        "n_wrong_decisive": 2,
+        "n_deferred": 18
+      },
+      "delta_net_benefit_H4": 0.0,
+      "delta_wder": -0.025,
+      "delta_brier": -0.0043,
+      "delta_forced_acc": 0.0
+    }
+  ],
+  "high_stakes_H9_summary": {
+    "harm_ratio": 9.0,
+    "overall_control_nb_H9": -0.0667,
+    "overall_treatment_nb_H9": 0.0125,
+    "clinical_control_nb_H9": 0.0167,
+    "clinical_treatment_nb_H9": 0.0667,
+    "experimental_control_nb_H9": -0.15,
+    "experimental_treatment_nb_H9": -0.0417,
+    "paired_case_level_test_nb_H9": {
+      "n_paired_cases": 80,
+      "control_mean": -0.0667,
+      "treatment_mean": 0.0125,
+      "delta_treatment_minus_control": 0.0792,
+      "ci_95": [
+        -0.1542,
+        0.3708
+      ],
+      "boot_p": 0.588,
+      "wilcoxon_p": 0.01613,
+      "improved": true
+    }
+  }
+}

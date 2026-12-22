@@ -154,10 +154,15 @@ def run_automated_verification(
         )
         sel10 = pred.selective_calibrators["alpha_0.10"]
         sel_eval = sel10.evaluate(c401["y_dir"].values, c401["ship_full"].values)
+        # verify zero-parameter v3.2 site-vs-prior conflict guard improves high-stakes precision
+        from signfold.conformal import DEFAULT_CALIBRATION_GOF_BASE_RATE
+        m_v32 = (c401["ship_full"].values <= sel10.tau_lof) & (c401["ship_wg"].values <= DEFAULT_CALIBRATION_GOF_BASE_RATE)
+        v32_lof_ppv = float((c401["y_dir"].values[m_v32] == 0).mean()) if m_v32.any() else 0.0
         ok_401 = (
             abs(auc_sf - 0.7082) < 0.002
             and abs(eq_sf["val_new"] - 0.7087) < 0.002
             and sel_eval["lof_precision_called"] >= 0.90
+            and v32_lof_ppv >= sel_eval["lof_precision_called"]
             and sel_eval["n_called_gof"] == 0
         )
         record(
@@ -170,6 +175,8 @@ def run_automated_verification(
                 "equal_gene_auroc": eq_sf["val_new"],
                 "equal_gene_jennie": eq_sf["val_ref"],
                 "selective_lof_ppv_alpha10": sel_eval["lof_precision_called"],
+                "v32_conflict_guarded_lof_ppv": round(v32_lof_ppv, 4),
+                "v32_conflict_guarded_calls": int(m_v32.sum()),
                 "selective_lof_calls": sel_eval["n_called_lof"],
                 "false_confident_gof_calls": sel_eval["n_called_gof"],
             },
@@ -205,21 +212,29 @@ def run_automated_verification(
     else:
         record("recompute_1193_fresh_uniprot_mutagenesis", False, {"error": f"missing {up_p}"})
 
-    # 4. verify blinded study cryptographic commitments (v1.0 pilot 1 & v2.0 pilot 2 / live web app)
+    # 4. verify blinded study cryptographic commitments (v1.0 pilot 1, v2.0 pilot 2 / live web app, v2.1 multi-model 80)
     blinded_live = repo / "docs" / "blinded_study" / "study_cases_blinded.json"
     key_v1 = repo / "results" / "v5_novelty_utility" / "study_answer_key_sealed.json"
     pkt_v1 = repo / "results" / "v5_novelty_utility" / "study_cases_blinded.json"
     key_v2 = repo / "results" / "v5_novelty_utility" / "pilot2_answer_key_sealed.json"
+    key_mm = repo / "results" / "v5_novelty_utility" / "multimodel80_answer_key_sealed.json"
+    pkt_mm = repo / "results" / "v5_novelty_utility" / "multimodel80_cases_blinded.json"
     if blinded_live.exists() and key_v1.exists() and key_v2.exists():
         b_txt = blinded_live.read_text()
         b_obj = json.loads(b_txt)
         k2_sha = hashlib.sha256(key_v2.read_text().encode("utf-8")).hexdigest()
         k1_sha = hashlib.sha256(key_v1.read_text().encode("utf-8")).hexdigest()
         v1_obj = json.loads(pkt_v1.read_text()) if pkt_v1.exists() else {}
+        mm_ok = True
+        if key_mm.exists() and pkt_mm.exists():
+            kmm_sha = hashlib.sha256(key_mm.read_text().encode("utf-8")).hexdigest()
+            mm_obj = json.loads(pkt_mm.read_text())
+            mm_ok = mm_obj.get("answer_key_sha256_commitment") == kmm_sha
         has_leak = ("y_true_gof" in b_txt) or ("true_mechanism" in b_txt) or ("expected_first_assay" in b_txt)
         ok_b = (
             b_obj.get("answer_key_sha256_commitment") == k2_sha
             and v1_obj.get("answer_key_sha256_commitment") == k1_sha
+            and mm_ok
             and (not has_leak)
             and b_obj.get("n_cases") == 40
         )
@@ -231,6 +246,7 @@ def run_automated_verification(
                 "n_cases": b_obj.get("n_cases"),
                 "pilot1_v1_sha256_match": v1_obj.get("answer_key_sha256_commitment") == k1_sha,
                 "pilot2_v2_live_sha256_match": b_obj.get("answer_key_sha256_commitment") == k2_sha,
+                "multimodel80_v21_sha256_match": mm_ok,
                 "zero_ground_truth_in_client_bundle": not has_leak,
             },
         )

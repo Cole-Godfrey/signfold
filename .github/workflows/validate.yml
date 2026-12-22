@@ -27,8 +27,5 @@ jobs:
           uv venv .venv --python 3.12
           uv pip install --python .venv/bin/python -e ".[dev]"
 
-      - name: run unit, se(3)-invariance, conformal, selective-risk, and checkpoint tests
-        run: .venv/bin/pytest -v tests/test_signfold.py
-
-      - name: run automated end-to-end reproducibility verification
-        run: .venv/bin/signfold verify --strict
+      - name: run automated end-to-end reproducibility pipeline
+        run: .venv/bin/python scripts/reproduce_all.py

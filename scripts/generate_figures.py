@@ -17,6 +17,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -28,6 +30,7 @@ NOVELTY_AUDIT = ROOT / "results" / "v5_novelty_utility" / "novelty_and_added_val
 UTILITY_AUDIT = ROOT / "results" / "v5_novelty_utility" / "decision_utility_evaluation.json"
 PILOT1_RES = ROOT / "results" / "v5_novelty_utility" / "blinded_pilot_unblinded_results.json"
 PILOT2_RES = ROOT / "results" / "v5_novelty_utility" / "blinded_pilot2_unblinded_results.json"
+MM80_RES = ROOT / "results" / "v5_novelty_utility" / "mm80_unblinded_results.json"
 FIG = ROOT / "results" / "figures"
 FIG.mkdir(parents=True, exist_ok=True)
 
@@ -530,9 +533,9 @@ def plot_fig5_novelty_and_orthogonal_value(nov: dict) -> None:
     plt.close()
 
 
-def plot_fig6_decision_utility_and_blinded_study(ut: dict, p1: dict, p2: dict) -> None:
-    """fig 6: clinical decision curves, wet-lab assays saved, and blinded crossover pilots 1 & 2."""
-    fig, axes = plt.subplots(1, 3, figsize=(17.2, 5.4))
+def plot_fig6_decision_utility_and_blinded_study(ut: dict, p1: dict, p2: dict, mm80: dict | None = None) -> None:
+    """fig 6: clinical decision curves, wet-lab assays saved, and blinded crossover studies."""
+    fig, axes = plt.subplots(1, 3, figsize=(17.6, 5.5))
 
     # panel a: clinical decision curve net benefit at harm ratios H=2:1, 4:1, 9:1 on 401 unseen genes
     ax = axes[0]
@@ -542,7 +545,7 @@ def plot_fig6_decision_utility_and_blinded_study(ut: dict, p1: dict, p2: dict) -
     x = np.arange(len(hs))
     strats = [
         ("SignFold v3.1 Sel (a=0.10)", d401["signfold_v31_selective_alpha10"], "#0ea5e9", "o-"),
-        ("SignFold v3.1 Sel (a=0.05)", d401["signfold_v31_selective_alpha05"], "#0284c7", "s--"),
+        ("SignFold v3.2 Conflict-Guard", d401["signfold_v32_conflict_guarded_alpha10"], "#10b981", "s-"),
         ("Actual JENNIE (0.1/0.9)", d401["actual_jennie_p10_p90"], "#ef4444", "^-"),
         ("Official LoGoFunc (153g)", d153["official_logofunc_p10_p90"], "#f59e0b", "D-"),
         ("Treat-All-LOF", d401["treat_all_as_LOF"], "#64748b", "x:"),
@@ -593,52 +596,82 @@ def plot_fig6_decision_utility_and_blinded_study(ut: dict, p1: dict, p2: dict) -
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.09), ncol=1, frameon=False, fontsize=7.6)
     ax.grid(axis="x", alpha=0.25)
 
-    # panel c: blinded crossover ai-analyst proxy pilots (Pilot 1 50:50 shift vs Pilot 2 v3.2 Bayes LR + conflict guard)
+    # panel c: blinded crossover ai-analyst studies (Pilot 1 50:50 regression, Pilot 2 v3.2 fix, and MultiModel-80 480 decisions)
     ax = axes[2]
-    groups = [
-        "Pilot 1 (v3.1)\n50:50 Shift\nClin NB",
-        "Pilot 1 (v3.1)\n50:50 Shift\nExp NB",
-        "Pilot 2 (v3.2)\n20% Real\nClin NB",
-        "Pilot 2 (v3.2)\n20% Real\nOverall NB",
-        "Pilot 2 (v3.2)\nAssay Acc\n(p=0.0005)",
-    ]
-    ctrl_vals = [
-        p1["by_domain"]["clinical_unseen_gene"]["control"]["net_benefit_H4"],
-        p1["by_domain"]["experimental_mutagenesis_unseen_gene"]["control"]["net_benefit_H4"],
-        p2["by_domain"]["clinical_unseen_gene"]["control"]["net_benefit_H4"],
-        p2["overall_control"]["net_benefit_H4"],
-        p2["overall_control"]["assay_selection_accuracy"],
-    ]
-    trt_vals = [
-        p1["by_domain"]["clinical_unseen_gene"]["treatment"]["net_benefit_H4"],
-        p1["by_domain"]["experimental_mutagenesis_unseen_gene"]["treatment"]["net_benefit_H4"],
-        p2["by_domain"]["clinical_unseen_gene"]["treatment"]["net_benefit_H4"],
-        p2["overall_treatment"]["net_benefit_H4"],
-        p2["overall_treatment"]["assay_selection_accuracy"],
-    ]
+    if mm80 is not None:
+        groups = [
+            "Pilot 1 (v3.1)\n50:50 Shift\nClin NB H4",
+            "Pilot 2 (v3.2)\n40g Real\nClin NB H4",
+            "MM80 (3 Mod)\n80g High-Risk\nNB H9",
+            "MM80 (3 Mod)\nWDER %\n(p=0.007*)",
+            "MM80 (3 Mod)\nAssay Acc\n(p=0.0005*)",
+        ]
+        ctrl_vals = [
+            p1["by_domain"]["clinical_unseen_gene"]["control"]["net_benefit_H4"],
+            p2["by_domain"]["clinical_unseen_gene"]["control"]["net_benefit_H4"],
+            mm80["high_stakes_H9_summary"]["overall_control_nb_H9"],
+            mm80["overall_control"]["wrong_direction_error_rate"],
+            mm80["overall_control"]["assay_selection_accuracy"],
+        ]
+        trt_vals = [
+            p1["by_domain"]["clinical_unseen_gene"]["treatment"]["net_benefit_H4"],
+            p2["by_domain"]["clinical_unseen_gene"]["treatment"]["net_benefit_H4"],
+            mm80["high_stakes_H9_summary"]["overall_treatment_nb_H9"],
+            mm80["overall_treatment"]["wrong_direction_error_rate"],
+            mm80["overall_treatment"]["assay_selection_accuracy"],
+        ]
+        pct_cols = {3, 4}
+        t_colors = ["#ef4444", "#0ea5e9", "#0ea5e9", "#10b981", "#10b981"]
+        title_c = "c. blinded ai-analyst crossover studies (800 decisions)"
+    else:
+        groups = [
+            "Pilot 1 (v3.1)\n50:50 Shift\nClin NB",
+            "Pilot 1 (v3.1)\n50:50 Shift\nExp NB",
+            "Pilot 2 (v3.2)\n20% Real\nClin NB",
+            "Pilot 2 (v3.2)\n20% Real\nOverall NB",
+            "Pilot 2 (v3.2)\nAssay Acc\n(p=0.0005)",
+        ]
+        ctrl_vals = [
+            p1["by_domain"]["clinical_unseen_gene"]["control"]["net_benefit_H4"],
+            p1["by_domain"]["experimental_mutagenesis_unseen_gene"]["control"]["net_benefit_H4"],
+            p2["by_domain"]["clinical_unseen_gene"]["control"]["net_benefit_H4"],
+            p2["overall_control"]["net_benefit_H4"],
+            p2["overall_control"]["assay_selection_accuracy"],
+        ]
+        trt_vals = [
+            p1["by_domain"]["clinical_unseen_gene"]["treatment"]["net_benefit_H4"],
+            p1["by_domain"]["experimental_mutagenesis_unseen_gene"]["treatment"]["net_benefit_H4"],
+            p2["by_domain"]["clinical_unseen_gene"]["treatment"]["net_benefit_H4"],
+            p2["overall_treatment"]["net_benefit_H4"],
+            p2["overall_treatment"]["assay_selection_accuracy"],
+        ]
+        pct_cols = {4}
+        t_colors = ["#ef4444", "#0ea5e9", "#0ea5e9", "#0ea5e9", "#10b981"]
+        title_c = "c. blinded ai-analyst pilots (160 + 160 decisions)"
+
     xg = np.arange(len(groups))
     w = 0.34
-    b_c = ax.bar(xg - w / 2, ctrl_vals, width=w, color="#94a3b8", label="Control (LoGoFunc + JENNIE + 3D)")
-    b_t = ax.bar(xg + w / 2, trt_vals, width=w, color=["#ef4444", "#0ea5e9", "#0ea5e9", "#0ea5e9", "#10b981"])
+    b_c = ax.bar(xg - w / 2, ctrl_vals, width=w, color="#94a3b8")
+    b_t = ax.bar(xg + w / 2, trt_vals, width=w, color=t_colors)
     from matplotlib.patches import Patch
     handles = [
         Patch(facecolor="#94a3b8", label="Control (LoGoFunc + JENNIE + 3D)"),
-        Patch(facecolor="#0ea5e9", label="Treatment (+ SignFold; red = 50:50 shift regression)"),
+        Patch(facecolor="#0ea5e9", label="Treatment (+ SignFold; green = p<0.01, red = 50:50 shift)"),
     ]
     for bars in (b_c, b_t):
-        for bar in bars:
+        for bi, bar in enumerate(bars):
             hv = bar.get_height()
             va = "bottom" if hv >= 0 else "top"
             off = 0.02 if hv >= 0 else -0.02
-            ax.text(bar.get_x() + bar.get_width() / 2, hv + off, f"{hv:+.2f}" if bar.get_x() < 3.5 else f"{hv*100:.0f}%",
-                    ha="center", va=va, fontsize=7.0, fontweight="bold")
+            txt_v = f"{hv*100:.1f}%" if bi in pct_cols else f"{hv:+.2f}"
+            ax.text(bar.get_x() + bar.get_width() / 2, hv + off, txt_v, ha="center", va=va, fontsize=6.8, fontweight="bold")
     ax.axhline(0.0, color="#0f172a", lw=0.9)
     ax.set_xticks(xg)
-    ax.set_xticklabels(groups, fontsize=7.2)
-    ax.set_ylim(-0.78, 1.05)
-    ax.set_ylabel("net benefit (H=4:1) or accuracy")
-    ax.set_title("c. blinded ai-analyst pilots (160 + 160 decisions)", pad=26)
-    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 1.09), ncol=1, frameon=False, fontsize=7.2)
+    ax.set_xticklabels(groups, fontsize=7.0)
+    ax.set_ylim(-0.78, 0.98)
+    ax.set_ylabel("net benefit, error rate, or accuracy")
+    ax.set_title(title_c, pad=26)
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 1.09), ncol=1, frameon=False, fontsize=7.0)
     ax.grid(axis="y", alpha=0.25)
 
     plt.tight_layout()
@@ -668,6 +701,7 @@ def main() -> None:
             json.loads(UTILITY_AUDIT.read_text()),
             json.loads(PILOT1_RES.read_text()),
             json.loads(PILOT2_RES.read_text()),
+            json.loads(MM80_RES.read_text()) if MM80_RES.exists() else None,
         )
         n_gen += 1
     print(f"generated {n_gen} signfold v3.2 figures in {FIG}")

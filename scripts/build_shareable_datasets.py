@@ -50,13 +50,22 @@ def main() -> None:
     if civ_src.exists():
         pd.read_parquet(civ_src).to_parquet(SHARE / "civic_fresh_oncology_cc0.parquet", index=False)
 
-    # 4 & 5. 14 untouched proteingym human dms manifest & predictions (mit)
+    # 4 & 5. 14 untouched proteingym human dms manifest & predictions (mit + cc-by-4.0 logofunc matched scores)
     pg_m = ROOT / "results" / "v4_audit" / "fresh_proteingym_manifest.parquet"
     pg_p = ROOT / "results" / "v4_audit" / "v4_fresh_preds_dms.parquet"
+    lf_p = ROOT / "data" / "external_baselines" / "official_logofunc_fetched.parquet"
     if pg_m.exists():
         shutil.copy2(pg_m, SHARE / "proteingym_fresh_dms_manifest_mit.parquet")
     if pg_p.exists():
-        shutil.copy2(pg_p, SHARE / "proteingym_fresh_dms_preds_mit.parquet")
+        dms_df = pd.read_parquet(pg_p)
+        dms_df["pos"] = dms_df["pos"].astype(int)
+        if lf_p.exists() and "logofunc_dir" not in dms_df.columns:
+            lf_df = pd.read_parquet(lf_p)[["gene", "ref_aa", "pos", "alt_aa", "logofunc_dir"]].drop_duplicates(
+                subset=["gene", "ref_aa", "pos", "alt_aa"]
+            )
+            lf_df["pos"] = lf_df["pos"].astype(int)
+            dms_df = dms_df.merge(lf_df, on=["gene", "ref_aa", "pos", "alt_aa"], how="left")
+        dms_df.to_parquet(SHARE / "proteingym_fresh_dms_preds_mit.parquet", index=False)
 
     # 6. compact 401 unseen clinical prediction table for independent metric & selective-precision verification
     pm_p = ROOT / "results" / "v4_audit" / "v4_shipped_preds_premode.parquet"

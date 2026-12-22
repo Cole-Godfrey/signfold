@@ -67,8 +67,8 @@
       "bytes": 6370
     },
     "data/shareable/proteingym_fresh_dms_preds_mit.parquet": {
-      "sha256": "5d21d8401c8f802b1d57da571aae847a7252e1a3b022db8e1b3d0c163f1480bc",
-      "bytes": 2228566
+      "sha256": "97e35e4a85dcc4d2f896ae899b85a5afb74fc0327d1f7dfa097166ef4f8469f9",
+      "bytes": 2373783
     },
     "data/shareable/uniprot_fresh_mutagenesis_cc_by_4.parquet": {
       "sha256": "c211e3c3babc3ca04024161e56254c3a9a51463376a50f4d217cdf962bd6d8d6",

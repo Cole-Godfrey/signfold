@@ -1,0 +1,37 @@
+name: validate human blinded study submission
+
+on:
+  pull_request:
+    paths:
+      - "results/human_blinded_submissions/*.json"
+  workflow_dispatch:
+
+jobs:
+  evaluate-human-submissions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v4
+
+      - name: set up python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: install uv and signfold
+        uses: astral-sh/setup-uv@v5
+
+      - name: install package
+        run: |
+          uv venv .venv --python 3.12
+          uv pip install --python .venv/bin/python -e .
+
+      - name: validate and unblind submitted human researcher evaluations
+        run: |
+          if ls results/human_blinded_submissions/*.json 1>/dev/null 2>&1; then
+            .venv/bin/signfold study evaluate \
+              --submissions results/human_blinded_submissions \
+              --answer-key results/v5_novelty_utility/pilot2_answer_key_sealed.json
+          else
+            echo "no human submission files present yet."
+          fi

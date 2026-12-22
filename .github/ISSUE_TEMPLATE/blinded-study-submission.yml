@@ -1,0 +1,30 @@
+name: blinded human researcher study submission
+description: submit a completed blinded crossover evaluation JSON from the signfold web app for automated unblinding
+title: "[blinded-study] submission: <participant_id>"
+labels: ["blinded-study-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        thank you for participating in the double-blinded missense mechanism evaluation at https://cole-godfrey.github.io/signfold/blinded_study/.
+        paste the JSON exported by the study app below. an automated GitHub Action validates the protocol SHA-256 commitment and runs `signfold study evaluate`.
+  - type: dropdown
+    id: role
+    attributes:
+      label: research background
+      options:
+        - human_clinical_geneticist
+        - human_structural_biologist
+        - human_molecular_biologist
+        - human_md_phd_trainee
+        - human_other_researcher
+    validations:
+      required: true
+  - type: textarea
+    id: submission_json
+    attributes:
+      label: exported submission JSON
+      description: paste the full JSON downloaded or copied at the end of the 40-case web study.
+      render: json
+    validations:
+      required: true

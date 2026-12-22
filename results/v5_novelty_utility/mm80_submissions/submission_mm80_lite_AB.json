@@ -1,0 +1,569 @@
+{
+  "protocol_version": "2.1",
+  "answer_key_sha256_commitment": "dd773461fdf783a994d8571cb73ab71b337775fb9b538012b3625a59e7acf029",
+  "participant_id": "mm80_lite_AB",
+  "participant_type": "blinded_ai_analyst_flash_lite",
+  "sequence": "AB",
+  "responses": [
+    {
+      "case_id": "CASE-01",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.15,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-02",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.35,
+      "first_assay": "activity_gating",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-03",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.15,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-04",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.2,
+      "first_assay": "activity_gating",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-05",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.1,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-06",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.1,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-07",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.1,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-08",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.1,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-09",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.1,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-10",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.25,
+      "first_assay": "activity_gating",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-11",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.1,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-12",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.15,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-13",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.1,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-14",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.05,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-15",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.1,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-16",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.15,
+      "first_assay": "activity_gating",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-17",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.1,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-18",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.1,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-19",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.15,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-20",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.15,
+      "first_assay": "activity_gating",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-21",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.15,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-22",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.1,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-23",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.25,
+      "first_assay": "activity_gating",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-24",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.2,
+      "first_assay": "activity_gating",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-25",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.2,
+      "first_assay": "activity_gating",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-26",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.2,
+      "first_assay": "interface_binding",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-27",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.15,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-28",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.25,
+      "first_assay": "activity_gating",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-29",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.1,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-30",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.15,
+      "first_assay": "activity_gating",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-31",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.2,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-32",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.1,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-33",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.3,
+      "first_assay": "activity_gating",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-34",
+      "decision": "CALL_GOF",
+      "p_gof_estimate": 0.85,
+      "first_assay": "interface_binding",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-35",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.1,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-36",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.05,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-37",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.15,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-38",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.15,
+      "first_assay": "activity_gating",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-39",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.15,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-40",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.15,
+      "first_assay": "stability_expression",
+      "arm": "control"
+    },
+    {
+      "case_id": "CASE-41",
+      "decision": "CALL_LOF",
+      "p_gof_estimate": 0.05,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-42",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.16,
+      "first_assay": "interface_binding",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-43",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.51,
+      "first_assay": "activity_gating",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-44",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.1,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-45",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.26,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-46",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.12,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-47",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.13,
+      "first_assay": "interface_binding",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-48",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.06,
+      "first_assay": "interface_binding",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-49",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.18,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-50",
+      "decision": "CALL_LOF",
+      "p_gof_estimate": 0.06,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-51",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.14,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-52",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.11,
+      "first_assay": "interface_binding",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-53",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.2,
+      "first_assay": "interface_binding",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-54",
+      "decision": "CALL_LOF",
+      "p_gof_estimate": 0.02,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-55",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.07,
+      "first_assay": "interface_binding",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-56",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.16,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-57",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.1,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-58",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.05,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-59",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.19,
+      "first_assay": "activity_gating",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-60",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.17,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-61",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.54,
+      "first_assay": "activity_gating",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-62",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.15,
+      "first_assay": "interface_binding",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-63",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.09,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-64",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.2,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-65",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.06,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-66",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.08,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-67",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.4,
+      "first_assay": "activity_gating",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-68",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.15,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-69",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.08,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-70",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.1,
+      "first_assay": "interface_binding",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-71",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.15,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-72",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.07,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-73",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.03,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-74",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.2,
+      "first_assay": "activity_gating",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-75",
+      "decision": "CALL_LOF",
+      "p_gof_estimate": 0.07,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-76",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.15,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-77",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.14,
+      "first_assay": "interface_binding",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-78",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.24,
+      "first_assay": "activity_gating",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-79",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.05,
+      "first_assay": "stability_expression",
+      "arm": "treatment"
+    },
+    {
+      "case_id": "CASE-80",
+      "decision": "DEFER",
+      "p_gof_estimate": 0.47,
+      "first_assay": "activity_gating",
+      "arm": "treatment"
+    }
+  ]
+}
