@@ -20,16 +20,20 @@ wilcoxon tests, calibration metrics, and selective precision verification.
 
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
+import threading
+import time
 import warnings
 import zipfile
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -222,75 +226,205 @@ def download_fresh_proteingym_assays(pg_manifest: pd.DataFrame, u2seq: Dict[str,
 
 
 def download_pdbs_and_uniprot_phys(uids: List[str]) -> Tuple[Dict[str, Path], Dict[str, dict]]:
-    """download alphafold2 v6/v4 pdbs and strictly wild-type physical uniprot sites (zero ft_mutagen!)."""
+    """download alphafold2 v6/v4 pdbs (fast proteome tar + polite backoff fallback) and wild-type uniprot sites."""
     pdb_map: Dict[str, Path] = {}
+    uid_set = set(uids)
     phys_cache = FRESH / "uniprot_phys_cache"
     phys_cache.mkdir(parents=True, exist_ok=True)
 
-    def _one_pdb(u: str) -> Tuple[str, Optional[Path]]:
+    # check already cached pdbs first
+    for u in uids:
         for ver in ("v6", "v4"):
             p = PDB_DIR / f"AF-{u}-F1-model_{ver}.pdb"
             if p.exists() and p.stat().st_size > 500:
-                return u, p
-        for ver in ("v6", "v4"):
-            try:
-                r = requests.get(f"https://alphafold.ebi.ac.uk/files/AF-{u}-F1-model_{ver}.pdb", timeout=45)
-                if r.status_code == 200 and len(r.text) > 500 and "\nATOM " in r.text:
-                    out = PDB_DIR / f"AF-{u}-F1-model_{ver}.pdb"
-                    out.write_text(r.text)
-                    return u, out
-            except Exception:
-                pass
-        return u, None
-
-    print(f"  downloading alphafold2 pdbs for {len(uids)} fresh proteins...", flush=True)
-    with ThreadPoolExecutor(max_workers=16) as ex:
-        for u, p in tqdm(ex.map(_one_pdb, uids), total=len(uids), desc="AF2 PDBs"):
-            if p is not None:
                 pdb_map[u] = p
+                break
+
+    # fast bulk fetch from official ebi human alphafold proteome archive (zero 429 rate limits!)
+    missing_uids = uid_set - set(pdb_map.keys())
+    if len(missing_uids) > 100:
+        for ver in ("v6", "v4"):
+            tar_url = f"https://ftp.ebi.ac.uk/pub/databases/alphafold/latest/UP000005640_9606_HUMAN_{ver}.tar"
+            print(f"  checking official ebi human proteome archive ({ver}) for {len(missing_uids)} fresh pdbs...", flush=True)
+            try:
+                head_r = requests.head(tar_url, timeout=20)
+                if head_r.status_code != 200:
+                    continue
+                tar_p = FRESH / f"human_af2_{ver}.tar"
+                subprocess.run(["curl", "-sSL", "-o", str(tar_p), tar_url], check=True)
+                n_ext = 0
+                with tarfile.open(tar_p, "r") as tf:
+                    for m in tf:
+                        bn = os.path.basename(m.name)
+                        if not bn.endswith(".pdb.gz") or "-F1-model_" not in bn:
+                            continue
+                        parts = bn.split("-")
+                        if len(parts) < 3:
+                            continue
+                        u = parts[1]
+                        if u in missing_uids:
+                            fobj = tf.extractfile(m)
+                            if fobj is not None:
+                                raw_pdb = gzip.decompress(fobj.read())
+                                out_p = PDB_DIR / bn[:-3]
+                                out_p.write_bytes(raw_pdb)
+                                pdb_map[u] = out_p
+                                n_ext += 1
+                tar_p.unlink(missing_ok=True)
+                print(f"  extracted {n_ext} fresh human af2 {ver} pdbs directly from proteome archive!", flush=True)
+                break
+            except Exception as exc:
+                print(f"  proteome archive {ver} skipped ({exc}); using polite rest fallback", flush=True)
+
+    # polite pooled rest fallback with persistent session + exponential backoff on 429/5xx
+    still_missing = sorted(uid_set - set(pdb_map.keys()))
+    if still_missing:
+        print(f"  fetching {len(still_missing)} remaining alphafold2 pdbs with polite backoff...", flush=True)
+        tls = threading.local()
+
+        def _get_sess() -> requests.Session:
+            if not hasattr(tls, "s"):
+                s = requests.Session()
+                s.headers.update({"User-Agent": "SignFoldV4/0.4 (academic-research)"})
+                tls.s = s
+            return tls.s
+
+        def _one_pdb(u: str) -> Tuple[str, Optional[Path]]:
+            sess = _get_sess()
+            for ver in ("v6", "v4"):
+                url = f"https://alphafold.ebi.ac.uk/files/AF-{u}-F1-model_{ver}.pdb"
+                for attempt in range(6):
+                    try:
+                        r = sess.get(url, timeout=45)
+                        if r.status_code == 200 and len(r.text) > 500 and "\nATOM " in r.text:
+                            out = PDB_DIR / f"AF-{u}-F1-model_{ver}.pdb"
+                            out.write_text(r.text)
+                            return u, out
+                        if r.status_code == 404:
+                            break
+                        if r.status_code == 429 or r.status_code >= 500:
+                            time.sleep(min(20.0, 1.2 * (2 ** attempt)))
+                            continue
+                        break
+                    except Exception:
+                        time.sleep(min(10.0, 1.2 * (attempt + 1)))
+            return u, None
+
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            for u, p in tqdm(ex.map(_one_pdb, still_missing), total=len(still_missing), desc="AF2 PDBs fallback"):
+                if p is not None:
+                    pdb_map[u] = p
+
     print(f"  resolved alphafold2 pdbs for {len(pdb_map)}/{len(uids)} fresh proteins", flush=True)
 
-    print(f"  fetching strictly wild-type physical uniprot sites (zero ft_mutagen/disease)...", flush=True)
+    # fetch strictly wild-type physical uniprot sites in fast batches of 40 accessions (zero ft_mutagen/disease!)
+    print("  fetching strictly wild-type physical uniprot sites in batches (zero ft_mutagen/disease)...", flush=True)
     phys_map: Dict[str, dict] = {}
-    with ThreadPoolExecutor(max_workers=12) as ex:
-        futs = {ex.submit(fetch_uniprot_physical_sites, u, phys_cache): u for u in pdb_map}
-        for f in tqdm(as_completed(futs), total=len(futs), desc="UniProt phys"):
-            u = futs[f]
+    need_up = []
+    for u in sorted(pdb_map.keys()):
+        cf = phys_cache / f"uniprot_phys_{u}.json"
+        if cf.exists():
+            phys_map[u] = json.loads(cf.read_text())
+        else:
+            need_up.append(u)
+
+    if need_up:
+        fields = (
+            "accession,ft_act_site,ft_binding,ft_disulfid,ft_transmem,ft_intramem,ft_topo_dom,"
+            "ft_mod_res,ft_domain,ft_region,ft_coiled,ft_dna_bind,ft_zn_fing,"
+            "ft_signal,ft_propep,ft_lipid,ft_carbohyd,ft_motif"
+        )
+
+        def _fetch_phys_batch(batch: List[str]) -> Dict[str, dict]:
+            out_b: Dict[str, dict] = {}
+            q = " OR ".join(f"accession:{u}" for u in batch)
             try:
-                phys_map[u] = f.result()
+                r = requests.get(
+                    "https://rest.uniprot.org/uniprotkb/search",
+                    params={"query": q, "format": "json", "fields": fields, "size": len(batch) + 5},
+                    timeout=60,
+                )
+                if r.status_code == 200:
+                    for entry in r.json().get("results", []):
+                        acc = entry.get("primaryAccession", "")
+                        pf: Dict[str, List[List[int]]] = {}
+                        t_ext, t_cyt = [], []
+                        for ft in entry.get("features", []):
+                            ft_t = ft.get("type", "")
+                            loc = ft.get("location", {})
+                            sv, ev = loc.get("start", {}).get("value"), loc.get("end", {}).get("value")
+                            if sv is None or ev is None:
+                                continue
+                            si, ei = int(sv), int(ev)
+                            if ft_t == "Topological domain":
+                                desc = str(ft.get("description", "")).lower()
+                                if "extracellular" in desc or "lumenal" in desc:
+                                    t_ext.append([si, ei])
+                                elif "cytoplasmic" in desc:
+                                    t_cyt.append([si, ei])
+                            else:
+                                pf.setdefault(ft_t, []).append([si, ei])
+                        if t_ext:
+                            pf["Topo_Extracellular"] = t_ext
+                        if t_cyt:
+                            pf["Topo_Cytoplasmic"] = t_cyt
+                        if acc:
+                            out_b[acc] = pf
             except Exception:
-                phys_map[u] = {}
+                pass
+            for u in batch:
+                pf = out_b.get(u, {})
+                (phys_cache / f"uniprot_phys_{u}.json").write_text(json.dumps(pf))
+                out_b[u] = pf
+            return out_b
+
+        batches = [need_up[i:i + 40] for i in range(0, len(need_up), 40)]
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            for f in tqdm(as_completed([ex.submit(_fetch_phys_batch, b) for b in batches]), total=len(batches), desc="UniProt phys"):
+                phys_map.update(f.result())
+
     return pdb_map, phys_map
 
 
 # =============================================================================
 # 2. EXTRACT ALL 6 SIGNFOLD V3 MODALITIES ON ALL FRESH PROTEINS
 # =============================================================================
-def extract_3d_and_uniprot(uids: List[str], pdb_map: Dict[str, Path], phys_map: Dict[str, dict]) -> None:
-    print("\n[FRESH MODALITY 1/6] extracting 3d biophysics, gnm dynamics & wild-type uniprot 3d distances...", flush=True)
-    norm_keys = [
-        "plddt", "plddt_grad", "rsa", "rsa_shell8_mean", "cn8", "cn12", "cn8_long",
-        "hse_ratio", "dir_occlusion", "depth_to_surface", "dist_centroid_norm", "pocket_concavity",
-        "gnm_msf_slow", "gnm_hinge_strain", "gnm_prs_eff", "gnm_prs_sens",
-        "graph_clustering", "graph_closeness", "graph_betweenness", "graph_pagerank", "graph_long_range_ratio",
-    ]
-    todo = [u for u in uids if u in pdb_map and not (PROT_3D / f"{u}.npz").exists()]
+_NORM_3D_KEYS = [
+    "plddt", "plddt_grad", "rsa", "rsa_shell8_mean", "cn8", "cn12", "cn8_long",
+    "hse_ratio", "dir_occlusion", "depth_to_surface", "dist_centroid_norm", "pocket_concavity",
+    "gnm_msf_slow", "gnm_hinge_strain", "gnm_prs_eff", "gnm_prs_sens",
+    "graph_clustering", "graph_closeness", "graph_betweenness", "graph_pagerank", "graph_long_range_ratio",
+]
 
-    def _one(u: str) -> None:
-        d3d = extract_protein_3d_features(pdb_map[u])
-        for k in norm_keys:
+
+def _extract_3d_worker(args: Tuple[str, str, dict, str]) -> Optional[str]:
+    u, pdb_str, phys_d, out_str = args
+    try:
+        d3d = extract_protein_3d_features(Path(pdb_str))
+        for k in _NORM_3D_KEYS:
             z, pct = within_protein_normalize(d3d[k])
             d3d[f"{k}_z"] = z
             d3d[f"{k}_pct"] = pct
-        up_s, up_p = _compute_uniprot_3d_site_features(d3d["resnums"], d3d["CA"], phys_map.get(u, {}))
+        up_s, up_p = _compute_uniprot_3d_site_features(d3d["resnums"], d3d["CA"], phys_d)
         d3d.update(up_s)
         for k, v in up_p.items():
             d3d[k] = np.array([v], dtype=np.float32)
-        np.savez_compressed(PROT_3D / f"{u}.npz", **d3d)
+        np.savez_compressed(out_str, **d3d)
+        return None
+    except Exception as exc:
+        return f"{u}: {exc}"
 
+
+def extract_3d_and_uniprot(uids: List[str], pdb_map: Dict[str, Path], phys_map: Dict[str, dict]) -> None:
+    print("\n[FRESH MODALITY 1/6] extracting 3d biophysics, gnm dynamics & wild-type uniprot 3d distances...", flush=True)
+    todo = [u for u in uids if u in pdb_map and not (PROT_3D / f"{u}.npz").exists()]
     if todo:
-        with ThreadPoolExecutor(max_workers=8) as ex:
-            list(tqdm(ex.map(_one, todo), total=len(todo), desc="3D+GNM+UP"))
+        jobs = [(u, str(pdb_map[u]), phys_map.get(u, {}), str(PROT_3D / f"{u}.npz")) for u in todo]
+        n_workers = max(1, min(os.cpu_count() or 8, 12))
+        with ProcessPoolExecutor(max_workers=n_workers) as ex:
+            errs = [e for e in tqdm(ex.map(_extract_3d_worker, jobs), total=len(jobs), desc="3D+GNM+UP") if e]
+        if errs:
+            print(f"  warn: {len(errs)} 3d extractions failed (first: {errs[0]})", flush=True)
 
 
 @torch.inference_mode()
@@ -638,12 +772,14 @@ def score_actual_jennie_fresh(
     device: torch.device,
 ) -> pd.DataFrame:
     """score fresh variants with official published actual jennie (glof_clf.pkl)."""
-    if cache_p.exists():
-        print("\n[FRESH MODALITY 6/6] loaded cached actual jennie scores.", flush=True)
-        return pd.read_parquet(cache_p)
-
     uniq = variants_df[["uniprot_id", "ref_aa", "pos", "alt_aa"]].drop_duplicates().reset_index(drop=True)
     uniq = uniq[uniq["uniprot_id"].isin(u2seq)].reset_index(drop=True)
+    if cache_p.exists():
+        cached = pd.read_parquet(cache_p)
+        if len(cached) >= len(uniq):
+            print(f"\n[FRESH MODALITY 6/6] loaded cached actual jennie scores ({len(cached):,} variants).", flush=True)
+            return cached
+        print(f"  cached jennie has {len(cached)} < {len(uniq)} variants; rescoring full fresh set...", flush=True)
     print(f"\n[FRESH MODALITY 6/6] scoring {len(uniq):,} unique fresh variants with ACTUAL JENNIE (glof_clf.pkl)...", flush=True)
 
     from transformers import AutoModel, AutoTokenizer
@@ -868,8 +1004,17 @@ def score_cohort_from_extracted_modalities(
                     prot_feat[k] = float(dp[k][0])
 
         hm, hs = emb_map.get(uid, (zero, zero))
-        d3_site_keys = [k for k in d3.files if k not in ("resnums", "CA", "CB") and not k.startswith("prot_") and d3[k].ndim == 1 and len(d3[k]) == len(resnums)]
-        dp_site_keys = [k for k in dp.files if not k.startswith("prot_") and dp[k].ndim == 1 and len(dp[k]) == len(resnums)] if dp is not None else []
+        d3_site_keys = [
+            k for k in d3.files
+            if k not in ("resnums", "CA", "CB") and not k.startswith("prot_")
+            and d3[k].ndim == 1 and len(d3[k]) == len(resnums)
+            and np.issubdtype(d3[k].dtype, np.number)
+        ]
+        dp_site_keys = [
+            k for k in dp.files
+            if not k.startswith("prot_") and dp[k].ndim == 1 and len(dp[k]) == len(resnums)
+            and np.issubdtype(dp[k].dtype, np.number)
+        ] if dp is not None else []
 
         for r in grp.itertuples(index=False):
             rd = r._asdict()
