@@ -1,0 +1,5153 @@
+{
+  "shipped_version": "3.1",
+  "artifact_dir": "/content/project/artifacts/models",
+  "unseen_401_all": {
+    "n_variants": 1475,
+    "n_gof": 218,
+    "n_genes": 401,
+    "scores": {
+      "Actual_JENNIE": {
+        "auroc": 0.6582,
+        "auprc": 0.24,
+        "eq_gene_auroc": 0.5763,
+        "eq_gene_auprc": 0.1954
+      },
+      "ProteinMPNN_ctx_LLR": {
+        "auroc": 0.546,
+        "auprc": 0.1601,
+        "eq_gene_auroc": 0.5835,
+        "eq_gene_auprc": 0.1538
+      },
+      "ThermoMPNN_neg_ddG": {
+        "auroc": 0.5255,
+        "auprc": 0.1639,
+        "eq_gene_auroc": 0.5551,
+        "eq_gene_auprc": 0.1467
+      },
+      "SaProt_LLR": {
+        "auroc": 0.5141,
+        "auprc": 0.1698,
+        "eq_gene_auroc": 0.5685,
+        "eq_gene_auprc": 0.2023
+      },
+      "ESM2_LLR": {
+        "auroc": 0.5767,
+        "auprc": 0.1861,
+        "eq_gene_auroc": 0.629,
+        "eq_gene_auprc": 0.2007
+      },
+      "AF2_neg_pLDDT": {
+        "auroc": 0.5829,
+        "auprc": 0.1802,
+        "eq_gene_auroc": 0.5997,
+        "eq_gene_auprc": 0.1712
+      },
+      "CV5_SignFold_WithinGene": {
+        "auroc": 0.6872,
+        "auprc": 0.3109,
+        "eq_gene_auroc": 0.6367,
+        "eq_gene_auprc": 0.2186
+      },
+      "CV5_SignFold_Site": {
+        "auroc": 0.7156,
+        "auprc": 0.4477,
+        "eq_gene_auroc": 0.6557,
+        "eq_gene_auprc": 0.2434
+      },
+      "CV5_SignFold_Full_NoGnomAD": {
+        "auroc": 0.705,
+        "auprc": 0.3808,
+        "eq_gene_auroc": 0.6795,
+        "eq_gene_auprc": 0.2523
+      },
+      "CV5_SignFold_Full": {
+        "auroc": 0.7133,
+        "auprc": 0.4573,
+        "eq_gene_auroc": 0.6964,
+        "eq_gene_auprc": 0.2933
+      },
+      "Shipped_SignFold_WithinGene": {
+        "auroc": 0.6817,
+        "auprc": 0.3097,
+        "eq_gene_auroc": 0.6374,
+        "eq_gene_auprc": 0.2128
+      },
+      "Shipped_SignFold_Site": {
+        "auroc": 0.7127,
+        "auprc": 0.4429,
+        "eq_gene_auroc": 0.6595,
+        "eq_gene_auprc": 0.2495
+      },
+      "Shipped_SignFold_Full_NoGnomAD": {
+        "auroc": 0.7021,
+        "auprc": 0.3829,
+        "eq_gene_auroc": 0.6801,
+        "eq_gene_auprc": 0.2598
+      },
+      "Shipped_SignFold_Full": {
+        "auroc": 0.7082,
+        "auprc": 0.4267,
+        "eq_gene_auroc": 0.7087,
+        "eq_gene_auprc": 0.2906
+      },
+      "AlphaMissense": {
+        "auroc": 0.5723,
+        "auprc": 0.1603,
+        "eq_gene_auroc": 0.4732,
+        "eq_gene_auprc": 0.1181
+      }
+    },
+    "shipped_vs_cv5": {
+      "WithinGene": {
+        "shipped_auroc": 0.6817,
+        "cv5_auroc": 0.6872,
+        "delta_auroc": -0.0055,
+        "shipped_eq_auroc": 0.6374,
+        "cv5_eq_auroc": 0.6367,
+        "delta_eq_auroc": 0.0007,
+        "shipped_auprc": 0.3097,
+        "cv5_auprc": 0.3109,
+        "pearson_r": 0.9914,
+        "mean_abs_diff": 0.0057,
+        "max_abs_diff": 0.032
+      },
+      "Site": {
+        "shipped_auroc": 0.7127,
+        "cv5_auroc": 0.7156,
+        "delta_auroc": -0.0029,
+        "shipped_eq_auroc": 0.6595,
+        "cv5_eq_auroc": 0.6557,
+        "delta_eq_auroc": 0.0038,
+        "shipped_auprc": 0.4429,
+        "cv5_auprc": 0.4477,
+        "pearson_r": 0.9926,
+        "mean_abs_diff": 0.0061,
+        "max_abs_diff": 0.0367
+      },
+      "Full_NoGnomAD": {
+        "shipped_auroc": 0.7021,
+        "cv5_auroc": 0.705,
+        "delta_auroc": -0.0029,
+        "shipped_eq_auroc": 0.6801,
+        "cv5_eq_auroc": 0.6795,
+        "delta_eq_auroc": 0.0006,
+        "shipped_auprc": 0.3829,
+        "cv5_auprc": 0.3808,
+        "pearson_r": 0.9971,
+        "mean_abs_diff": 0.0107,
+        "max_abs_diff": 0.0657
+      },
+      "Full": {
+        "shipped_auroc": 0.7082,
+        "cv5_auroc": 0.7133,
+        "delta_auroc": -0.0051,
+        "shipped_eq_auroc": 0.7087,
+        "cv5_eq_auroc": 0.6964,
+        "delta_eq_auroc": 0.0123,
+        "shipped_auprc": 0.4267,
+        "cv5_auprc": 0.4573,
+        "pearson_r": 0.9953,
+        "mean_abs_diff": 0.0118,
+        "max_abs_diff": 0.0882
+      }
+    },
+    "gene_cluster_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "auc_new": 0.7082,
+        "auc_ref": 0.7133,
+        "delta": -0.0052,
+        "ci_low": -0.0277,
+        "ci_high": 0.012,
+        "p_value": 0.78667,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "auc_new": 0.7082,
+        "auc_ref": 0.6582,
+        "delta": 0.05,
+        "ci_low": -0.0292,
+        "ci_high": 0.1343,
+        "p_value": 0.246,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "auc_new": 0.7082,
+        "auc_ref": 0.546,
+        "delta": 0.1622,
+        "ci_low": -0.0057,
+        "ci_high": 0.3187,
+        "p_value": 0.06,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "auc_new": 0.7082,
+        "auc_ref": 0.5141,
+        "delta": 0.194,
+        "ci_low": 0.0188,
+        "ci_high": 0.3541,
+        "p_value": 0.02867,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "auc_new": 0.7082,
+        "auc_ref": 0.5767,
+        "delta": 0.1315,
+        "ci_low": -0.0188,
+        "ci_high": 0.2683,
+        "p_value": 0.07533,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "auc_new": 0.7352,
+        "auc_ref": 0.5723,
+        "delta": 0.1629,
+        "ci_low": 0.0026,
+        "ci_high": 0.2884,
+        "p_value": 0.04733,
+        "n_variants": 1201,
+        "n_genes": 379
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "auc_new": 0.7021,
+        "auc_ref": 0.6582,
+        "delta": 0.0439,
+        "ci_low": -0.0303,
+        "ci_high": 0.1212,
+        "p_value": 0.26133,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "auc_new": 0.7021,
+        "auc_ref": 0.546,
+        "delta": 0.1561,
+        "ci_low": -0.0151,
+        "ci_high": 0.3161,
+        "p_value": 0.07333,
+        "n_variants": 1475,
+        "n_genes": 401
+      }
+    },
+    "gene_cluster_auprc_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "val_new": 0.4267,
+        "val_ref": 0.4573,
+        "delta": -0.0306,
+        "ci_low": -0.0985,
+        "ci_high": 0.0045,
+        "p_value": 0.116,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "val_new": 0.4267,
+        "val_ref": 0.24,
+        "delta": 0.1866,
+        "ci_low": -0.0678,
+        "ci_high": 0.2995,
+        "p_value": 0.24,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.4267,
+        "val_ref": 0.1601,
+        "delta": 0.2666,
+        "ci_low": 0.0533,
+        "ci_high": 0.4657,
+        "p_value": 0.004,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "val_new": 0.4267,
+        "val_ref": 0.1698,
+        "delta": 0.2568,
+        "ci_low": 0.0093,
+        "ci_high": 0.4742,
+        "p_value": 0.03733,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "val_new": 0.4267,
+        "val_ref": 0.1861,
+        "delta": 0.2406,
+        "ci_low": 0.0167,
+        "ci_high": 0.4429,
+        "p_value": 0.03867,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "val_new": 0.4249,
+        "val_ref": 0.1603,
+        "delta": 0.2646,
+        "ci_low": 0.0915,
+        "ci_high": 0.4507,
+        "p_value": 0.00133,
+        "n_variants": 1201,
+        "n_genes": 379
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "val_new": 0.3829,
+        "val_ref": 0.24,
+        "delta": 0.1429,
+        "ci_low": -0.0956,
+        "ci_high": 0.2333,
+        "p_value": 0.26133,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.3829,
+        "val_ref": 0.1601,
+        "delta": 0.2229,
+        "ci_low": 0.0348,
+        "ci_high": 0.4698,
+        "p_value": 0.00667,
+        "n_variants": 1475,
+        "n_genes": 401
+      }
+    },
+    "equal_gene_auroc_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "val_new": 0.7087,
+        "val_ref": 0.6964,
+        "delta": 0.0123,
+        "ci_low": -0.0029,
+        "ci_high": 0.0281,
+        "p_value": 0.12067,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "val_new": 0.7087,
+        "val_ref": 0.5763,
+        "delta": 0.1324,
+        "ci_low": 0.0431,
+        "ci_high": 0.216,
+        "p_value": 0.00333,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.7087,
+        "val_ref": 0.5835,
+        "delta": 0.1253,
+        "ci_low": 0.0352,
+        "ci_high": 0.2149,
+        "p_value": 0.002,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "val_new": 0.7087,
+        "val_ref": 0.5685,
+        "delta": 0.1403,
+        "ci_low": 0.0458,
+        "ci_high": 0.235,
+        "p_value": 0.002,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "val_new": 0.7087,
+        "val_ref": 0.629,
+        "delta": 0.0797,
+        "ci_low": -0.0039,
+        "ci_high": 0.1642,
+        "p_value": 0.056,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "val_new": 0.7148,
+        "val_ref": 0.4755,
+        "delta": 0.2393,
+        "ci_low": 0.1179,
+        "ci_high": 0.3617,
+        "p_value": 0.00033,
+        "n_variants": 1201,
+        "n_genes": 379
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "val_new": 0.6801,
+        "val_ref": 0.5763,
+        "delta": 0.1038,
+        "ci_low": 0.0191,
+        "ci_high": 0.1826,
+        "p_value": 0.022,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.6801,
+        "val_ref": 0.5835,
+        "delta": 0.0966,
+        "ci_low": 0.0056,
+        "ci_high": 0.1871,
+        "p_value": 0.03333,
+        "n_variants": 1475,
+        "n_genes": 401
+      }
+    },
+    "equal_gene_auprc_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "val_new": 0.2906,
+        "val_ref": 0.2933,
+        "delta": -0.0026,
+        "ci_low": -0.0215,
+        "ci_high": 0.0165,
+        "p_value": 0.832,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "val_new": 0.2906,
+        "val_ref": 0.1954,
+        "delta": 0.0952,
+        "ci_low": 0.0129,
+        "ci_high": 0.1812,
+        "p_value": 0.02133,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.2906,
+        "val_ref": 0.1538,
+        "delta": 0.1368,
+        "ci_low": 0.0382,
+        "ci_high": 0.2439,
+        "p_value": 0.008,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "val_new": 0.2906,
+        "val_ref": 0.2023,
+        "delta": 0.0883,
+        "ci_low": -0.0171,
+        "ci_high": 0.1991,
+        "p_value": 0.09733,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "val_new": 0.2906,
+        "val_ref": 0.2007,
+        "delta": 0.09,
+        "ci_low": -0.0204,
+        "ci_high": 0.1973,
+        "p_value": 0.11067,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "val_new": 0.2853,
+        "val_ref": 0.1192,
+        "delta": 0.166,
+        "ci_low": 0.0618,
+        "ci_high": 0.2831,
+        "p_value": 0.00067,
+        "n_variants": 1201,
+        "n_genes": 379
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "val_new": 0.2598,
+        "val_ref": 0.1954,
+        "delta": 0.0644,
+        "ci_low": -0.007,
+        "ci_high": 0.1375,
+        "p_value": 0.076,
+        "n_variants": 1475,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.2598,
+        "val_ref": 0.1538,
+        "delta": 0.106,
+        "ci_low": 0.0143,
+        "ci_high": 0.2129,
+        "p_value": 0.02667,
+        "n_variants": 1475,
+        "n_genes": 401
+      }
+    }
+  },
+  "unseen_401_le1020": {
+    "n_variants": 1424,
+    "n_gof": 201,
+    "n_genes": 401,
+    "scores": {
+      "Actual_JENNIE": {
+        "auroc": 0.6526,
+        "auprc": 0.2306,
+        "eq_gene_auroc": 0.5762,
+        "eq_gene_auprc": 0.1962
+      },
+      "ProteinMPNN_ctx_LLR": {
+        "auroc": 0.5461,
+        "auprc": 0.1531,
+        "eq_gene_auroc": 0.5857,
+        "eq_gene_auprc": 0.1549
+      },
+      "ThermoMPNN_neg_ddG": {
+        "auroc": 0.5252,
+        "auprc": 0.1566,
+        "eq_gene_auroc": 0.5568,
+        "eq_gene_auprc": 0.1474
+      },
+      "SaProt_LLR": {
+        "auroc": 0.5222,
+        "auprc": 0.1686,
+        "eq_gene_auroc": 0.5678,
+        "eq_gene_auprc": 0.2023
+      },
+      "ESM2_LLR": {
+        "auroc": 0.5712,
+        "auprc": 0.1772,
+        "eq_gene_auroc": 0.627,
+        "eq_gene_auprc": 0.1997
+      },
+      "AF2_neg_pLDDT": {
+        "auroc": 0.572,
+        "auprc": 0.1701,
+        "eq_gene_auroc": 0.5991,
+        "eq_gene_auprc": 0.1712
+      },
+      "CV5_SignFold_WithinGene": {
+        "auroc": 0.68,
+        "auprc": 0.3127,
+        "eq_gene_auroc": 0.638,
+        "eq_gene_auprc": 0.2212
+      },
+      "CV5_SignFold_Site": {
+        "auroc": 0.7056,
+        "auprc": 0.4369,
+        "eq_gene_auroc": 0.6557,
+        "eq_gene_auprc": 0.2433
+      },
+      "CV5_SignFold_Full_NoGnomAD": {
+        "auroc": 0.6969,
+        "auprc": 0.3657,
+        "eq_gene_auroc": 0.6795,
+        "eq_gene_auprc": 0.2542
+      },
+      "CV5_SignFold_Full": {
+        "auroc": 0.704,
+        "auprc": 0.4387,
+        "eq_gene_auroc": 0.697,
+        "eq_gene_auprc": 0.2947
+      },
+      "Shipped_SignFold_WithinGene": {
+        "auroc": 0.6743,
+        "auprc": 0.3103,
+        "eq_gene_auroc": 0.6386,
+        "eq_gene_auprc": 0.215
+      },
+      "Shipped_SignFold_Site": {
+        "auroc": 0.7026,
+        "auprc": 0.4319,
+        "eq_gene_auroc": 0.6595,
+        "eq_gene_auprc": 0.2495
+      },
+      "Shipped_SignFold_Full_NoGnomAD": {
+        "auroc": 0.6937,
+        "auprc": 0.3686,
+        "eq_gene_auroc": 0.6801,
+        "eq_gene_auprc": 0.2626
+      },
+      "Shipped_SignFold_Full": {
+        "auroc": 0.6993,
+        "auprc": 0.3997,
+        "eq_gene_auroc": 0.7096,
+        "eq_gene_auprc": 0.2921
+      },
+      "AlphaMissense": {
+        "auroc": 0.5695,
+        "auprc": 0.1511,
+        "eq_gene_auroc": 0.4738,
+        "eq_gene_auprc": 0.118
+      }
+    },
+    "shipped_vs_cv5": {
+      "WithinGene": {
+        "shipped_auroc": 0.6743,
+        "cv5_auroc": 0.68,
+        "delta_auroc": -0.0057,
+        "shipped_eq_auroc": 0.6386,
+        "cv5_eq_auroc": 0.638,
+        "delta_eq_auroc": 0.0006,
+        "shipped_auprc": 0.3103,
+        "cv5_auprc": 0.3127,
+        "pearson_r": 0.991,
+        "mean_abs_diff": 0.0057,
+        "max_abs_diff": 0.032
+      },
+      "Site": {
+        "shipped_auroc": 0.7026,
+        "cv5_auroc": 0.7056,
+        "delta_auroc": -0.003,
+        "shipped_eq_auroc": 0.6595,
+        "cv5_eq_auroc": 0.6557,
+        "delta_eq_auroc": 0.0038,
+        "shipped_auprc": 0.4319,
+        "cv5_auprc": 0.4369,
+        "pearson_r": 0.9926,
+        "mean_abs_diff": 0.006,
+        "max_abs_diff": 0.0367
+      },
+      "Full_NoGnomAD": {
+        "shipped_auroc": 0.6937,
+        "cv5_auroc": 0.6969,
+        "delta_auroc": -0.0032,
+        "shipped_eq_auroc": 0.6801,
+        "cv5_eq_auroc": 0.6795,
+        "delta_eq_auroc": 0.0006,
+        "shipped_auprc": 0.3686,
+        "cv5_auprc": 0.3657,
+        "pearson_r": 0.9966,
+        "mean_abs_diff": 0.0106,
+        "max_abs_diff": 0.0657
+      },
+      "Full": {
+        "shipped_auroc": 0.6993,
+        "cv5_auroc": 0.704,
+        "delta_auroc": -0.0047,
+        "shipped_eq_auroc": 0.7096,
+        "cv5_eq_auroc": 0.697,
+        "delta_eq_auroc": 0.0126,
+        "shipped_auprc": 0.3997,
+        "cv5_auprc": 0.4387,
+        "pearson_r": 0.9947,
+        "mean_abs_diff": 0.0117,
+        "max_abs_diff": 0.0882
+      }
+    },
+    "gene_cluster_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "auc_new": 0.6993,
+        "auc_ref": 0.704,
+        "delta": -0.0047,
+        "ci_low": -0.0277,
+        "ci_high": 0.0136,
+        "p_value": 0.85867,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "auc_new": 0.6993,
+        "auc_ref": 0.6526,
+        "delta": 0.0467,
+        "ci_low": -0.0334,
+        "ci_high": 0.13,
+        "p_value": 0.26333,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "auc_new": 0.6993,
+        "auc_ref": 0.5461,
+        "delta": 0.1533,
+        "ci_low": -0.0292,
+        "ci_high": 0.3179,
+        "p_value": 0.10267,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "auc_new": 0.6993,
+        "auc_ref": 0.5222,
+        "delta": 0.1771,
+        "ci_low": -0.0011,
+        "ci_high": 0.3434,
+        "p_value": 0.05333,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "auc_new": 0.6993,
+        "auc_ref": 0.5712,
+        "delta": 0.1281,
+        "ci_low": -0.0248,
+        "ci_high": 0.2705,
+        "p_value": 0.09333,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "auc_new": 0.7268,
+        "auc_ref": 0.5695,
+        "delta": 0.1573,
+        "ci_low": -0.0181,
+        "ci_high": 0.2948,
+        "p_value": 0.07067,
+        "n_variants": 1150,
+        "n_genes": 379
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "auc_new": 0.6937,
+        "auc_ref": 0.6526,
+        "delta": 0.0411,
+        "ci_low": -0.034,
+        "ci_high": 0.1173,
+        "p_value": 0.28,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "auc_new": 0.6937,
+        "auc_ref": 0.5461,
+        "delta": 0.1476,
+        "ci_low": -0.0369,
+        "ci_high": 0.316,
+        "p_value": 0.114,
+        "n_variants": 1424,
+        "n_genes": 401
+      }
+    },
+    "gene_cluster_auprc_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "val_new": 0.3997,
+        "val_ref": 0.4387,
+        "delta": -0.039,
+        "ci_low": -0.1106,
+        "ci_high": 0.0052,
+        "p_value": 0.13333,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "val_new": 0.3997,
+        "val_ref": 0.2306,
+        "delta": 0.1691,
+        "ci_low": -0.0574,
+        "ci_high": 0.27,
+        "p_value": 0.24667,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.3997,
+        "val_ref": 0.1531,
+        "delta": 0.2465,
+        "ci_low": 0.0434,
+        "ci_high": 0.4563,
+        "p_value": 0.00667,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "val_new": 0.3997,
+        "val_ref": 0.1686,
+        "delta": 0.2311,
+        "ci_low": 0.0028,
+        "ci_high": 0.459,
+        "p_value": 0.04933,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "val_new": 0.3997,
+        "val_ref": 0.1772,
+        "delta": 0.2225,
+        "ci_low": 0.0079,
+        "ci_high": 0.4364,
+        "p_value": 0.04,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "val_new": 0.4032,
+        "val_ref": 0.1511,
+        "delta": 0.2521,
+        "ci_low": 0.0676,
+        "ci_high": 0.4499,
+        "p_value": 0.004,
+        "n_variants": 1150,
+        "n_genes": 379
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "val_new": 0.3686,
+        "val_ref": 0.2306,
+        "delta": 0.1381,
+        "ci_low": -0.0638,
+        "ci_high": 0.2217,
+        "p_value": 0.21333,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.3686,
+        "val_ref": 0.1531,
+        "delta": 0.2155,
+        "ci_low": 0.0241,
+        "ci_high": 0.4655,
+        "p_value": 0.01467,
+        "n_variants": 1424,
+        "n_genes": 401
+      }
+    },
+    "equal_gene_auroc_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "val_new": 0.7096,
+        "val_ref": 0.697,
+        "delta": 0.0127,
+        "ci_low": -0.0026,
+        "ci_high": 0.0283,
+        "p_value": 0.108,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "val_new": 0.7096,
+        "val_ref": 0.5762,
+        "delta": 0.1334,
+        "ci_low": 0.0438,
+        "ci_high": 0.2171,
+        "p_value": 0.00333,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.7096,
+        "val_ref": 0.5857,
+        "delta": 0.1239,
+        "ci_low": 0.0328,
+        "ci_high": 0.2139,
+        "p_value": 0.00267,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "val_new": 0.7096,
+        "val_ref": 0.5678,
+        "delta": 0.1418,
+        "ci_low": 0.0469,
+        "ci_high": 0.237,
+        "p_value": 0.00133,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "val_new": 0.7096,
+        "val_ref": 0.627,
+        "delta": 0.0826,
+        "ci_low": -0.0015,
+        "ci_high": 0.1672,
+        "p_value": 0.054,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "val_new": 0.7153,
+        "val_ref": 0.4762,
+        "delta": 0.2391,
+        "ci_low": 0.1176,
+        "ci_high": 0.3628,
+        "p_value": 0.00033,
+        "n_variants": 1150,
+        "n_genes": 379
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "val_new": 0.6801,
+        "val_ref": 0.5762,
+        "delta": 0.1039,
+        "ci_low": 0.0189,
+        "ci_high": 0.1823,
+        "p_value": 0.022,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.6801,
+        "val_ref": 0.5857,
+        "delta": 0.0944,
+        "ci_low": 0.0026,
+        "ci_high": 0.1846,
+        "p_value": 0.03867,
+        "n_variants": 1424,
+        "n_genes": 401
+      }
+    },
+    "equal_gene_auprc_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "val_new": 0.2921,
+        "val_ref": 0.2947,
+        "delta": -0.0025,
+        "ci_low": -0.0215,
+        "ci_high": 0.0171,
+        "p_value": 0.84267,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "val_new": 0.2921,
+        "val_ref": 0.1962,
+        "delta": 0.0959,
+        "ci_low": 0.0135,
+        "ci_high": 0.182,
+        "p_value": 0.02267,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.2921,
+        "val_ref": 0.1549,
+        "delta": 0.1372,
+        "ci_low": 0.0383,
+        "ci_high": 0.2448,
+        "p_value": 0.008,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "val_new": 0.2921,
+        "val_ref": 0.2023,
+        "delta": 0.0898,
+        "ci_low": -0.0153,
+        "ci_high": 0.2004,
+        "p_value": 0.08533,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "val_new": 0.2921,
+        "val_ref": 0.1997,
+        "delta": 0.0924,
+        "ci_low": -0.0179,
+        "ci_high": 0.2012,
+        "p_value": 0.10933,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "val_new": 0.2835,
+        "val_ref": 0.1194,
+        "delta": 0.1641,
+        "ci_low": 0.0642,
+        "ci_high": 0.281,
+        "p_value": 0.00067,
+        "n_variants": 1150,
+        "n_genes": 379
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "val_new": 0.2626,
+        "val_ref": 0.1962,
+        "delta": 0.0664,
+        "ci_low": -0.0043,
+        "ci_high": 0.1396,
+        "p_value": 0.064,
+        "n_variants": 1424,
+        "n_genes": 401
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.2626,
+        "val_ref": 0.1549,
+        "delta": 0.1077,
+        "ci_low": 0.0148,
+        "ci_high": 0.2154,
+        "p_value": 0.028,
+        "n_variants": 1424,
+        "n_genes": 401
+      }
+    }
+  },
+  "unseen_303_non_itan_all": {
+    "n_variants": 1287,
+    "n_gof": 192,
+    "n_genes": 295,
+    "scores": {
+      "Actual_JENNIE": {
+        "auroc": 0.6768,
+        "auprc": 0.2495,
+        "eq_gene_auroc": 0.6058,
+        "eq_gene_auprc": 0.2252
+      },
+      "ProteinMPNN_ctx_LLR": {
+        "auroc": 0.5419,
+        "auprc": 0.1603,
+        "eq_gene_auroc": 0.574,
+        "eq_gene_auprc": 0.1414
+      },
+      "ThermoMPNN_neg_ddG": {
+        "auroc": 0.5148,
+        "auprc": 0.1601,
+        "eq_gene_auroc": 0.5327,
+        "eq_gene_auprc": 0.1213
+      },
+      "SaProt_LLR": {
+        "auroc": 0.5091,
+        "auprc": 0.17,
+        "eq_gene_auroc": 0.5856,
+        "eq_gene_auprc": 0.213
+      },
+      "ESM2_LLR": {
+        "auroc": 0.5744,
+        "auprc": 0.1842,
+        "eq_gene_auroc": 0.6176,
+        "eq_gene_auprc": 0.1904
+      },
+      "AF2_neg_pLDDT": {
+        "auroc": 0.5803,
+        "auprc": 0.1797,
+        "eq_gene_auroc": 0.5697,
+        "eq_gene_auprc": 0.1366
+      },
+      "CV5_SignFold_WithinGene": {
+        "auroc": 0.6927,
+        "auprc": 0.3249,
+        "eq_gene_auroc": 0.6165,
+        "eq_gene_auprc": 0.1964
+      },
+      "CV5_SignFold_Site": {
+        "auroc": 0.7239,
+        "auprc": 0.4793,
+        "eq_gene_auroc": 0.6375,
+        "eq_gene_auprc": 0.2552
+      },
+      "CV5_SignFold_Full_NoGnomAD": {
+        "auroc": 0.7117,
+        "auprc": 0.4033,
+        "eq_gene_auroc": 0.6634,
+        "eq_gene_auprc": 0.2659
+      },
+      "CV5_SignFold_Full": {
+        "auroc": 0.7227,
+        "auprc": 0.4845,
+        "eq_gene_auroc": 0.6935,
+        "eq_gene_auprc": 0.3302
+      },
+      "Shipped_SignFold_WithinGene": {
+        "auroc": 0.6866,
+        "auprc": 0.3208,
+        "eq_gene_auroc": 0.6162,
+        "eq_gene_auprc": 0.1959
+      },
+      "Shipped_SignFold_Site": {
+        "auroc": 0.7204,
+        "auprc": 0.4724,
+        "eq_gene_auroc": 0.6391,
+        "eq_gene_auprc": 0.2513
+      },
+      "Shipped_SignFold_Full_NoGnomAD": {
+        "auroc": 0.7062,
+        "auprc": 0.4048,
+        "eq_gene_auroc": 0.662,
+        "eq_gene_auprc": 0.2706
+      },
+      "Shipped_SignFold_Full": {
+        "auroc": 0.7158,
+        "auprc": 0.4493,
+        "eq_gene_auroc": 0.7087,
+        "eq_gene_auprc": 0.3189
+      },
+      "AlphaMissense": {
+        "auroc": 0.6023,
+        "auprc": 0.1702,
+        "eq_gene_auroc": 0.5195,
+        "eq_gene_auprc": 0.1263
+      }
+    },
+    "shipped_vs_cv5": {
+      "WithinGene": {
+        "shipped_auroc": 0.6866,
+        "cv5_auroc": 0.6927,
+        "delta_auroc": -0.0061,
+        "shipped_eq_auroc": 0.6162,
+        "cv5_eq_auroc": 0.6165,
+        "delta_eq_auroc": -0.0003,
+        "shipped_auprc": 0.3208,
+        "cv5_auprc": 0.3249,
+        "pearson_r": 0.9911,
+        "mean_abs_diff": 0.0058,
+        "max_abs_diff": 0.032
+      },
+      "Site": {
+        "shipped_auroc": 0.7204,
+        "cv5_auroc": 0.7239,
+        "delta_auroc": -0.0035,
+        "shipped_eq_auroc": 0.6391,
+        "cv5_eq_auroc": 0.6375,
+        "delta_eq_auroc": 0.0016,
+        "shipped_auprc": 0.4724,
+        "cv5_auprc": 0.4793,
+        "pearson_r": 0.9925,
+        "mean_abs_diff": 0.0061,
+        "max_abs_diff": 0.0367
+      },
+      "Full_NoGnomAD": {
+        "shipped_auroc": 0.7062,
+        "cv5_auroc": 0.7117,
+        "delta_auroc": -0.0055,
+        "shipped_eq_auroc": 0.662,
+        "cv5_eq_auroc": 0.6634,
+        "delta_eq_auroc": -0.0014,
+        "shipped_auprc": 0.4048,
+        "cv5_auprc": 0.4033,
+        "pearson_r": 0.9973,
+        "mean_abs_diff": 0.0106,
+        "max_abs_diff": 0.0657
+      },
+      "Full": {
+        "shipped_auroc": 0.7158,
+        "cv5_auroc": 0.7227,
+        "delta_auroc": -0.0069,
+        "shipped_eq_auroc": 0.7087,
+        "cv5_eq_auroc": 0.6935,
+        "delta_eq_auroc": 0.0152,
+        "shipped_auprc": 0.4493,
+        "cv5_auprc": 0.4845,
+        "pearson_r": 0.9956,
+        "mean_abs_diff": 0.0121,
+        "max_abs_diff": 0.0552
+      }
+    },
+    "gene_cluster_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "auc_new": 0.7158,
+        "auc_ref": 0.7227,
+        "delta": -0.0069,
+        "ci_low": -0.0319,
+        "ci_high": 0.0122,
+        "p_value": 0.72067,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "auc_new": 0.7158,
+        "auc_ref": 0.6768,
+        "delta": 0.039,
+        "ci_low": -0.0659,
+        "ci_high": 0.1394,
+        "p_value": 0.47,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "auc_new": 0.7158,
+        "auc_ref": 0.5419,
+        "delta": 0.1739,
+        "ci_low": -0.0123,
+        "ci_high": 0.3498,
+        "p_value": 0.068,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "auc_new": 0.7158,
+        "auc_ref": 0.5091,
+        "delta": 0.2067,
+        "ci_low": 0.017,
+        "ci_high": 0.3826,
+        "p_value": 0.03133,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "auc_new": 0.7158,
+        "auc_ref": 0.5744,
+        "delta": 0.1414,
+        "ci_low": -0.0162,
+        "ci_high": 0.2926,
+        "p_value": 0.07733,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "auc_new": 0.7497,
+        "auc_ref": 0.6023,
+        "delta": 0.1473,
+        "ci_low": -0.0564,
+        "ci_high": 0.2852,
+        "p_value": 0.13333,
+        "n_variants": 1035,
+        "n_genes": 279
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "auc_new": 0.7062,
+        "auc_ref": 0.6768,
+        "delta": 0.0294,
+        "ci_low": -0.0676,
+        "ci_high": 0.1241,
+        "p_value": 0.556,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "auc_new": 0.7062,
+        "auc_ref": 0.5419,
+        "delta": 0.1643,
+        "ci_low": -0.0149,
+        "ci_high": 0.3428,
+        "p_value": 0.07733,
+        "n_variants": 1287,
+        "n_genes": 295
+      }
+    },
+    "gene_cluster_auprc_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "val_new": 0.4493,
+        "val_ref": 0.4845,
+        "delta": -0.0351,
+        "ci_low": -0.1184,
+        "ci_high": 0.0035,
+        "p_value": 0.092,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "val_new": 0.4493,
+        "val_ref": 0.2495,
+        "delta": 0.1999,
+        "ci_low": -0.1148,
+        "ci_high": 0.3203,
+        "p_value": 0.32533,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.4493,
+        "val_ref": 0.1603,
+        "delta": 0.289,
+        "ci_low": 0.0528,
+        "ci_high": 0.5042,
+        "p_value": 0.01067,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "val_new": 0.4493,
+        "val_ref": 0.17,
+        "delta": 0.2794,
+        "ci_low": 0.0157,
+        "ci_high": 0.5133,
+        "p_value": 0.036,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "val_new": 0.4493,
+        "val_ref": 0.1842,
+        "delta": 0.2651,
+        "ci_low": 0.0176,
+        "ci_high": 0.4872,
+        "p_value": 0.032,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "val_new": 0.449,
+        "val_ref": 0.1702,
+        "delta": 0.2788,
+        "ci_low": 0.0804,
+        "ci_high": 0.4864,
+        "p_value": 0.00533,
+        "n_variants": 1035,
+        "n_genes": 279
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "val_new": 0.4048,
+        "val_ref": 0.2495,
+        "delta": 0.1553,
+        "ci_low": -0.1334,
+        "ci_high": 0.2566,
+        "p_value": 0.32267,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.4048,
+        "val_ref": 0.1603,
+        "delta": 0.2444,
+        "ci_low": 0.0332,
+        "ci_high": 0.5108,
+        "p_value": 0.016,
+        "n_variants": 1287,
+        "n_genes": 295
+      }
+    },
+    "equal_gene_auroc_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "val_new": 0.7087,
+        "val_ref": 0.6935,
+        "delta": 0.0152,
+        "ci_low": -0.0018,
+        "ci_high": 0.0332,
+        "p_value": 0.078,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "val_new": 0.7087,
+        "val_ref": 0.6058,
+        "delta": 0.1029,
+        "ci_low": -0.0037,
+        "ci_high": 0.2124,
+        "p_value": 0.058,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.7087,
+        "val_ref": 0.574,
+        "delta": 0.1346,
+        "ci_low": 0.0232,
+        "ci_high": 0.2363,
+        "p_value": 0.016,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "val_new": 0.7087,
+        "val_ref": 0.5856,
+        "delta": 0.1231,
+        "ci_low": -0.0048,
+        "ci_high": 0.2421,
+        "p_value": 0.062,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "val_new": 0.7087,
+        "val_ref": 0.6176,
+        "delta": 0.0911,
+        "ci_low": -0.0293,
+        "ci_high": 0.2082,
+        "p_value": 0.14267,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "val_new": 0.7239,
+        "val_ref": 0.5224,
+        "delta": 0.2016,
+        "ci_low": 0.0594,
+        "ci_high": 0.3412,
+        "p_value": 0.004,
+        "n_variants": 1035,
+        "n_genes": 279
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "val_new": 0.662,
+        "val_ref": 0.6058,
+        "delta": 0.0562,
+        "ci_low": -0.0446,
+        "ci_high": 0.1596,
+        "p_value": 0.28867,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.662,
+        "val_ref": 0.574,
+        "delta": 0.088,
+        "ci_low": -0.0265,
+        "ci_high": 0.1969,
+        "p_value": 0.12933,
+        "n_variants": 1287,
+        "n_genes": 295
+      }
+    },
+    "equal_gene_auprc_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "val_new": 0.3189,
+        "val_ref": 0.3302,
+        "delta": -0.0113,
+        "ci_low": -0.0355,
+        "ci_high": 0.0129,
+        "p_value": 0.392,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "val_new": 0.3189,
+        "val_ref": 0.2252,
+        "delta": 0.0937,
+        "ci_low": -0.0309,
+        "ci_high": 0.2061,
+        "p_value": 0.124,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.3189,
+        "val_ref": 0.1414,
+        "delta": 0.1775,
+        "ci_low": 0.041,
+        "ci_high": 0.3227,
+        "p_value": 0.00533,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "val_new": 0.3189,
+        "val_ref": 0.213,
+        "delta": 0.1059,
+        "ci_low": -0.043,
+        "ci_high": 0.2594,
+        "p_value": 0.16267,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "val_new": 0.3189,
+        "val_ref": 0.1904,
+        "delta": 0.1285,
+        "ci_low": -0.0171,
+        "ci_high": 0.2789,
+        "p_value": 0.08133,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "val_new": 0.3134,
+        "val_ref": 0.1274,
+        "delta": 0.186,
+        "ci_low": 0.0354,
+        "ci_high": 0.3421,
+        "p_value": 0.012,
+        "n_variants": 1035,
+        "n_genes": 279
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "val_new": 0.2706,
+        "val_ref": 0.2252,
+        "delta": 0.0454,
+        "ci_low": -0.0541,
+        "ci_high": 0.1336,
+        "p_value": 0.36533,
+        "n_variants": 1287,
+        "n_genes": 295
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.2706,
+        "val_ref": 0.1414,
+        "delta": 0.1291,
+        "ci_low": 0.0051,
+        "ci_high": 0.2629,
+        "p_value": 0.04,
+        "n_variants": 1287,
+        "n_genes": 295
+      }
+    }
+  },
+  "unseen_hgmd_144": {
+    "n_variants": 485,
+    "n_gof": 68,
+    "n_genes": 144,
+    "scores": {
+      "Actual_JENNIE": {
+        "auroc": 0.6919,
+        "auprc": 0.2875,
+        "eq_gene_auroc": 0.6194,
+        "eq_gene_auprc": 0.2521
+      },
+      "ProteinMPNN_ctx_LLR": {
+        "auroc": 0.6217,
+        "auprc": 0.2032,
+        "eq_gene_auroc": 0.6911,
+        "eq_gene_auprc": 0.2717
+      },
+      "ThermoMPNN_neg_ddG": {
+        "auroc": 0.5884,
+        "auprc": 0.1779,
+        "eq_gene_auroc": 0.6123,
+        "eq_gene_auprc": 0.1713
+      },
+      "SaProt_LLR": {
+        "auroc": 0.5316,
+        "auprc": 0.1884,
+        "eq_gene_auroc": 0.6835,
+        "eq_gene_auprc": 0.3777
+      },
+      "ESM2_LLR": {
+        "auroc": 0.612,
+        "auprc": 0.22,
+        "eq_gene_auroc": 0.7455,
+        "eq_gene_auprc": 0.3824
+      },
+      "AF2_neg_pLDDT": {
+        "auroc": 0.5935,
+        "auprc": 0.2253,
+        "eq_gene_auroc": 0.6267,
+        "eq_gene_auprc": 0.2241
+      },
+      "CV5_SignFold_WithinGene": {
+        "auroc": 0.6919,
+        "auprc": 0.2885,
+        "eq_gene_auroc": 0.741,
+        "eq_gene_auprc": 0.3337
+      },
+      "CV5_SignFold_Site": {
+        "auroc": 0.6965,
+        "auprc": 0.3287,
+        "eq_gene_auroc": 0.7442,
+        "eq_gene_auprc": 0.3644
+      },
+      "CV5_SignFold_Full_NoGnomAD": {
+        "auroc": 0.6945,
+        "auprc": 0.3711,
+        "eq_gene_auroc": 0.7154,
+        "eq_gene_auprc": 0.3284
+      },
+      "CV5_SignFold_Full": {
+        "auroc": 0.6837,
+        "auprc": 0.4251,
+        "eq_gene_auroc": 0.7261,
+        "eq_gene_auprc": 0.388
+      },
+      "Shipped_SignFold_WithinGene": {
+        "auroc": 0.6783,
+        "auprc": 0.2735,
+        "eq_gene_auroc": 0.7365,
+        "eq_gene_auprc": 0.3282
+      },
+      "Shipped_SignFold_Site": {
+        "auroc": 0.6886,
+        "auprc": 0.3228,
+        "eq_gene_auroc": 0.7445,
+        "eq_gene_auprc": 0.3539
+      },
+      "Shipped_SignFold_Full_NoGnomAD": {
+        "auroc": 0.6735,
+        "auprc": 0.3659,
+        "eq_gene_auroc": 0.7013,
+        "eq_gene_auprc": 0.3264
+      },
+      "Shipped_SignFold_Full": {
+        "auroc": 0.6856,
+        "auprc": 0.4157,
+        "eq_gene_auroc": 0.7331,
+        "eq_gene_auprc": 0.3864
+      },
+      "AlphaMissense": {
+        "auroc": 0.4534,
+        "auprc": 0.1302,
+        "eq_gene_auroc": 0.3867,
+        "eq_gene_auprc": 0.1334
+      }
+    },
+    "shipped_vs_cv5": {
+      "WithinGene": {
+        "shipped_auroc": 0.6783,
+        "cv5_auroc": 0.6919,
+        "delta_auroc": -0.0136,
+        "shipped_eq_auroc": 0.7365,
+        "cv5_eq_auroc": 0.741,
+        "delta_eq_auroc": -0.0045,
+        "shipped_auprc": 0.2735,
+        "cv5_auprc": 0.2885,
+        "pearson_r": 0.9931,
+        "mean_abs_diff": 0.0054,
+        "max_abs_diff": 0.032
+      },
+      "Site": {
+        "shipped_auroc": 0.6886,
+        "cv5_auroc": 0.6965,
+        "delta_auroc": -0.0079,
+        "shipped_eq_auroc": 0.7445,
+        "cv5_eq_auroc": 0.7442,
+        "delta_eq_auroc": 0.0003,
+        "shipped_auprc": 0.3228,
+        "cv5_auprc": 0.3287,
+        "pearson_r": 0.9935,
+        "mean_abs_diff": 0.0058,
+        "max_abs_diff": 0.0315
+      },
+      "Full_NoGnomAD": {
+        "shipped_auroc": 0.6735,
+        "cv5_auroc": 0.6945,
+        "delta_auroc": -0.021,
+        "shipped_eq_auroc": 0.7013,
+        "cv5_eq_auroc": 0.7154,
+        "delta_eq_auroc": -0.0141,
+        "shipped_auprc": 0.3659,
+        "cv5_auprc": 0.3711,
+        "pearson_r": 0.9979,
+        "mean_abs_diff": 0.0109,
+        "max_abs_diff": 0.0545
+      },
+      "Full": {
+        "shipped_auroc": 0.6856,
+        "cv5_auroc": 0.6837,
+        "delta_auroc": 0.0019,
+        "shipped_eq_auroc": 0.7331,
+        "cv5_eq_auroc": 0.7261,
+        "delta_eq_auroc": 0.007,
+        "shipped_auprc": 0.4157,
+        "cv5_auprc": 0.4251,
+        "pearson_r": 0.9975,
+        "mean_abs_diff": 0.01,
+        "max_abs_diff": 0.0511
+      }
+    },
+    "gene_cluster_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "auc_new": 0.6856,
+        "auc_ref": 0.6837,
+        "delta": 0.0019,
+        "ci_low": -0.0093,
+        "ci_high": 0.0152,
+        "p_value": 0.74467,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "auc_new": 0.6856,
+        "auc_ref": 0.6919,
+        "delta": -0.0063,
+        "ci_low": -0.1482,
+        "ci_high": 0.1277,
+        "p_value": 0.85933,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "auc_new": 0.6856,
+        "auc_ref": 0.6217,
+        "delta": 0.0638,
+        "ci_low": -0.0894,
+        "ci_high": 0.2331,
+        "p_value": 0.39333,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "auc_new": 0.6856,
+        "auc_ref": 0.5316,
+        "delta": 0.154,
+        "ci_low": -0.0235,
+        "ci_high": 0.345,
+        "p_value": 0.10133,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "auc_new": 0.6856,
+        "auc_ref": 0.612,
+        "delta": 0.0735,
+        "ci_low": -0.0733,
+        "ci_high": 0.245,
+        "p_value": 0.358,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "auc_new": 0.6856,
+        "auc_ref": 0.4534,
+        "delta": 0.2321,
+        "ci_low": -0.012,
+        "ci_high": 0.4538,
+        "p_value": 0.06333,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "auc_new": 0.6735,
+        "auc_ref": 0.6919,
+        "delta": -0.0183,
+        "ci_low": -0.1536,
+        "ci_high": 0.1108,
+        "p_value": 0.98333,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "auc_new": 0.6735,
+        "auc_ref": 0.6217,
+        "delta": 0.0518,
+        "ci_low": -0.1041,
+        "ci_high": 0.2275,
+        "p_value": 0.48733,
+        "n_variants": 485,
+        "n_genes": 144
+      }
+    },
+    "gene_cluster_auprc_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "val_new": 0.4157,
+        "val_ref": 0.4251,
+        "delta": -0.0094,
+        "ci_low": -0.0378,
+        "ci_high": 0.0109,
+        "p_value": 0.58,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "val_new": 0.4157,
+        "val_ref": 0.2875,
+        "delta": 0.1282,
+        "ci_low": -0.0128,
+        "ci_high": 0.2259,
+        "p_value": 0.08667,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.4157,
+        "val_ref": 0.2032,
+        "delta": 0.2125,
+        "ci_low": 0.0476,
+        "ci_high": 0.4056,
+        "p_value": 0.01067,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "val_new": 0.4157,
+        "val_ref": 0.1884,
+        "delta": 0.2273,
+        "ci_low": 0.0233,
+        "ci_high": 0.4277,
+        "p_value": 0.02267,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "val_new": 0.4157,
+        "val_ref": 0.22,
+        "delta": 0.1956,
+        "ci_low": -0.0013,
+        "ci_high": 0.3755,
+        "p_value": 0.052,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "val_new": 0.4157,
+        "val_ref": 0.1302,
+        "delta": 0.2855,
+        "ci_low": 0.0963,
+        "ci_high": 0.4725,
+        "p_value": 0.00067,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "val_new": 0.3659,
+        "val_ref": 0.2875,
+        "delta": 0.0784,
+        "ci_low": -0.0536,
+        "ci_high": 0.1888,
+        "p_value": 0.24667,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.3659,
+        "val_ref": 0.2032,
+        "delta": 0.1627,
+        "ci_low": 0.037,
+        "ci_high": 0.3416,
+        "p_value": 0.01067,
+        "n_variants": 485,
+        "n_genes": 144
+      }
+    },
+    "equal_gene_auroc_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "val_new": 0.7331,
+        "val_ref": 0.7261,
+        "delta": 0.007,
+        "ci_low": -0.0136,
+        "ci_high": 0.0273,
+        "p_value": 0.48533,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "val_new": 0.7331,
+        "val_ref": 0.6194,
+        "delta": 0.1137,
+        "ci_low": -0.0096,
+        "ci_high": 0.2455,
+        "p_value": 0.078,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.7331,
+        "val_ref": 0.6911,
+        "delta": 0.042,
+        "ci_low": -0.0763,
+        "ci_high": 0.1623,
+        "p_value": 0.472,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "val_new": 0.7331,
+        "val_ref": 0.6835,
+        "delta": 0.0496,
+        "ci_low": -0.0905,
+        "ci_high": 0.2083,
+        "p_value": 0.51867,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "val_new": 0.7331,
+        "val_ref": 0.7455,
+        "delta": -0.0124,
+        "ci_low": -0.1418,
+        "ci_high": 0.1211,
+        "p_value": 0.84933,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "val_new": 0.7331,
+        "val_ref": 0.3867,
+        "delta": 0.3464,
+        "ci_low": 0.1524,
+        "ci_high": 0.5477,
+        "p_value": 0.00067,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "val_new": 0.7013,
+        "val_ref": 0.6194,
+        "delta": 0.0819,
+        "ci_low": -0.045,
+        "ci_high": 0.2136,
+        "p_value": 0.22067,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.7013,
+        "val_ref": 0.6911,
+        "delta": 0.0102,
+        "ci_low": -0.1113,
+        "ci_high": 0.1389,
+        "p_value": 0.86533,
+        "n_variants": 485,
+        "n_genes": 144
+      }
+    },
+    "equal_gene_auprc_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "val_new": 0.3864,
+        "val_ref": 0.388,
+        "delta": -0.0016,
+        "ci_low": -0.023,
+        "ci_high": 0.0253,
+        "p_value": 0.92667,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "val_new": 0.3864,
+        "val_ref": 0.2521,
+        "delta": 0.1343,
+        "ci_low": 0.015,
+        "ci_high": 0.2614,
+        "p_value": 0.02933,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.3864,
+        "val_ref": 0.2717,
+        "delta": 0.1148,
+        "ci_low": -0.0822,
+        "ci_high": 0.2995,
+        "p_value": 0.26133,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "val_new": 0.3864,
+        "val_ref": 0.3777,
+        "delta": 0.0088,
+        "ci_low": -0.1931,
+        "ci_high": 0.2236,
+        "p_value": 0.91333,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "val_new": 0.3864,
+        "val_ref": 0.3824,
+        "delta": 0.004,
+        "ci_low": -0.2104,
+        "ci_high": 0.2128,
+        "p_value": 1.0,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "val_new": 0.3864,
+        "val_ref": 0.1334,
+        "delta": 0.2531,
+        "ci_low": 0.0471,
+        "ci_high": 0.4368,
+        "p_value": 0.00933,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "val_new": 0.3264,
+        "val_ref": 0.2521,
+        "delta": 0.0742,
+        "ci_low": -0.0313,
+        "ci_high": 0.1808,
+        "p_value": 0.16267,
+        "n_variants": 485,
+        "n_genes": 144
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.3264,
+        "val_ref": 0.2717,
+        "delta": 0.0547,
+        "ci_low": -0.142,
+        "ci_high": 0.2421,
+        "p_value": 0.56267,
+        "n_variants": 485,
+        "n_genes": 144
+      }
+    }
+  },
+  "unseen_oncology_ckb_cancer": {
+    "n_variants": 625,
+    "n_gof": 87,
+    "n_genes": 152,
+    "scores": {
+      "Actual_JENNIE": {
+        "auroc": 0.7385,
+        "auprc": 0.49,
+        "eq_gene_auroc": 0.5907,
+        "eq_gene_auprc": 0.2316
+      },
+      "ProteinMPNN_ctx_LLR": {
+        "auroc": 0.4531,
+        "auprc": 0.1242,
+        "eq_gene_auroc": 0.4494,
+        "eq_gene_auprc": 0.079
+      },
+      "ThermoMPNN_neg_ddG": {
+        "auroc": 0.4209,
+        "auprc": 0.1357,
+        "eq_gene_auroc": 0.4869,
+        "eq_gene_auprc": 0.1094
+      },
+      "SaProt_LLR": {
+        "auroc": 0.5082,
+        "auprc": 0.166,
+        "eq_gene_auroc": 0.4882,
+        "eq_gene_auprc": 0.1235
+      },
+      "ESM2_LLR": {
+        "auroc": 0.5719,
+        "auprc": 0.17,
+        "eq_gene_auroc": 0.4995,
+        "eq_gene_auprc": 0.0993
+      },
+      "AF2_neg_pLDDT": {
+        "auroc": 0.5386,
+        "auprc": 0.1543,
+        "eq_gene_auroc": 0.5302,
+        "eq_gene_auprc": 0.1045
+      },
+      "CV5_SignFold_WithinGene": {
+        "auroc": 0.6502,
+        "auprc": 0.295,
+        "eq_gene_auroc": 0.4656,
+        "eq_gene_auprc": 0.0974
+      },
+      "CV5_SignFold_Site": {
+        "auroc": 0.7087,
+        "auprc": 0.5136,
+        "eq_gene_auroc": 0.5129,
+        "eq_gene_auprc": 0.1774
+      },
+      "CV5_SignFold_Full_NoGnomAD": {
+        "auroc": 0.7435,
+        "auprc": 0.561,
+        "eq_gene_auroc": 0.5929,
+        "eq_gene_auprc": 0.213
+      },
+      "CV5_SignFold_Full": {
+        "auroc": 0.7341,
+        "auprc": 0.4301,
+        "eq_gene_auroc": 0.6483,
+        "eq_gene_auprc": 0.2388
+      },
+      "Shipped_SignFold_WithinGene": {
+        "auroc": 0.6458,
+        "auprc": 0.2987,
+        "eq_gene_auroc": 0.4621,
+        "eq_gene_auprc": 0.0932
+      },
+      "Shipped_SignFold_Site": {
+        "auroc": 0.7042,
+        "auprc": 0.5085,
+        "eq_gene_auroc": 0.5064,
+        "eq_gene_auprc": 0.1726
+      },
+      "Shipped_SignFold_Full_NoGnomAD": {
+        "auroc": 0.743,
+        "auprc": 0.575,
+        "eq_gene_auroc": 0.6041,
+        "eq_gene_auprc": 0.2324
+      },
+      "Shipped_SignFold_Full": {
+        "auroc": 0.7396,
+        "auprc": 0.4034,
+        "eq_gene_auroc": 0.6704,
+        "eq_gene_auprc": 0.2048
+      },
+      "AlphaMissense": {
+        "auroc": 0.734,
+        "auprc": 0.1998,
+        "eq_gene_auroc": 0.7107,
+        "eq_gene_auprc": 0.1345
+      },
+      "Official_LoGoFunc": {
+        "auroc": 0.5945,
+        "auprc": 0.1875,
+        "eq_gene_auroc": 0.5143,
+        "eq_gene_auprc": 0.0947
+      }
+    },
+    "shipped_vs_cv5": {
+      "WithinGene": {
+        "shipped_auroc": 0.6458,
+        "cv5_auroc": 0.6502,
+        "delta_auroc": -0.0044,
+        "shipped_eq_auroc": 0.4621,
+        "cv5_eq_auroc": 0.4656,
+        "delta_eq_auroc": -0.0035,
+        "shipped_auprc": 0.2987,
+        "cv5_auprc": 0.295,
+        "pearson_r": 0.9886,
+        "mean_abs_diff": 0.006,
+        "max_abs_diff": 0.0285
+      },
+      "Site": {
+        "shipped_auroc": 0.7042,
+        "cv5_auroc": 0.7087,
+        "delta_auroc": -0.0045,
+        "shipped_eq_auroc": 0.5064,
+        "cv5_eq_auroc": 0.5129,
+        "delta_eq_auroc": -0.0065,
+        "shipped_auprc": 0.5085,
+        "cv5_auprc": 0.5136,
+        "pearson_r": 0.9919,
+        "mean_abs_diff": 0.0061,
+        "max_abs_diff": 0.0367
+      },
+      "Full_NoGnomAD": {
+        "shipped_auroc": 0.743,
+        "cv5_auroc": 0.7435,
+        "delta_auroc": -0.0005,
+        "shipped_eq_auroc": 0.6041,
+        "cv5_eq_auroc": 0.5929,
+        "delta_eq_auroc": 0.0112,
+        "shipped_auprc": 0.575,
+        "cv5_auprc": 0.561,
+        "pearson_r": 0.9893,
+        "mean_abs_diff": 0.0105,
+        "max_abs_diff": 0.0657
+      },
+      "Full": {
+        "shipped_auroc": 0.7396,
+        "cv5_auroc": 0.7341,
+        "delta_auroc": 0.0055,
+        "shipped_eq_auroc": 0.6704,
+        "cv5_eq_auroc": 0.6483,
+        "delta_eq_auroc": 0.0221,
+        "shipped_auprc": 0.4034,
+        "cv5_auprc": 0.4301,
+        "pearson_r": 0.9887,
+        "mean_abs_diff": 0.0104,
+        "max_abs_diff": 0.0552
+      }
+    },
+    "gene_cluster_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "auc_new": 0.7396,
+        "auc_ref": 0.7341,
+        "delta": 0.0055,
+        "ci_low": -0.0165,
+        "ci_high": 0.0355,
+        "p_value": 0.582,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "auc_new": 0.7396,
+        "auc_ref": 0.7385,
+        "delta": 0.0011,
+        "ci_low": -0.1595,
+        "ci_high": 0.1651,
+        "p_value": 0.92467,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_Official_LoGoFunc": {
+        "auc_new": 0.7408,
+        "auc_ref": 0.5945,
+        "delta": 0.1463,
+        "ci_low": -0.0017,
+        "ci_high": 0.3346,
+        "p_value": 0.05333,
+        "n_variants": 595,
+        "n_genes": 148
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "auc_new": 0.7396,
+        "auc_ref": 0.4531,
+        "delta": 0.2865,
+        "ci_low": -0.1136,
+        "ci_high": 0.5379,
+        "p_value": 0.192,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "auc_new": 0.7396,
+        "auc_ref": 0.5082,
+        "delta": 0.2313,
+        "ci_low": -0.0879,
+        "ci_high": 0.4082,
+        "p_value": 0.14267,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "auc_new": 0.7396,
+        "auc_ref": 0.5719,
+        "delta": 0.1676,
+        "ci_low": -0.1084,
+        "ci_high": 0.3274,
+        "p_value": 0.194,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "auc_new": 0.7936,
+        "auc_ref": 0.734,
+        "delta": 0.0597,
+        "ci_low": -0.2725,
+        "ci_high": 0.2086,
+        "p_value": 0.714,
+        "n_variants": 528,
+        "n_genes": 136
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "auc_new": 0.743,
+        "auc_ref": 0.7385,
+        "delta": 0.0046,
+        "ci_low": -0.1946,
+        "ci_high": 0.1806,
+        "p_value": 0.94067,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Official_LoGoFunc": {
+        "auc_new": 0.7409,
+        "auc_ref": 0.5945,
+        "delta": 0.1464,
+        "ci_low": -0.0393,
+        "ci_high": 0.3275,
+        "p_value": 0.09133,
+        "n_variants": 595,
+        "n_genes": 148
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "auc_new": 0.743,
+        "auc_ref": 0.4531,
+        "delta": 0.2899,
+        "ci_low": -0.1365,
+        "ci_high": 0.5388,
+        "p_value": 0.214,
+        "n_variants": 625,
+        "n_genes": 152
+      }
+    },
+    "gene_cluster_auprc_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "val_new": 0.4034,
+        "val_ref": 0.4301,
+        "delta": -0.0268,
+        "ci_low": -0.0757,
+        "ci_high": 0.0586,
+        "p_value": 0.42933,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "val_new": 0.4034,
+        "val_ref": 0.49,
+        "delta": -0.0867,
+        "ci_low": -0.2646,
+        "ci_high": 0.239,
+        "p_value": 0.65333,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_Official_LoGoFunc": {
+        "val_new": 0.4067,
+        "val_ref": 0.1875,
+        "delta": 0.2192,
+        "ci_low": 0.0127,
+        "ci_high": 0.4829,
+        "p_value": 0.004,
+        "n_variants": 595,
+        "n_genes": 148
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.4034,
+        "val_ref": 0.1242,
+        "delta": 0.2791,
+        "ci_low": -0.0089,
+        "ci_high": 0.6514,
+        "p_value": 0.072,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "val_new": 0.4034,
+        "val_ref": 0.166,
+        "delta": 0.2373,
+        "ci_low": -0.0361,
+        "ci_high": 0.575,
+        "p_value": 0.156,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "val_new": 0.4034,
+        "val_ref": 0.17,
+        "delta": 0.2333,
+        "ci_low": -0.0179,
+        "ci_high": 0.5585,
+        "p_value": 0.09467,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "val_new": 0.4116,
+        "val_ref": 0.1998,
+        "delta": 0.2118,
+        "ci_low": -0.1329,
+        "ci_high": 0.5946,
+        "p_value": 0.43733,
+        "n_variants": 528,
+        "n_genes": 136
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "val_new": 0.575,
+        "val_ref": 0.49,
+        "delta": 0.0849,
+        "ci_low": -0.2078,
+        "ci_high": 0.2957,
+        "p_value": 0.548,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Official_LoGoFunc": {
+        "val_new": 0.5744,
+        "val_ref": 0.1875,
+        "delta": 0.3869,
+        "ci_low": 0.0077,
+        "ci_high": 0.5433,
+        "p_value": 0.01867,
+        "n_variants": 595,
+        "n_genes": 148
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.575,
+        "val_ref": 0.1242,
+        "delta": 0.4507,
+        "ci_low": -0.0095,
+        "ci_high": 0.6975,
+        "p_value": 0.084,
+        "n_variants": 625,
+        "n_genes": 152
+      }
+    },
+    "equal_gene_auroc_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "val_new": 0.6704,
+        "val_ref": 0.6483,
+        "delta": 0.0221,
+        "ci_low": -0.0121,
+        "ci_high": 0.0605,
+        "p_value": 0.21667,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "val_new": 0.6704,
+        "val_ref": 0.5907,
+        "delta": 0.0797,
+        "ci_low": -0.1138,
+        "ci_high": 0.2627,
+        "p_value": 0.38533,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_Official_LoGoFunc": {
+        "val_new": 0.6711,
+        "val_ref": 0.508,
+        "delta": 0.1631,
+        "ci_low": 0.0049,
+        "ci_high": 0.3178,
+        "p_value": 0.046,
+        "n_variants": 595,
+        "n_genes": 148
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.6704,
+        "val_ref": 0.4494,
+        "delta": 0.221,
+        "ci_low": 0.014,
+        "ci_high": 0.4067,
+        "p_value": 0.03533,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "val_new": 0.6704,
+        "val_ref": 0.4882,
+        "delta": 0.1822,
+        "ci_low": -0.02,
+        "ci_high": 0.3838,
+        "p_value": 0.08133,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "val_new": 0.6704,
+        "val_ref": 0.4995,
+        "delta": 0.1709,
+        "ci_low": -0.0363,
+        "ci_high": 0.3645,
+        "p_value": 0.10733,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "val_new": 0.701,
+        "val_ref": 0.7116,
+        "delta": -0.0106,
+        "ci_low": -0.1663,
+        "ci_high": 0.1304,
+        "p_value": 0.88467,
+        "n_variants": 528,
+        "n_genes": 136
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "val_new": 0.6041,
+        "val_ref": 0.5907,
+        "delta": 0.0134,
+        "ci_low": -0.1573,
+        "ci_high": 0.1749,
+        "p_value": 0.85533,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Official_LoGoFunc": {
+        "val_new": 0.6019,
+        "val_ref": 0.508,
+        "delta": 0.0939,
+        "ci_low": -0.0538,
+        "ci_high": 0.2526,
+        "p_value": 0.22467,
+        "n_variants": 595,
+        "n_genes": 148
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.6041,
+        "val_ref": 0.4494,
+        "delta": 0.1547,
+        "ci_low": -0.0474,
+        "ci_high": 0.3514,
+        "p_value": 0.13533,
+        "n_variants": 625,
+        "n_genes": 152
+      }
+    },
+    "equal_gene_auprc_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "val_new": 0.2048,
+        "val_ref": 0.2388,
+        "delta": -0.034,
+        "ci_low": -0.0877,
+        "ci_high": 0.0194,
+        "p_value": 0.26533,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "val_new": 0.2048,
+        "val_ref": 0.2316,
+        "delta": -0.0269,
+        "ci_low": -0.2361,
+        "ci_high": 0.2325,
+        "p_value": 0.95867,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_Official_LoGoFunc": {
+        "val_new": 0.2048,
+        "val_ref": 0.0941,
+        "delta": 0.1107,
+        "ci_low": 0.0185,
+        "ci_high": 0.3416,
+        "p_value": 0.00267,
+        "n_variants": 595,
+        "n_genes": 148
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.2048,
+        "val_ref": 0.079,
+        "delta": 0.1258,
+        "ci_low": 0.0123,
+        "ci_high": 0.3922,
+        "p_value": 0.02133,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "val_new": 0.2048,
+        "val_ref": 0.1235,
+        "delta": 0.0812,
+        "ci_low": -0.0671,
+        "ci_high": 0.3229,
+        "p_value": 0.25467,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "val_new": 0.2048,
+        "val_ref": 0.0993,
+        "delta": 0.1055,
+        "ci_low": -0.0137,
+        "ci_high": 0.3669,
+        "p_value": 0.09333,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "val_new": 0.1771,
+        "val_ref": 0.1354,
+        "delta": 0.0417,
+        "ci_low": -0.1064,
+        "ci_high": 0.3008,
+        "p_value": 0.58933,
+        "n_variants": 528,
+        "n_genes": 136
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "val_new": 0.2324,
+        "val_ref": 0.2316,
+        "delta": 0.0008,
+        "ci_low": -0.2091,
+        "ci_high": 0.2228,
+        "p_value": 0.944,
+        "n_variants": 625,
+        "n_genes": 152
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Official_LoGoFunc": {
+        "val_new": 0.2292,
+        "val_ref": 0.0941,
+        "delta": 0.1351,
+        "ci_low": 0.0001,
+        "ci_high": 0.3351,
+        "p_value": 0.05067,
+        "n_variants": 595,
+        "n_genes": 148
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.2324,
+        "val_ref": 0.079,
+        "delta": 0.1534,
+        "ci_low": -0.0006,
+        "ci_high": 0.391,
+        "p_value": 0.05067,
+        "n_variants": 625,
+        "n_genes": 152
+      }
+    }
+  },
+  "heyne_electrophysiology_all": {
+    "n_variants": 244,
+    "n_gof": 64,
+    "n_genes": 11,
+    "scores": {
+      "Actual_JENNIE": {
+        "auroc": 0.5632,
+        "auprc": 0.5053,
+        "eq_gene_auroc": 0.7206,
+        "eq_gene_auprc": 0.8616
+      },
+      "ProteinMPNN_ctx_LLR": {
+        "auroc": 0.6258,
+        "auprc": 0.332,
+        "eq_gene_auroc": 0.6019,
+        "eq_gene_auprc": 0.7136
+      },
+      "ThermoMPNN_neg_ddG": {
+        "auroc": 0.6286,
+        "auprc": 0.3372,
+        "eq_gene_auroc": 0.6157,
+        "eq_gene_auprc": 0.7083
+      },
+      "SaProt_LLR": {
+        "auroc": 0.5562,
+        "auprc": 0.297,
+        "eq_gene_auroc": 0.4818,
+        "eq_gene_auprc": 0.6338
+      },
+      "ESM2_LLR": {
+        "auroc": 0.5921,
+        "auprc": 0.3115,
+        "eq_gene_auroc": 0.6644,
+        "eq_gene_auprc": 0.7368
+      },
+      "AF2_neg_pLDDT": {
+        "auroc": 0.6528,
+        "auprc": 0.3437,
+        "eq_gene_auroc": 0.6643,
+        "eq_gene_auprc": 0.7496
+      },
+      "CV5_SignFold_WithinGene": {
+        "auroc": 0.7235,
+        "auprc": 0.5175,
+        "eq_gene_auroc": 0.6749,
+        "eq_gene_auprc": 0.7963
+      },
+      "CV5_SignFold_Site": {
+        "auroc": 0.749,
+        "auprc": 0.549,
+        "eq_gene_auroc": 0.7065,
+        "eq_gene_auprc": 0.8195
+      },
+      "CV5_SignFold_Full_NoGnomAD": {
+        "auroc": 0.6855,
+        "auprc": 0.5947,
+        "eq_gene_auroc": 0.6085,
+        "eq_gene_auprc": 0.7578
+      },
+      "CV5_SignFold_Full": {
+        "auroc": 0.8709,
+        "auprc": 0.7544,
+        "eq_gene_auroc": 0.7343,
+        "eq_gene_auprc": 0.8262
+      },
+      "Shipped_SignFold_WithinGene": {
+        "auroc": 0.7188,
+        "auprc": 0.4947,
+        "eq_gene_auroc": 0.6636,
+        "eq_gene_auprc": 0.7866
+      },
+      "Shipped_SignFold_Site": {
+        "auroc": 0.7492,
+        "auprc": 0.5393,
+        "eq_gene_auroc": 0.7035,
+        "eq_gene_auprc": 0.8094
+      },
+      "Shipped_SignFold_Full_NoGnomAD": {
+        "auroc": 0.6885,
+        "auprc": 0.6071,
+        "eq_gene_auroc": 0.6237,
+        "eq_gene_auprc": 0.7622
+      },
+      "Shipped_SignFold_Full": {
+        "auroc": 0.8487,
+        "auprc": 0.7363,
+        "eq_gene_auroc": 0.7123,
+        "eq_gene_auprc": 0.8178
+      },
+      "AlphaMissense": {
+        "auroc": 0.4405,
+        "auprc": 0.4727,
+        "eq_gene_auroc": 0.5089,
+        "eq_gene_auprc": 0.6972
+      },
+      "Official_LoGoFunc": {
+        "auroc": 0.7654,
+        "auprc": 0.646,
+        "eq_gene_auroc": 0.9071,
+        "eq_gene_auprc": 0.9456
+      }
+    },
+    "shipped_vs_cv5": {
+      "WithinGene": {
+        "shipped_auroc": 0.7188,
+        "cv5_auroc": 0.7235,
+        "delta_auroc": -0.0047,
+        "shipped_eq_auroc": 0.6636,
+        "cv5_eq_auroc": 0.6749,
+        "delta_eq_auroc": -0.0113,
+        "shipped_auprc": 0.4947,
+        "cv5_auprc": 0.5175,
+        "pearson_r": 0.9915,
+        "mean_abs_diff": 0.0058,
+        "max_abs_diff": 0.0195
+      },
+      "Site": {
+        "shipped_auroc": 0.7492,
+        "cv5_auroc": 0.749,
+        "delta_auroc": 0.0002,
+        "shipped_eq_auroc": 0.7035,
+        "cv5_eq_auroc": 0.7065,
+        "delta_eq_auroc": -0.003,
+        "shipped_auprc": 0.5393,
+        "cv5_auprc": 0.549,
+        "pearson_r": 0.9868,
+        "mean_abs_diff": 0.0074,
+        "max_abs_diff": 0.0329
+      },
+      "Full_NoGnomAD": {
+        "shipped_auroc": 0.6885,
+        "cv5_auroc": 0.6855,
+        "delta_auroc": 0.003,
+        "shipped_eq_auroc": 0.6237,
+        "cv5_eq_auroc": 0.6085,
+        "delta_eq_auroc": 0.0152,
+        "shipped_auprc": 0.6071,
+        "cv5_auprc": 0.5947,
+        "pearson_r": 0.9877,
+        "mean_abs_diff": 0.0124,
+        "max_abs_diff": 0.0468
+      },
+      "Full": {
+        "shipped_auroc": 0.8487,
+        "cv5_auroc": 0.8709,
+        "delta_auroc": -0.0222,
+        "shipped_eq_auroc": 0.7123,
+        "cv5_eq_auroc": 0.7343,
+        "delta_eq_auroc": -0.022,
+        "shipped_auprc": 0.7363,
+        "cv5_auprc": 0.7544,
+        "pearson_r": 0.9927,
+        "mean_abs_diff": 0.0238,
+        "max_abs_diff": 0.0413
+      }
+    },
+    "gene_cluster_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "auc_new": 0.8487,
+        "auc_ref": 0.8709,
+        "delta": -0.0221,
+        "ci_low": -0.0916,
+        "ci_high": 0.0217,
+        "p_value": 0.51084,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "auc_new": 0.8487,
+        "auc_ref": 0.5632,
+        "delta": 0.2855,
+        "ci_low": -0.3164,
+        "ci_high": 0.5395,
+        "p_value": 0.59153,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_Official_LoGoFunc": {
+        "auc_new": 0.8466,
+        "auc_ref": 0.7654,
+        "delta": 0.0812,
+        "ci_low": -0.4342,
+        "ci_high": 0.2539,
+        "p_value": 0.87,
+        "n_variants": 242,
+        "n_genes": 10
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "auc_new": 0.8487,
+        "auc_ref": 0.6258,
+        "delta": 0.223,
+        "ci_low": -0.0866,
+        "ci_high": 0.3156,
+        "p_value": 0.16539,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "auc_new": 0.8487,
+        "auc_ref": 0.5562,
+        "delta": 0.2925,
+        "ci_low": 0.0316,
+        "ci_high": 0.4117,
+        "p_value": 0.02668,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "auc_new": 0.8487,
+        "auc_ref": 0.5921,
+        "delta": 0.2567,
+        "ci_low": -0.1416,
+        "ci_high": 0.3758,
+        "p_value": 0.1994,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "auc_new": 0.6568,
+        "auc_ref": 0.4405,
+        "delta": 0.2162,
+        "ci_low": -0.1128,
+        "ci_high": 0.5654,
+        "p_value": 0.1984,
+        "n_variants": 82,
+        "n_genes": 8
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "auc_new": 0.6885,
+        "auc_ref": 0.5632,
+        "delta": 0.1253,
+        "ci_low": -0.3103,
+        "ci_high": 0.3874,
+        "p_value": 0.86495,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Official_LoGoFunc": {
+        "auc_new": 0.6941,
+        "auc_ref": 0.7654,
+        "delta": -0.0713,
+        "ci_low": -0.4848,
+        "ci_high": 0.1634,
+        "p_value": 0.52267,
+        "n_variants": 242,
+        "n_genes": 10
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "auc_new": 0.6885,
+        "auc_ref": 0.6258,
+        "delta": 0.0627,
+        "ci_low": -0.2347,
+        "ci_high": 0.2523,
+        "p_value": 0.60353,
+        "n_variants": 244,
+        "n_genes": 11
+      }
+    },
+    "gene_cluster_auprc_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "val_new": 0.7363,
+        "val_ref": 0.7544,
+        "delta": -0.0181,
+        "ci_low": -0.0593,
+        "ci_high": 0.0201,
+        "p_value": 0.472,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "val_new": 0.7363,
+        "val_ref": 0.5053,
+        "delta": 0.2309,
+        "ci_low": -0.2819,
+        "ci_high": 0.5258,
+        "p_value": 0.75467,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_Official_LoGoFunc": {
+        "val_new": 0.7334,
+        "val_ref": 0.646,
+        "delta": 0.0874,
+        "ci_low": -0.3986,
+        "ci_high": 0.3968,
+        "p_value": 0.99067,
+        "n_variants": 242,
+        "n_genes": 10
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.7363,
+        "val_ref": 0.332,
+        "delta": 0.4043,
+        "ci_low": -0.0167,
+        "ci_high": 0.6222,
+        "p_value": 0.076,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "val_new": 0.7363,
+        "val_ref": 0.297,
+        "delta": 0.4393,
+        "ci_low": 0.0362,
+        "ci_high": 0.6622,
+        "p_value": 0.01733,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "val_new": 0.7363,
+        "val_ref": 0.3115,
+        "delta": 0.4247,
+        "ci_low": -0.0341,
+        "ci_high": 0.6515,
+        "p_value": 0.07867,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "val_new": 0.6606,
+        "val_ref": 0.4727,
+        "delta": 0.1879,
+        "ci_low": -0.0522,
+        "ci_high": 0.4469,
+        "p_value": 0.16107,
+        "n_variants": 82,
+        "n_genes": 8
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "val_new": 0.6071,
+        "val_ref": 0.5053,
+        "delta": 0.1017,
+        "ci_low": -0.3517,
+        "ci_high": 0.3754,
+        "p_value": 0.92267,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Official_LoGoFunc": {
+        "val_new": 0.6134,
+        "val_ref": 0.646,
+        "delta": -0.0326,
+        "ci_low": -0.5132,
+        "ci_high": 0.3116,
+        "p_value": 0.62,
+        "n_variants": 242,
+        "n_genes": 10
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.6071,
+        "val_ref": 0.332,
+        "delta": 0.2751,
+        "ci_low": -0.0641,
+        "ci_high": 0.4685,
+        "p_value": 0.156,
+        "n_variants": 244,
+        "n_genes": 11
+      }
+    },
+    "equal_gene_auroc_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "val_new": 0.7123,
+        "val_ref": 0.7343,
+        "delta": -0.022,
+        "ci_low": -0.114,
+        "ci_high": 0.0271,
+        "p_value": 0.582,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "val_new": 0.7123,
+        "val_ref": 0.7206,
+        "delta": -0.0082,
+        "ci_low": -0.3253,
+        "ci_high": 0.3015,
+        "p_value": 0.952,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_Official_LoGoFunc": {
+        "val_new": 0.6927,
+        "val_ref": 0.9071,
+        "delta": -0.2144,
+        "ci_low": -0.5517,
+        "ci_high": 0.0551,
+        "p_value": 0.14733,
+        "n_variants": 242,
+        "n_genes": 10
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.7123,
+        "val_ref": 0.6019,
+        "delta": 0.1104,
+        "ci_low": -0.1459,
+        "ci_high": 0.3347,
+        "p_value": 0.38133,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "val_new": 0.7123,
+        "val_ref": 0.4818,
+        "delta": 0.2305,
+        "ci_low": -0.02,
+        "ci_high": 0.4137,
+        "p_value": 0.07667,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "val_new": 0.7123,
+        "val_ref": 0.6644,
+        "delta": 0.0479,
+        "ci_low": -0.2581,
+        "ci_high": 0.2699,
+        "p_value": 0.73267,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "val_new": 0.6551,
+        "val_ref": 0.5089,
+        "delta": 0.1462,
+        "ci_low": -0.2674,
+        "ci_high": 0.5272,
+        "p_value": 0.49398,
+        "n_variants": 82,
+        "n_genes": 8
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "val_new": 0.6237,
+        "val_ref": 0.7206,
+        "delta": -0.0968,
+        "ci_low": -0.4036,
+        "ci_high": 0.1715,
+        "p_value": 0.48333,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Official_LoGoFunc": {
+        "val_new": 0.6296,
+        "val_ref": 0.9071,
+        "delta": -0.2775,
+        "ci_low": -0.623,
+        "ci_high": 0.0085,
+        "p_value": 0.06133,
+        "n_variants": 242,
+        "n_genes": 10
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.6237,
+        "val_ref": 0.6019,
+        "delta": 0.0219,
+        "ci_low": -0.2573,
+        "ci_high": 0.2732,
+        "p_value": 0.86267,
+        "n_variants": 244,
+        "n_genes": 11
+      }
+    },
+    "equal_gene_auprc_tests": {
+      "Shipped_SignFold_Full_vs_CV5_SignFold_Full": {
+        "val_new": 0.8178,
+        "val_ref": 0.8262,
+        "delta": -0.0085,
+        "ci_low": -0.0481,
+        "ci_high": 0.0166,
+        "p_value": 0.56037,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_Actual_JENNIE": {
+        "val_new": 0.8178,
+        "val_ref": 0.8616,
+        "delta": -0.0438,
+        "ci_low": -0.2439,
+        "ci_high": 0.1884,
+        "p_value": 0.7018,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_Official_LoGoFunc": {
+        "val_new": 0.7909,
+        "val_ref": 0.9456,
+        "delta": -0.1547,
+        "ci_low": -0.4228,
+        "ci_high": 0.0418,
+        "p_value": 0.128,
+        "n_variants": 242,
+        "n_genes": 10
+      },
+      "Shipped_SignFold_Full_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.8178,
+        "val_ref": 0.7136,
+        "delta": 0.1041,
+        "ci_low": -0.0504,
+        "ci_high": 0.2757,
+        "p_value": 0.17745,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_SaProt_LLR": {
+        "val_new": 0.8178,
+        "val_ref": 0.6338,
+        "delta": 0.184,
+        "ci_low": 0.0068,
+        "ci_high": 0.3568,
+        "p_value": 0.04003,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_ESM2_LLR": {
+        "val_new": 0.8178,
+        "val_ref": 0.7368,
+        "delta": 0.081,
+        "ci_low": -0.0973,
+        "ci_high": 0.2772,
+        "p_value": 0.39493,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_vs_AlphaMissense": {
+        "val_new": 0.7808,
+        "val_ref": 0.6972,
+        "delta": 0.0837,
+        "ci_low": -0.1398,
+        "ci_high": 0.3686,
+        "p_value": 0.46885,
+        "n_variants": 82,
+        "n_genes": 8
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Actual_JENNIE": {
+        "val_new": 0.7622,
+        "val_ref": 0.8616,
+        "delta": -0.0994,
+        "ci_low": -0.2733,
+        "ci_high": 0.1078,
+        "p_value": 0.25083,
+        "n_variants": 244,
+        "n_genes": 11
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_Official_LoGoFunc": {
+        "val_new": 0.7496,
+        "val_ref": 0.9456,
+        "delta": -0.1961,
+        "ci_low": -0.4276,
+        "ci_high": -0.0074,
+        "p_value": 0.04,
+        "n_variants": 242,
+        "n_genes": 10
+      },
+      "Shipped_SignFold_Full_NoGnomAD_vs_ProteinMPNN_ctx_LLR": {
+        "val_new": 0.7622,
+        "val_ref": 0.7136,
+        "delta": 0.0486,
+        "ci_low": -0.1001,
+        "ci_high": 0.2158,
+        "p_value": 0.54703,
+        "n_variants": 244,
+        "n_genes": 11
+      }
+    }
+  },
+  "within_gene_69_all_non_glof": {
+    "within_gene_scores": {
+      "Actual_JENNIE": {
+        "n_genes": 69,
+        "mean": 0.5359,
+        "weighted": 0.5264,
+        "demeaned": 0.5099
+      },
+      "ProteinMPNN_ctx_LLR": {
+        "n_genes": 69,
+        "mean": 0.5484,
+        "weighted": 0.592,
+        "demeaned": 0.5578
+      },
+      "ThermoMPNN_neg_ddG": {
+        "n_genes": 69,
+        "mean": 0.5655,
+        "weighted": 0.5792,
+        "demeaned": 0.5497
+      },
+      "SaProt_LLR": {
+        "n_genes": 69,
+        "mean": 0.5848,
+        "weighted": 0.6133,
+        "demeaned": 0.5765
+      },
+      "ESM2_LLR": {
+        "n_genes": 69,
+        "mean": 0.6092,
+        "weighted": 0.6301,
+        "demeaned": 0.5749
+      },
+      "AF2_neg_pLDDT": {
+        "n_genes": 69,
+        "mean": 0.6205,
+        "weighted": 0.6038,
+        "demeaned": 0.56
+      },
+      "CV5_SignFold_WithinGene": {
+        "n_genes": 69,
+        "mean": 0.6297,
+        "weighted": 0.6532,
+        "demeaned": 0.5947
+      },
+      "CV5_SignFold_Site": {
+        "n_genes": 69,
+        "mean": 0.6341,
+        "weighted": 0.6565,
+        "demeaned": 0.5915
+      },
+      "Shipped_SignFold_WithinGene": {
+        "n_genes": 69,
+        "mean": 0.6028,
+        "weighted": 0.641,
+        "demeaned": 0.5924
+      },
+      "Shipped_SignFold_Site": {
+        "n_genes": 69,
+        "mean": 0.6172,
+        "weighted": 0.6459,
+        "demeaned": 0.5894
+      },
+      "Shipped_SignFold_Full": {
+        "n_genes": 69,
+        "mean": 0.6098,
+        "weighted": 0.6438,
+        "demeaned": 0.585
+      }
+    },
+    "paired_gene_tests": {
+      "Ship_WG_vs_CV5_SignFold_Site": {
+        "n_genes": 69,
+        "mean_new": 0.6028,
+        "mean_ref": 0.6341,
+        "delta_mean": -0.0314,
+        "ci_low": -0.0702,
+        "ci_high": 0.0071,
+        "boot_p": 0.10467,
+        "wilcoxon_p": 0.14176,
+        "frac_genes_new_wins": 0.2319,
+        "frac_genes_ref_wins": 0.3768,
+        "demeaned_new": 0.5924,
+        "demeaned_ref": 0.5915,
+        "demeaned_delta": 0.0009,
+        "demeaned_ci": [
+          -0.0151,
+          0.0175
+        ],
+        "demeaned_p": 0.958
+      },
+      "Ship_Site_vs_CV5_SignFold_Site": {
+        "n_genes": 69,
+        "mean_new": 0.6172,
+        "mean_ref": 0.6341,
+        "delta_mean": -0.0169,
+        "ci_low": -0.0356,
+        "ci_high": 0.0019,
+        "boot_p": 0.08067,
+        "wilcoxon_p": 0.02055,
+        "frac_genes_new_wins": 0.1884,
+        "frac_genes_ref_wins": 0.3478,
+        "demeaned_new": 0.5894,
+        "demeaned_ref": 0.5915,
+        "demeaned_delta": -0.0021,
+        "demeaned_ci": [
+          -0.0064,
+          0.0013
+        ],
+        "demeaned_p": 0.21667
+      },
+      "Ship_WG_vs_Actual_JENNIE": {
+        "n_genes": 69,
+        "mean_new": 0.6028,
+        "mean_ref": 0.5359,
+        "delta_mean": 0.0669,
+        "ci_low": -0.0352,
+        "ci_high": 0.165,
+        "boot_p": 0.19,
+        "wilcoxon_p": 0.08182,
+        "frac_genes_new_wins": 0.5507,
+        "frac_genes_ref_wins": 0.2754,
+        "demeaned_new": 0.5924,
+        "demeaned_ref": 0.5099,
+        "demeaned_delta": 0.0825,
+        "demeaned_ci": [
+          0.0383,
+          0.1275
+        ],
+        "demeaned_p": 0.00033
+      },
+      "Ship_Site_vs_Actual_JENNIE": {
+        "n_genes": 69,
+        "mean_new": 0.6172,
+        "mean_ref": 0.5359,
+        "delta_mean": 0.0813,
+        "ci_low": -0.0089,
+        "ci_high": 0.1703,
+        "boot_p": 0.08067,
+        "wilcoxon_p": 0.05499,
+        "frac_genes_new_wins": 0.5217,
+        "frac_genes_ref_wins": 0.3043,
+        "demeaned_new": 0.5894,
+        "demeaned_ref": 0.5099,
+        "demeaned_delta": 0.0795,
+        "demeaned_ci": [
+          0.0341,
+          0.1246
+        ],
+        "demeaned_p": 0.00067
+      },
+      "Ship_WG_vs_ProteinMPNN_ctx_LLR": {
+        "n_genes": 69,
+        "mean_new": 0.6028,
+        "mean_ref": 0.5484,
+        "delta_mean": 0.0543,
+        "ci_low": -0.0154,
+        "ci_high": 0.1301,
+        "boot_p": 0.142,
+        "wilcoxon_p": 0.10792,
+        "frac_genes_new_wins": 0.4493,
+        "frac_genes_ref_wins": 0.3043,
+        "demeaned_new": 0.5924,
+        "demeaned_ref": 0.5578,
+        "demeaned_delta": 0.0346,
+        "demeaned_ci": [
+          0.0159,
+          0.054
+        ],
+        "demeaned_p": 0.00033
+      },
+      "Ship_Site_vs_ProteinMPNN_ctx_LLR": {
+        "n_genes": 69,
+        "mean_new": 0.6172,
+        "mean_ref": 0.5484,
+        "delta_mean": 0.0688,
+        "ci_low": -0.0123,
+        "ci_high": 0.155,
+        "boot_p": 0.09933,
+        "wilcoxon_p": 0.10488,
+        "frac_genes_new_wins": 0.4638,
+        "frac_genes_ref_wins": 0.3623,
+        "demeaned_new": 0.5894,
+        "demeaned_ref": 0.5578,
+        "demeaned_delta": 0.0316,
+        "demeaned_ci": [
+          0.0045,
+          0.0596
+        ],
+        "demeaned_p": 0.026
+      },
+      "Ship_WG_vs_SaProt_LLR": {
+        "n_genes": 69,
+        "mean_new": 0.6028,
+        "mean_ref": 0.5848,
+        "delta_mean": 0.018,
+        "ci_low": -0.0667,
+        "ci_high": 0.1077,
+        "boot_p": 0.68933,
+        "wilcoxon_p": 0.57095,
+        "frac_genes_new_wins": 0.4348,
+        "frac_genes_ref_wins": 0.3333,
+        "demeaned_new": 0.5924,
+        "demeaned_ref": 0.5765,
+        "demeaned_delta": 0.0159,
+        "demeaned_ci": [
+          -0.0185,
+          0.0466
+        ],
+        "demeaned_p": 0.334
+      },
+      "Ship_Site_vs_SaProt_LLR": {
+        "n_genes": 69,
+        "mean_new": 0.6172,
+        "mean_ref": 0.5848,
+        "delta_mean": 0.0324,
+        "ci_low": -0.0493,
+        "ci_high": 0.1178,
+        "boot_p": 0.43933,
+        "wilcoxon_p": 0.64484,
+        "frac_genes_new_wins": 0.4638,
+        "frac_genes_ref_wins": 0.3478,
+        "demeaned_new": 0.5894,
+        "demeaned_ref": 0.5765,
+        "demeaned_delta": 0.013,
+        "demeaned_ci": [
+          -0.0284,
+          0.0501
+        ],
+        "demeaned_p": 0.52733
+      },
+      "Ship_WG_vs_ESM2_LLR": {
+        "n_genes": 69,
+        "mean_new": 0.6028,
+        "mean_ref": 0.6092,
+        "delta_mean": -0.0064,
+        "ci_low": -0.09,
+        "ci_high": 0.0784,
+        "boot_p": 0.89067,
+        "wilcoxon_p": 0.78288,
+        "frac_genes_new_wins": 0.4348,
+        "frac_genes_ref_wins": 0.3478,
+        "demeaned_new": 0.5924,
+        "demeaned_ref": 0.5749,
+        "demeaned_delta": 0.0175,
+        "demeaned_ci": [
+          -0.0216,
+          0.052
+        ],
+        "demeaned_p": 0.35133
+      },
+      "Ship_Site_vs_ESM2_LLR": {
+        "n_genes": 69,
+        "mean_new": 0.6172,
+        "mean_ref": 0.6092,
+        "delta_mean": 0.0081,
+        "ci_low": -0.0696,
+        "ci_high": 0.0878,
+        "boot_p": 0.83667,
+        "wilcoxon_p": 0.92201,
+        "frac_genes_new_wins": 0.4348,
+        "frac_genes_ref_wins": 0.3768,
+        "demeaned_new": 0.5894,
+        "demeaned_ref": 0.5749,
+        "demeaned_delta": 0.0146,
+        "demeaned_ci": [
+          -0.0305,
+          0.0564
+        ],
+        "demeaned_p": 0.50533
+      },
+      "Ship_WG_vs_AF2_neg_pLDDT": {
+        "n_genes": 69,
+        "mean_new": 0.6028,
+        "mean_ref": 0.6205,
+        "delta_mean": -0.0177,
+        "ci_low": -0.0849,
+        "ci_high": 0.0474,
+        "boot_p": 0.59067,
+        "wilcoxon_p": 0.70609,
+        "frac_genes_new_wins": 0.4058,
+        "frac_genes_ref_wins": 0.3913,
+        "demeaned_new": 0.5924,
+        "demeaned_ref": 0.56,
+        "demeaned_delta": 0.0324,
+        "demeaned_ci": [
+          -0.0025,
+          0.0712
+        ],
+        "demeaned_p": 0.078
+      },
+      "Ship_Site_vs_AF2_neg_pLDDT": {
+        "n_genes": 69,
+        "mean_new": 0.6172,
+        "mean_ref": 0.6205,
+        "delta_mean": -0.0033,
+        "ci_low": -0.076,
+        "ci_high": 0.0674,
+        "boot_p": 0.95,
+        "wilcoxon_p": 0.58186,
+        "frac_genes_new_wins": 0.4638,
+        "frac_genes_ref_wins": 0.3478,
+        "demeaned_new": 0.5894,
+        "demeaned_ref": 0.56,
+        "demeaned_delta": 0.0295,
+        "demeaned_ci": [
+          -0.0013,
+          0.0635
+        ],
+        "demeaned_p": 0.064
+      }
+    }
+  },
+  "within_gene_63_non_itan": {
+    "within_gene_scores": {
+      "Actual_JENNIE": {
+        "n_genes": 63,
+        "mean": 0.5233,
+        "weighted": 0.5229,
+        "demeaned": 0.5068
+      },
+      "ProteinMPNN_ctx_LLR": {
+        "n_genes": 63,
+        "mean": 0.5544,
+        "weighted": 0.5932,
+        "demeaned": 0.5561
+      },
+      "ThermoMPNN_neg_ddG": {
+        "n_genes": 63,
+        "mean": 0.5902,
+        "weighted": 0.585,
+        "demeaned": 0.5492
+      },
+      "SaProt_LLR": {
+        "n_genes": 63,
+        "mean": 0.5983,
+        "weighted": 0.6192,
+        "demeaned": 0.58
+      },
+      "ESM2_LLR": {
+        "n_genes": 63,
+        "mean": 0.6327,
+        "weighted": 0.6411,
+        "demeaned": 0.5812
+      },
+      "AF2_neg_pLDDT": {
+        "n_genes": 63,
+        "mean": 0.6092,
+        "weighted": 0.6036,
+        "demeaned": 0.5597
+      },
+      "CV5_SignFold_WithinGene": {
+        "n_genes": 63,
+        "mean": 0.6387,
+        "weighted": 0.6544,
+        "demeaned": 0.5941
+      },
+      "CV5_SignFold_Site": {
+        "n_genes": 63,
+        "mean": 0.647,
+        "weighted": 0.6606,
+        "demeaned": 0.5923
+      },
+      "Shipped_SignFold_WithinGene": {
+        "n_genes": 63,
+        "mean": 0.6105,
+        "weighted": 0.6428,
+        "demeaned": 0.5923
+      },
+      "Shipped_SignFold_Site": {
+        "n_genes": 63,
+        "mean": 0.6273,
+        "weighted": 0.65,
+        "demeaned": 0.5908
+      },
+      "Shipped_SignFold_Full": {
+        "n_genes": 63,
+        "mean": 0.6193,
+        "weighted": 0.648,
+        "demeaned": 0.5863
+      }
+    },
+    "paired_gene_tests": {
+      "Ship_WG_vs_CV5_SignFold_Site": {
+        "n_genes": 63,
+        "mean_new": 0.6105,
+        "mean_ref": 0.647,
+        "delta_mean": -0.0365,
+        "ci_low": -0.0796,
+        "ci_high": 0.0052,
+        "boot_p": 0.08133,
+        "wilcoxon_p": 0.10528,
+        "frac_genes_new_wins": 0.2381,
+        "frac_genes_ref_wins": 0.3968,
+        "demeaned_new": 0.5923,
+        "demeaned_ref": 0.5923,
+        "demeaned_delta": 0.0001,
+        "demeaned_ci": [
+          -0.0158,
+          0.0186
+        ],
+        "demeaned_p": 0.968
+      },
+      "Ship_Site_vs_CV5_SignFold_Site": {
+        "n_genes": 63,
+        "mean_new": 0.6273,
+        "mean_ref": 0.647,
+        "delta_mean": -0.0197,
+        "ci_low": -0.0415,
+        "ci_high": 0.0018,
+        "boot_p": 0.07133,
+        "wilcoxon_p": 0.02295,
+        "frac_genes_new_wins": 0.1905,
+        "frac_genes_ref_wins": 0.3492,
+        "demeaned_new": 0.5908,
+        "demeaned_ref": 0.5923,
+        "demeaned_delta": -0.0015,
+        "demeaned_ci": [
+          -0.0062,
+          0.0021
+        ],
+        "demeaned_p": 0.41333
+      },
+      "Ship_WG_vs_Actual_JENNIE": {
+        "n_genes": 63,
+        "mean_new": 0.6105,
+        "mean_ref": 0.5233,
+        "delta_mean": 0.0872,
+        "ci_low": -0.0172,
+        "ci_high": 0.1846,
+        "boot_p": 0.106,
+        "wilcoxon_p": 0.04862,
+        "frac_genes_new_wins": 0.5714,
+        "frac_genes_ref_wins": 0.254,
+        "demeaned_new": 0.5923,
+        "demeaned_ref": 0.5068,
+        "demeaned_delta": 0.0855,
+        "demeaned_ci": [
+          0.0416,
+          0.1324
+        ],
+        "demeaned_p": 0.00033
+      },
+      "Ship_Site_vs_Actual_JENNIE": {
+        "n_genes": 63,
+        "mean_new": 0.6273,
+        "mean_ref": 0.5233,
+        "delta_mean": 0.104,
+        "ci_low": 0.0131,
+        "ci_high": 0.1897,
+        "boot_p": 0.02267,
+        "wilcoxon_p": 0.02817,
+        "frac_genes_new_wins": 0.5397,
+        "frac_genes_ref_wins": 0.2857,
+        "demeaned_new": 0.5908,
+        "demeaned_ref": 0.5068,
+        "demeaned_delta": 0.084,
+        "demeaned_ci": [
+          0.0386,
+          0.1319
+        ],
+        "demeaned_p": 0.00067
+      },
+      "Ship_WG_vs_ProteinMPNN_ctx_LLR": {
+        "n_genes": 63,
+        "mean_new": 0.6105,
+        "mean_ref": 0.5544,
+        "delta_mean": 0.0561,
+        "ci_low": -0.0046,
+        "ci_high": 0.1194,
+        "boot_p": 0.07,
+        "wilcoxon_p": 0.07669,
+        "frac_genes_new_wins": 0.4603,
+        "frac_genes_ref_wins": 0.2698,
+        "demeaned_new": 0.5923,
+        "demeaned_ref": 0.5561,
+        "demeaned_delta": 0.0362,
+        "demeaned_ci": [
+          0.0182,
+          0.0574
+        ],
+        "demeaned_p": 0.00033
+      },
+      "Ship_Site_vs_ProteinMPNN_ctx_LLR": {
+        "n_genes": 63,
+        "mean_new": 0.6273,
+        "mean_ref": 0.5544,
+        "delta_mean": 0.0729,
+        "ci_low": 0.0009,
+        "ci_high": 0.1464,
+        "boot_p": 0.04667,
+        "wilcoxon_p": 0.06468,
+        "frac_genes_new_wins": 0.4921,
+        "frac_genes_ref_wins": 0.3175,
+        "demeaned_new": 0.5908,
+        "demeaned_ref": 0.5561,
+        "demeaned_delta": 0.0347,
+        "demeaned_ci": [
+          0.0063,
+          0.0633
+        ],
+        "demeaned_p": 0.02133
+      },
+      "Ship_WG_vs_SaProt_LLR": {
+        "n_genes": 63,
+        "mean_new": 0.6105,
+        "mean_ref": 0.5983,
+        "delta_mean": 0.0122,
+        "ci_low": -0.0806,
+        "ci_high": 0.104,
+        "boot_p": 0.832,
+        "wilcoxon_p": 0.68335,
+        "frac_genes_new_wins": 0.4444,
+        "frac_genes_ref_wins": 0.3333,
+        "demeaned_new": 0.5923,
+        "demeaned_ref": 0.58,
+        "demeaned_delta": 0.0123,
+        "demeaned_ci": [
+          -0.022,
+          0.0446
+        ],
+        "demeaned_p": 0.46533
+      },
+      "Ship_Site_vs_SaProt_LLR": {
+        "n_genes": 63,
+        "mean_new": 0.6273,
+        "mean_ref": 0.5983,
+        "delta_mean": 0.029,
+        "ci_low": -0.0573,
+        "ci_high": 0.1139,
+        "boot_p": 0.55,
+        "wilcoxon_p": 0.77353,
+        "frac_genes_new_wins": 0.4921,
+        "frac_genes_ref_wins": 0.3492,
+        "demeaned_new": 0.5908,
+        "demeaned_ref": 0.58,
+        "demeaned_delta": 0.0108,
+        "demeaned_ci": [
+          -0.031,
+          0.0507
+        ],
+        "demeaned_p": 0.604
+      },
+      "Ship_WG_vs_ESM2_LLR": {
+        "n_genes": 63,
+        "mean_new": 0.6105,
+        "mean_ref": 0.6327,
+        "delta_mean": -0.0222,
+        "ci_low": -0.1141,
+        "ci_high": 0.0649,
+        "boot_p": 0.60533,
+        "wilcoxon_p": 0.91043,
+        "frac_genes_new_wins": 0.4286,
+        "frac_genes_ref_wins": 0.381,
+        "demeaned_new": 0.5923,
+        "demeaned_ref": 0.5812,
+        "demeaned_delta": 0.0111,
+        "demeaned_ci": [
+          -0.0294,
+          0.0473
+        ],
+        "demeaned_p": 0.55667
+      },
+      "Ship_Site_vs_ESM2_LLR": {
+        "n_genes": 63,
+        "mean_new": 0.6273,
+        "mean_ref": 0.6327,
+        "delta_mean": -0.0054,
+        "ci_low": -0.0875,
+        "ci_high": 0.0758,
+        "boot_p": 0.858,
+        "wilcoxon_p": 0.79869,
+        "frac_genes_new_wins": 0.4286,
+        "frac_genes_ref_wins": 0.3968,
+        "demeaned_new": 0.5908,
+        "demeaned_ref": 0.5812,
+        "demeaned_delta": 0.0096,
+        "demeaned_ci": [
+          -0.0364,
+          0.0513
+        ],
+        "demeaned_p": 0.67133
+      },
+      "Ship_WG_vs_AF2_neg_pLDDT": {
+        "n_genes": 63,
+        "mean_new": 0.6105,
+        "mean_ref": 0.6092,
+        "delta_mean": 0.0013,
+        "ci_low": -0.0611,
+        "ci_high": 0.0665,
+        "boot_p": 0.992,
+        "wilcoxon_p": 0.87337,
+        "frac_genes_new_wins": 0.4127,
+        "frac_genes_ref_wins": 0.3968,
+        "demeaned_new": 0.5923,
+        "demeaned_ref": 0.5597,
+        "demeaned_delta": 0.0326,
+        "demeaned_ci": [
+          -0.0016,
+          0.0726
+        ],
+        "demeaned_p": 0.06267
+      },
+      "Ship_Site_vs_AF2_neg_pLDDT": {
+        "n_genes": 63,
+        "mean_new": 0.6273,
+        "mean_ref": 0.6092,
+        "delta_mean": 0.0181,
+        "ci_low": -0.0538,
+        "ci_high": 0.0888,
+        "boot_p": 0.62467,
+        "wilcoxon_p": 0.4466,
+        "frac_genes_new_wins": 0.4603,
+        "frac_genes_ref_wins": 0.3175,
+        "demeaned_new": 0.5908,
+        "demeaned_ref": 0.5597,
+        "demeaned_delta": 0.0311,
+        "demeaned_ci": [
+          0.0008,
+          0.0667
+        ],
+        "demeaned_p": 0.04733
+      }
+    }
+  },
+  "within_gene_non_glof_ge3": {
+    "within_gene_scores": {
+      "Actual_JENNIE": {
+        "n_genes": 27,
+        "mean": 0.5015,
+        "weighted": 0.5205,
+        "demeaned": 0.509
+      },
+      "ProteinMPNN_ctx_LLR": {
+        "n_genes": 27,
+        "mean": 0.5951,
+        "weighted": 0.6105,
+        "demeaned": 0.5773
+      },
+      "ThermoMPNN_neg_ddG": {
+        "n_genes": 27,
+        "mean": 0.6134,
+        "weighted": 0.591,
+        "demeaned": 0.5599
+      },
+      "SaProt_LLR": {
+        "n_genes": 27,
+        "mean": 0.6308,
+        "weighted": 0.6252,
+        "demeaned": 0.5819
+      },
+      "ESM2_LLR": {
+        "n_genes": 27,
+        "mean": 0.6472,
+        "weighted": 0.636,
+        "demeaned": 0.5853
+      },
+      "AF2_neg_pLDDT": {
+        "n_genes": 27,
+        "mean": 0.5931,
+        "weighted": 0.597,
+        "demeaned": 0.564
+      },
+      "CV5_SignFold_WithinGene": {
+        "n_genes": 27,
+        "mean": 0.655,
+        "weighted": 0.6639,
+        "demeaned": 0.6074
+      },
+      "CV5_SignFold_Site": {
+        "n_genes": 27,
+        "mean": 0.6597,
+        "weighted": 0.6669,
+        "demeaned": 0.6021
+      },
+      "Shipped_SignFold_WithinGene": {
+        "n_genes": 27,
+        "mean": 0.6412,
+        "weighted": 0.6561,
+        "demeaned": 0.6058
+      },
+      "Shipped_SignFold_Site": {
+        "n_genes": 27,
+        "mean": 0.649,
+        "weighted": 0.6599,
+        "demeaned": 0.6023
+      },
+      "Shipped_SignFold_Full": {
+        "n_genes": 27,
+        "mean": 0.6485,
+        "weighted": 0.6596,
+        "demeaned": 0.5971
+      }
+    },
+    "paired_gene_tests": {
+      "Ship_WG_vs_CV5_SignFold_Site": {
+        "n_genes": 27,
+        "mean_new": 0.6412,
+        "mean_ref": 0.6597,
+        "delta_mean": -0.0185,
+        "ci_low": -0.0523,
+        "ci_high": 0.0169,
+        "boot_p": 0.29333,
+        "wilcoxon_p": 0.33948,
+        "frac_genes_new_wins": 0.3333,
+        "frac_genes_ref_wins": 0.5926,
+        "demeaned_new": 0.6058,
+        "demeaned_ref": 0.6021,
+        "demeaned_delta": 0.0036,
+        "demeaned_ci": [
+          -0.0155,
+          0.0259
+        ],
+        "demeaned_p": 0.76267
+      },
+      "Ship_Site_vs_CV5_SignFold_Site": {
+        "n_genes": 27,
+        "mean_new": 0.649,
+        "mean_ref": 0.6597,
+        "delta_mean": -0.0107,
+        "ci_low": -0.0244,
+        "ci_high": 0.0011,
+        "boot_p": 0.07133,
+        "wilcoxon_p": 0.06802,
+        "frac_genes_new_wins": 0.2963,
+        "frac_genes_ref_wins": 0.5556,
+        "demeaned_new": 0.6023,
+        "demeaned_ref": 0.6021,
+        "demeaned_delta": 0.0002,
+        "demeaned_ci": [
+          -0.0043,
+          0.004
+        ],
+        "demeaned_p": 0.94467
+      },
+      "Ship_WG_vs_Actual_JENNIE": {
+        "n_genes": 27,
+        "mean_new": 0.6412,
+        "mean_ref": 0.5015,
+        "delta_mean": 0.1397,
+        "ci_low": 0.0586,
+        "ci_high": 0.2108,
+        "boot_p": 0.00067,
+        "wilcoxon_p": 0.00125,
+        "frac_genes_new_wins": 0.7778,
+        "frac_genes_ref_wins": 0.2222,
+        "demeaned_new": 0.6058,
+        "demeaned_ref": 0.509,
+        "demeaned_delta": 0.0968,
+        "demeaned_ci": [
+          0.0498,
+          0.1633
+        ],
+        "demeaned_p": 0.00067
+      },
+      "Ship_Site_vs_Actual_JENNIE": {
+        "n_genes": 27,
+        "mean_new": 0.649,
+        "mean_ref": 0.5015,
+        "delta_mean": 0.1475,
+        "ci_low": 0.0728,
+        "ci_high": 0.2214,
+        "boot_p": 0.00033,
+        "wilcoxon_p": 0.00165,
+        "frac_genes_new_wins": 0.7407,
+        "frac_genes_ref_wins": 0.2593,
+        "demeaned_new": 0.6023,
+        "demeaned_ref": 0.509,
+        "demeaned_delta": 0.0933,
+        "demeaned_ci": [
+          0.0431,
+          0.161
+        ],
+        "demeaned_p": 0.00067
+      },
+      "Ship_WG_vs_ProteinMPNN_ctx_LLR": {
+        "n_genes": 27,
+        "mean_new": 0.6412,
+        "mean_ref": 0.5951,
+        "delta_mean": 0.0461,
+        "ci_low": 0.0031,
+        "ci_high": 0.0904,
+        "boot_p": 0.034,
+        "wilcoxon_p": 0.0319,
+        "frac_genes_new_wins": 0.6667,
+        "frac_genes_ref_wins": 0.3333,
+        "demeaned_new": 0.6058,
+        "demeaned_ref": 0.5773,
+        "demeaned_delta": 0.0285,
+        "demeaned_ci": [
+          0.0092,
+          0.0519
+        ],
+        "demeaned_p": 0.006
+      },
+      "Ship_Site_vs_ProteinMPNN_ctx_LLR": {
+        "n_genes": 27,
+        "mean_new": 0.649,
+        "mean_ref": 0.5951,
+        "delta_mean": 0.0538,
+        "ci_low": -0.0125,
+        "ci_high": 0.1176,
+        "boot_p": 0.12467,
+        "wilcoxon_p": 0.11669,
+        "frac_genes_new_wins": 0.5556,
+        "frac_genes_ref_wins": 0.4444,
+        "demeaned_new": 0.6023,
+        "demeaned_ref": 0.5773,
+        "demeaned_delta": 0.0251,
+        "demeaned_ci": [
+          -0.0069,
+          0.0582
+        ],
+        "demeaned_p": 0.11533
+      },
+      "Ship_WG_vs_SaProt_LLR": {
+        "n_genes": 27,
+        "mean_new": 0.6412,
+        "mean_ref": 0.6308,
+        "delta_mean": 0.0104,
+        "ci_low": -0.069,
+        "ci_high": 0.0825,
+        "boot_p": 0.768,
+        "wilcoxon_p": 0.50092,
+        "frac_genes_new_wins": 0.5556,
+        "frac_genes_ref_wins": 0.4074,
+        "demeaned_new": 0.6058,
+        "demeaned_ref": 0.5819,
+        "demeaned_delta": 0.0238,
+        "demeaned_ci": [
+          -0.0166,
+          0.0649
+        ],
+        "demeaned_p": 0.24
+      },
+      "Ship_Site_vs_SaProt_LLR": {
+        "n_genes": 27,
+        "mean_new": 0.649,
+        "mean_ref": 0.6308,
+        "delta_mean": 0.0182,
+        "ci_low": -0.0559,
+        "ci_high": 0.0838,
+        "boot_p": 0.59667,
+        "wilcoxon_p": 0.31871,
+        "frac_genes_new_wins": 0.6296,
+        "frac_genes_ref_wins": 0.3704,
+        "demeaned_new": 0.6023,
+        "demeaned_ref": 0.5819,
+        "demeaned_delta": 0.0204,
+        "demeaned_ci": [
+          -0.0302,
+          0.0705
+        ],
+        "demeaned_p": 0.42
+      },
+      "Ship_WG_vs_ESM2_LLR": {
+        "n_genes": 27,
+        "mean_new": 0.6412,
+        "mean_ref": 0.6472,
+        "delta_mean": -0.006,
+        "ci_low": -0.1047,
+        "ci_high": 0.0821,
+        "boot_p": 0.944,
+        "wilcoxon_p": 0.5998,
+        "frac_genes_new_wins": 0.5185,
+        "frac_genes_ref_wins": 0.4074,
+        "demeaned_new": 0.6058,
+        "demeaned_ref": 0.5853,
+        "demeaned_delta": 0.0205,
+        "demeaned_ci": [
+          -0.0259,
+          0.0658
+        ],
+        "demeaned_p": 0.37133
+      },
+      "Ship_Site_vs_ESM2_LLR": {
+        "n_genes": 27,
+        "mean_new": 0.649,
+        "mean_ref": 0.6472,
+        "delta_mean": 0.0017,
+        "ci_low": -0.0918,
+        "ci_high": 0.0869,
+        "boot_p": 0.962,
+        "wilcoxon_p": 0.88538,
+        "frac_genes_new_wins": 0.4815,
+        "frac_genes_ref_wins": 0.5185,
+        "demeaned_new": 0.6023,
+        "demeaned_ref": 0.5853,
+        "demeaned_delta": 0.017,
+        "demeaned_ci": [
+          -0.0363,
+          0.072
+        ],
+        "demeaned_p": 0.532
+      },
+      "Ship_WG_vs_AF2_neg_pLDDT": {
+        "n_genes": 27,
+        "mean_new": 0.6412,
+        "mean_ref": 0.5931,
+        "delta_mean": 0.0481,
+        "ci_low": -0.0109,
+        "ci_high": 0.106,
+        "boot_p": 0.11,
+        "wilcoxon_p": 0.17421,
+        "frac_genes_new_wins": 0.5556,
+        "frac_genes_ref_wins": 0.4074,
+        "demeaned_new": 0.6058,
+        "demeaned_ref": 0.564,
+        "demeaned_delta": 0.0418,
+        "demeaned_ci": [
+          -0.0007,
+          0.0951
+        ],
+        "demeaned_p": 0.05267
+      },
+      "Ship_Site_vs_AF2_neg_pLDDT": {
+        "n_genes": 27,
+        "mean_new": 0.649,
+        "mean_ref": 0.5931,
+        "delta_mean": 0.0559,
+        "ci_low": -0.0006,
+        "ci_high": 0.1092,
+        "boot_p": 0.052,
+        "wilcoxon_p": 0.04347,
+        "frac_genes_new_wins": 0.7037,
+        "frac_genes_ref_wins": 0.2593,
+        "demeaned_new": 0.6023,
+        "demeaned_ref": 0.564,
+        "demeaned_delta": 0.0384,
+        "demeaned_ci": [
+          0.0012,
+          0.0846
+        ],
+        "demeaned_p": 0.03667
+      }
+    }
+  },
+  "unseen_hgmd_pathogenicity_141": {
+    "n_variants": 2533,
+    "n_genes": 141,
+    "scores": {
+      "Shipped_SignFold_Path": {
+        "auroc": 0.7846,
+        "auprc": 0.4189
+      },
+      "CV5_SignFold_Path": {
+        "auroc": 0.7842,
+        "auprc": 0.4178
+      },
+      "Actual_JENNIE": {
+        "auroc": 0.5937,
+        "auprc": 0.2355
+      },
+      "AlphaMissense": {
+        "auroc": 0.7484,
+        "auprc": 0.3998
+      },
+      "SaProt_neg_LLR": {
+        "auroc": 0.7411,
+        "auprc": 0.356
+      },
+      "ESM2_neg_LLR": {
+        "auroc": 0.7209,
+        "auprc": 0.3555
+      },
+      "ProteinMPNN_neg_ctx": {
+        "auroc": 0.6542,
+        "auprc": 0.2766
+      }
+    },
+    "gene_cluster_tests": {
+      "Shipped_Path_vs_CV5_SignFold_Path": {
+        "auc_new": 0.7846,
+        "auc_ref": 0.7842,
+        "delta": 0.0004,
+        "ci_low": -0.0019,
+        "ci_high": 0.0023,
+        "p_value": 0.798,
+        "n_variants": 2533,
+        "n_genes": 141
+      },
+      "Shipped_Path_vs_Actual_JENNIE": {
+        "auc_new": 0.7846,
+        "auc_ref": 0.5937,
+        "delta": 0.1909,
+        "ci_low": 0.1087,
+        "ci_high": 0.2758,
+        "p_value": 0.00033,
+        "n_variants": 2533,
+        "n_genes": 141
+      },
+      "Shipped_Path_vs_AlphaMissense": {
+        "auc_new": 0.7846,
+        "auc_ref": 0.7484,
+        "delta": 0.0362,
+        "ci_low": 0.0107,
+        "ci_high": 0.0596,
+        "p_value": 0.00533,
+        "n_variants": 2533,
+        "n_genes": 141
+      },
+      "Shipped_Path_vs_SaProt_neg_LLR": {
+        "auc_new": 0.7846,
+        "auc_ref": 0.7411,
+        "delta": 0.0435,
+        "ci_low": 0.0147,
+        "ci_high": 0.0716,
+        "p_value": 0.00333,
+        "n_variants": 2533,
+        "n_genes": 141
+      },
+      "Shipped_Path_vs_ESM2_neg_LLR": {
+        "auc_new": 0.7846,
+        "auc_ref": 0.7209,
+        "delta": 0.0637,
+        "ci_low": 0.0295,
+        "ci_high": 0.0971,
+        "p_value": 0.00067,
+        "n_variants": 2533,
+        "n_genes": 141
+      }
+    }
+  },
+  "calibration_audit": {
+    "glof_oof": {
+      "cohort": "GLOF OOF (1,891 genes)",
+      "n_variants": 22920,
+      "n_gof": 2701,
+      "n_genes": 1891,
+      "base_gof_rate": 0.1178,
+      "mean_pred_p": 0.1188,
+      "max_pred_p": 0.6339,
+      "ece_10bin": 0.0296,
+      "brier": 0.0872,
+      "reliability_bins": [
+        {
+          "bin": "[0.00, 0.05)",
+          "n_variants": 5609,
+          "n_genes": 615,
+          "mean_pred": 0.0356,
+          "empirical_gof_rate": 0.0143,
+          "calibration_gap": 0.0213
+        },
+        {
+          "bin": "[0.05, 0.10)",
+          "n_variants": 7637,
+          "n_genes": 998,
+          "mean_pred": 0.0715,
+          "empirical_gof_rate": 0.0435,
+          "calibration_gap": 0.028
+        },
+        {
+          "bin": "[0.10, 0.15)",
+          "n_variants": 3715,
+          "n_genes": 539,
+          "mean_pred": 0.1238,
+          "empirical_gof_rate": 0.1386,
+          "calibration_gap": -0.0148
+        },
+        {
+          "bin": "[0.15, 0.20)",
+          "n_variants": 2336,
+          "n_genes": 326,
+          "mean_pred": 0.1716,
+          "empirical_gof_rate": 0.1417,
+          "calibration_gap": 0.0299
+        },
+        {
+          "bin": "[0.20, 0.25)",
+          "n_variants": 1106,
+          "n_genes": 199,
+          "mean_pred": 0.2234,
+          "empirical_gof_rate": 0.2794,
+          "calibration_gap": -0.056
+        },
+        {
+          "bin": "[0.25, 0.30)",
+          "n_variants": 838,
+          "n_genes": 133,
+          "mean_pred": 0.2744,
+          "empirical_gof_rate": 0.4403,
+          "calibration_gap": -0.166
+        },
+        {
+          "bin": "[0.30, 0.35)",
+          "n_variants": 697,
+          "n_genes": 90,
+          "mean_pred": 0.3236,
+          "empirical_gof_rate": 0.4476,
+          "calibration_gap": -0.124
+        },
+        {
+          "bin": "[0.35, 0.40)",
+          "n_variants": 431,
+          "n_genes": 63,
+          "mean_pred": 0.374,
+          "empirical_gof_rate": 0.3202,
+          "calibration_gap": 0.0538
+        },
+        {
+          "bin": "[0.40, 0.45)",
+          "n_variants": 286,
+          "n_genes": 36,
+          "mean_pred": 0.4229,
+          "empirical_gof_rate": 0.3916,
+          "calibration_gap": 0.0313
+        },
+        {
+          "bin": "[0.45, 0.50)",
+          "n_variants": 149,
+          "n_genes": 19,
+          "mean_pred": 0.475,
+          "empirical_gof_rate": 0.7718,
+          "calibration_gap": -0.2968
+        },
+        {
+          "bin": "[0.50, 0.65)",
+          "n_variants": 116,
+          "n_genes": 12,
+          "mean_pred": 0.5245,
+          "empirical_gof_rate": 0.7586,
+          "calibration_gap": -0.2341
+        }
+      ],
+      "v3_0_mondrian_singletons": {
+        "alpha_0.05": {
+          "alpha": 0.05,
+          "target_coverage": 0.95,
+          "empirical_coverage_all": 0.9502,
+          "empirical_coverage_lof": 0.9501,
+          "empirical_coverage_gof": 0.9508,
+          "singleton_rate": 0.4245,
+          "defer_rate": 0.5755,
+          "selective_accuracy": 0.8826,
+          "selective_error": 0.1174,
+          "gof_precision_called": 0.4507,
+          "lof_precision_called": 0.9831,
+          "gof_recall_called": 0.3066,
+          "lof_recall_called": 0.3838,
+          "avg_set_size": 1.5755,
+          "q_lof": 0.29051,
+          "q_gof": 0.93889
+        },
+        "alpha_0.10": {
+          "alpha": 0.1,
+          "target_coverage": 0.9,
+          "empirical_coverage_all": 0.9002,
+          "empirical_coverage_lof": 0.9001,
+          "empirical_coverage_gof": 0.9008,
+          "singleton_rate": 0.6494,
+          "defer_rate": 0.3506,
+          "selective_accuracy": 0.8463,
+          "selective_error": 0.1537,
+          "gof_precision_called": 0.4097,
+          "lof_precision_called": 0.9766,
+          "gof_recall_called": 0.5191,
+          "lof_recall_called": 0.5536,
+          "avg_set_size": 1.3506,
+          "q_lof": 0.20733,
+          "q_gof": 0.91616
+        },
+        "alpha_0.15": {
+          "alpha": 0.15,
+          "target_coverage": 0.85,
+          "empirical_coverage_all": 0.8502,
+          "empirical_coverage_lof": 0.8501,
+          "empirical_coverage_gof": 0.8508,
+          "singleton_rate": 0.7776,
+          "defer_rate": 0.2224,
+          "selective_accuracy": 0.8073,
+          "selective_error": 0.1927,
+          "gof_precision_called": 0.3454,
+          "lof_precision_called": 0.9695,
+          "gof_recall_called": 0.592,
+          "lof_recall_called": 0.6325,
+          "avg_set_size": 1.2224,
+          "q_lof": 0.17344,
+          "q_gof": 0.90059
+        },
+        "alpha_0.20": {
+          "alpha": 0.2,
+          "target_coverage": 0.8,
+          "empirical_coverage_all": 0.8002,
+          "empirical_coverage_lof": 0.8001,
+          "empirical_coverage_gof": 0.8008,
+          "singleton_rate": 0.8777,
+          "defer_rate": 0.1223,
+          "selective_accuracy": 0.7723,
+          "selective_error": 0.2277,
+          "gof_precision_called": 0.3024,
+          "lof_precision_called": 0.9624,
+          "gof_recall_called": 0.6486,
+          "lof_recall_called": 0.6818,
+          "avg_set_size": 1.1223,
+          "q_lof": 0.15263,
+          "q_gof": 0.88705
+        }
+      },
+      "v3_1_selective_precision": {
+        "alpha_0.05": {
+          "alpha": 0.05,
+          "target_precision": 0.95,
+          "tau_lof": 0.05,
+          "tau_gof": 1.01,
+          "lof_calling_supported": true,
+          "gof_calling_supported": false,
+          "n_variants": 22920,
+          "n_called": 5609,
+          "n_called_lof": 5609,
+          "n_called_gof": 0,
+          "called_rate": 0.2447,
+          "defer_rate": 0.7553,
+          "selective_accuracy": 0.9857,
+          "lof_precision_called": 0.9857,
+          "gof_precision_called": null,
+          "lof_recall_called": 0.2735,
+          "gof_recall_called": 0.0
+        },
+        "alpha_0.10": {
+          "alpha": 0.1,
+          "target_precision": 0.9,
+          "tau_lof": 0.1,
+          "tau_gof": 1.01,
+          "lof_calling_supported": true,
+          "gof_calling_supported": false,
+          "n_variants": 22920,
+          "n_called": 13246,
+          "n_called_lof": 13246,
+          "n_called_gof": 0,
+          "called_rate": 0.5779,
+          "defer_rate": 0.4221,
+          "selective_accuracy": 0.9689,
+          "lof_precision_called": 0.9689,
+          "gof_precision_called": null,
+          "lof_recall_called": 0.6347,
+          "gof_recall_called": 0.0
+        },
+        "alpha_0.15": {
+          "alpha": 0.15,
+          "target_precision": 0.85,
+          "tau_lof": 0.15,
+          "tau_gof": 1.01,
+          "lof_calling_supported": true,
+          "gof_calling_supported": false,
+          "n_variants": 22920,
+          "n_called": 16961,
+          "n_called_lof": 16961,
+          "n_called_gof": 0,
+          "called_rate": 0.74,
+          "defer_rate": 0.26,
+          "selective_accuracy": 0.9453,
+          "lof_precision_called": 0.9453,
+          "gof_precision_called": null,
+          "lof_recall_called": 0.793,
+          "gof_recall_called": 0.0
+        },
+        "alpha_0.20": {
+          "alpha": 0.2,
+          "target_precision": 0.8,
+          "tau_lof": 0.2,
+          "tau_gof": 1.01,
+          "lof_calling_supported": true,
+          "gof_calling_supported": false,
+          "n_variants": 22920,
+          "n_called": 19297,
+          "n_called_lof": 19297,
+          "n_called_gof": 0,
+          "called_rate": 0.8419,
+          "defer_rate": 0.1581,
+          "selective_accuracy": 0.9348,
+          "lof_precision_called": 0.9348,
+          "gof_precision_called": null,
+          "lof_recall_called": 0.8922,
+          "gof_recall_called": 0.0
+        }
+      },
+      "high_gof_priority_p47": {
+        "threshold": 0.47,
+        "n_variants": 203,
+        "n_genes": 16,
+        "empirical_gof_ppv": 0.7882,
+        "gof_recall": 0.0592
+      }
+    },
+    "shipped_401_unseen": {
+      "cohort": "Shipped v3.1 on 401 unseen genes",
+      "n_variants": 1475,
+      "n_gof": 218,
+      "n_genes": 401,
+      "base_gof_rate": 0.1478,
+      "mean_pred_p": 0.1726,
+      "max_pred_p": 0.5665,
+      "ece_10bin": 0.0634,
+      "brier": 0.1128,
+      "reliability_bins": [
+        {
+          "bin": "[0.00, 0.05)",
+          "n_variants": 109,
+          "n_genes": 50,
+          "mean_pred": 0.041,
+          "empirical_gof_rate": 0.0826,
+          "calibration_gap": -0.0416
+        },
+        {
+          "bin": "[0.05, 0.10)",
+          "n_variants": 501,
+          "n_genes": 190,
+          "mean_pred": 0.073,
+          "empirical_gof_rate": 0.0858,
+          "calibration_gap": -0.0128
+        },
+        {
+          "bin": "[0.10, 0.15)",
+          "n_variants": 285,
+          "n_genes": 124,
+          "mean_pred": 0.1223,
+          "empirical_gof_rate": 0.0737,
+          "calibration_gap": 0.0487
+        },
+        {
+          "bin": "[0.15, 0.20)",
+          "n_variants": 162,
+          "n_genes": 72,
+          "mean_pred": 0.1681,
+          "empirical_gof_rate": 0.0802,
+          "calibration_gap": 0.0879
+        },
+        {
+          "bin": "[0.20, 0.25)",
+          "n_variants": 51,
+          "n_genes": 31,
+          "mean_pred": 0.2231,
+          "empirical_gof_rate": 0.2549,
+          "calibration_gap": -0.0318
+        },
+        {
+          "bin": "[0.25, 0.30)",
+          "n_variants": 48,
+          "n_genes": 14,
+          "mean_pred": 0.2779,
+          "empirical_gof_rate": 0.3125,
+          "calibration_gap": -0.0346
+        },
+        {
+          "bin": "[0.30, 0.35)",
+          "n_variants": 92,
+          "n_genes": 10,
+          "mean_pred": 0.3265,
+          "empirical_gof_rate": 0.1957,
+          "calibration_gap": 0.1309
+        },
+        {
+          "bin": "[0.35, 0.40)",
+          "n_variants": 103,
+          "n_genes": 7,
+          "mean_pred": 0.3731,
+          "empirical_gof_rate": 0.2718,
+          "calibration_gap": 0.1012
+        },
+        {
+          "bin": "[0.40, 0.45)",
+          "n_variants": 53,
+          "n_genes": 5,
+          "mean_pred": 0.4216,
+          "empirical_gof_rate": 0.1698,
+          "calibration_gap": 0.2518
+        },
+        {
+          "bin": "[0.45, 0.50)",
+          "n_variants": 32,
+          "n_genes": 4,
+          "mean_pred": 0.4722,
+          "empirical_gof_rate": 0.4375,
+          "calibration_gap": 0.0347
+        },
+        {
+          "bin": "[0.50, 0.65)",
+          "n_variants": 39,
+          "n_genes": 3,
+          "mean_pred": 0.5321,
+          "empirical_gof_rate": 0.8974,
+          "calibration_gap": -0.3654
+        }
+      ],
+      "v3_0_mondrian_singletons": {
+        "alpha_0.05": {
+          "alpha": 0.05,
+          "target_coverage": 0.95,
+          "empirical_coverage_all": 0.8386,
+          "empirical_coverage_lof": 0.8226,
+          "empirical_coverage_gof": 0.9312,
+          "singleton_rate": 0.3769,
+          "defer_rate": 0.6231,
+          "selective_accuracy": 0.5719,
+          "selective_error": 0.4281,
+          "gof_precision_called": 0.3283,
+          "lof_precision_called": 0.933,
+          "gof_recall_called": 0.5,
+          "lof_recall_called": 0.1663,
+          "avg_set_size": 1.6231,
+          "q_lof": 0.29051,
+          "q_gof": 0.93889
+        },
+        "alpha_0.10": {
+          "alpha": 0.1,
+          "target_coverage": 0.9,
+          "empirical_coverage_all": 0.7871,
+          "empirical_coverage_lof": 0.7812,
+          "empirical_coverage_gof": 0.8211,
+          "singleton_rate": 0.5993,
+          "defer_rate": 0.4007,
+          "selective_accuracy": 0.6448,
+          "selective_error": 0.3552,
+          "gof_precision_called": 0.3176,
+          "lof_precision_called": 0.9189,
+          "gof_recall_called": 0.5872,
+          "lof_recall_called": 0.3516,
+          "avg_set_size": 1.4007,
+          "q_lof": 0.20733,
+          "q_gof": 0.91616
+        },
+        "alpha_0.15": {
+          "alpha": 0.15,
+          "target_coverage": 0.85,
+          "empirical_coverage_all": 0.739,
+          "empirical_coverage_lof": 0.7351,
+          "empirical_coverage_gof": 0.7615,
+          "singleton_rate": 0.7288,
+          "defer_rate": 0.2712,
+          "selective_accuracy": 0.6419,
+          "selective_error": 0.3581,
+          "gof_precision_called": 0.29,
+          "lof_precision_called": 0.9142,
+          "gof_recall_called": 0.6239,
+          "lof_recall_called": 0.4407,
+          "avg_set_size": 1.2712,
+          "q_lof": 0.17344,
+          "q_gof": 0.90059
+        },
+        "alpha_0.20": {
+          "alpha": 0.2,
+          "target_coverage": 0.8,
+          "empirical_coverage_all": 0.6807,
+          "empirical_coverage_lof": 0.6722,
+          "empirical_coverage_gof": 0.7294,
+          "singleton_rate": 0.8529,
+          "defer_rate": 0.1471,
+          "selective_accuracy": 0.6256,
+          "selective_error": 0.3744,
+          "gof_precision_called": 0.259,
+          "lof_precision_called": 0.916,
+          "gof_recall_called": 0.6606,
+          "lof_recall_called": 0.5115,
+          "avg_set_size": 1.1471,
+          "q_lof": 0.15263,
+          "q_gof": 0.88705
+        }
+      },
+      "v3_1_selective_precision": {
+        "alpha_0.05": {
+          "alpha": 0.05,
+          "target_precision": 0.95,
+          "tau_lof": 0.05,
+          "tau_gof": 1.01,
+          "lof_calling_supported": true,
+          "gof_calling_supported": false,
+          "n_variants": 1475,
+          "n_called": 110,
+          "n_called_lof": 110,
+          "n_called_gof": 0,
+          "called_rate": 0.0746,
+          "defer_rate": 0.9254,
+          "selective_accuracy": 0.9182,
+          "lof_precision_called": 0.9182,
+          "gof_precision_called": null,
+          "lof_recall_called": 0.0804,
+          "gof_recall_called": 0.0
+        },
+        "alpha_0.10": {
+          "alpha": 0.1,
+          "target_precision": 0.9,
+          "tau_lof": 0.1,
+          "tau_gof": 1.01,
+          "lof_calling_supported": true,
+          "gof_calling_supported": false,
+          "n_variants": 1475,
+          "n_called": 610,
+          "n_called_lof": 610,
+          "n_called_gof": 0,
+          "called_rate": 0.4136,
+          "defer_rate": 0.5864,
+          "selective_accuracy": 0.9148,
+          "lof_precision_called": 0.9148,
+          "gof_precision_called": null,
+          "lof_recall_called": 0.4439,
+          "gof_recall_called": 0.0
+        },
+        "alpha_0.15": {
+          "alpha": 0.15,
+          "target_precision": 0.85,
+          "tau_lof": 0.15,
+          "tau_gof": 1.01,
+          "lof_calling_supported": true,
+          "gof_calling_supported": false,
+          "n_variants": 1475,
+          "n_called": 895,
+          "n_called_lof": 895,
+          "n_called_gof": 0,
+          "called_rate": 0.6068,
+          "defer_rate": 0.3932,
+          "selective_accuracy": 0.9184,
+          "lof_precision_called": 0.9184,
+          "gof_precision_called": null,
+          "lof_recall_called": 0.6539,
+          "gof_recall_called": 0.0
+        },
+        "alpha_0.20": {
+          "alpha": 0.2,
+          "target_precision": 0.8,
+          "tau_lof": 0.2,
+          "tau_gof": 1.01,
+          "lof_calling_supported": true,
+          "gof_calling_supported": false,
+          "n_variants": 1475,
+          "n_called": 1057,
+          "n_called_lof": 1057,
+          "n_called_gof": 0,
+          "called_rate": 0.7166,
+          "defer_rate": 0.2834,
+          "selective_accuracy": 0.9186,
+          "lof_precision_called": 0.9186,
+          "gof_precision_called": null,
+          "lof_recall_called": 0.7725,
+          "gof_recall_called": 0.0
+        }
+      },
+      "high_gof_priority_p47": {
+        "threshold": 0.47,
+        "n_variants": 57,
+        "n_genes": 4,
+        "empirical_gof_ppv": 0.7368,
+        "gof_recall": 0.1927
+      }
+    },
+    "cv5_401_unseen": {
+      "cohort": "CV5 on 401 unseen genes",
+      "n_variants": 1475,
+      "n_gof": 218,
+      "n_genes": 401,
+      "base_gof_rate": 0.1478,
+      "mean_pred_p": 0.165,
+      "max_pred_p": 0.5445,
+      "ece_10bin": 0.0523,
+      "brier": 0.1109,
+      "reliability_bins": [
+        {
+          "bin": "[0.00, 0.05)",
+          "n_variants": 140,
+          "n_genes": 61,
+          "mean_pred": 0.0407,
+          "empirical_gof_rate": 0.0857,
+          "calibration_gap": -0.045
+        },
+        {
+          "bin": "[0.05, 0.10)",
+          "n_variants": 505,
+          "n_genes": 195,
+          "mean_pred": 0.0726,
+          "empirical_gof_rate": 0.0871,
+          "calibration_gap": -0.0145
+        },
+        {
+          "bin": "[0.10, 0.15)",
+          "n_variants": 287,
+          "n_genes": 122,
+          "mean_pred": 0.122,
+          "empirical_gof_rate": 0.0627,
+          "calibration_gap": 0.0593
+        },
+        {
+          "bin": "[0.15, 0.20)",
+          "n_variants": 139,
+          "n_genes": 64,
+          "mean_pred": 0.1685,
+          "empirical_gof_rate": 0.1007,
+          "calibration_gap": 0.0678
+        },
+        {
+          "bin": "[0.20, 0.25)",
+          "n_variants": 41,
+          "n_genes": 28,
+          "mean_pred": 0.2251,
+          "empirical_gof_rate": 0.3902,
+          "calibration_gap": -0.1652
+        },
+        {
+          "bin": "[0.25, 0.30)",
+          "n_variants": 79,
+          "n_genes": 11,
+          "mean_pred": 0.2799,
+          "empirical_gof_rate": 0.2025,
+          "calibration_gap": 0.0774
+        },
+        {
+          "bin": "[0.30, 0.35)",
+          "n_variants": 86,
+          "n_genes": 7,
+          "mean_pred": 0.3248,
+          "empirical_gof_rate": 0.1047,
+          "calibration_gap": 0.2201
+        },
+        {
+          "bin": "[0.35, 0.40)",
+          "n_variants": 91,
+          "n_genes": 8,
+          "mean_pred": 0.3735,
+          "empirical_gof_rate": 0.3297,
+          "calibration_gap": 0.0439
+        },
+        {
+          "bin": "[0.40, 0.45)",
+          "n_variants": 47,
+          "n_genes": 7,
+          "mean_pred": 0.4206,
+          "empirical_gof_rate": 0.2979,
+          "calibration_gap": 0.1227
+        },
+        {
+          "bin": "[0.45, 0.50)",
+          "n_variants": 34,
+          "n_genes": 3,
+          "mean_pred": 0.4736,
+          "empirical_gof_rate": 0.5882,
+          "calibration_gap": -0.1146
+        },
+        {
+          "bin": "[0.50, 0.65)",
+          "n_variants": 26,
+          "n_genes": 2,
+          "mean_pred": 0.5162,
+          "empirical_gof_rate": 0.9615,
+          "calibration_gap": -0.4453
+        }
+      ],
+      "v3_0_mondrian_singletons": {
+        "alpha_0.05": {
+          "alpha": 0.05,
+          "target_coverage": 0.95,
+          "empirical_coverage_all": 0.8454,
+          "empirical_coverage_lof": 0.8377,
+          "empirical_coverage_gof": 0.8899,
+          "singleton_rate": 0.3885,
+          "defer_rate": 0.6115,
+          "selective_accuracy": 0.6021,
+          "selective_error": 0.3979,
+          "gof_precision_called": 0.3355,
+          "lof_precision_called": 0.9098,
+          "gof_recall_called": 0.4725,
+          "lof_recall_called": 0.1925,
+          "avg_set_size": 1.6115,
+          "q_lof": 0.29051,
+          "q_gof": 0.93889
+        },
+        "alpha_0.10": {
+          "alpha": 0.1,
+          "target_coverage": 0.9,
+          "empirical_coverage_all": 0.7892,
+          "empirical_coverage_lof": 0.7868,
+          "empirical_coverage_gof": 0.8028,
+          "singleton_rate": 0.6251,
+          "defer_rate": 0.3749,
+          "selective_accuracy": 0.6627,
+          "selective_error": 0.3373,
+          "gof_precision_called": 0.3249,
+          "lof_precision_called": 0.9181,
+          "gof_recall_called": 0.5917,
+          "lof_recall_called": 0.3835,
+          "avg_set_size": 1.3749,
+          "q_lof": 0.20733,
+          "q_gof": 0.91616
+        },
+        "alpha_0.15": {
+          "alpha": 0.15,
+          "target_coverage": 0.85,
+          "empirical_coverage_all": 0.7485,
+          "empirical_coverage_lof": 0.7494,
+          "empirical_coverage_gof": 0.7431,
+          "singleton_rate": 0.741,
+          "defer_rate": 0.259,
+          "selective_accuracy": 0.6606,
+          "selective_error": 0.3394,
+          "gof_precision_called": 0.3031,
+          "lof_precision_called": 0.9126,
+          "gof_recall_called": 0.6284,
+          "lof_recall_called": 0.4654,
+          "avg_set_size": 1.259,
+          "q_lof": 0.17344,
+          "q_gof": 0.90059
+        },
+        "alpha_0.20": {
+          "alpha": 0.2,
+          "target_coverage": 0.8,
+          "empirical_coverage_all": 0.6956,
+          "empirical_coverage_lof": 0.6921,
+          "empirical_coverage_gof": 0.7156,
+          "singleton_rate": 0.859,
+          "defer_rate": 0.141,
+          "selective_accuracy": 0.6456,
+          "selective_error": 0.3544,
+          "gof_precision_called": 0.2698,
+          "lof_precision_called": 0.9159,
+          "gof_recall_called": 0.656,
+          "lof_recall_called": 0.537,
+          "avg_set_size": 1.141,
+          "q_lof": 0.15263,
+          "q_gof": 0.88705
+        }
+      },
+      "v3_1_selective_precision": {
+        "alpha_0.05": {
+          "alpha": 0.05,
+          "target_precision": 0.95,
+          "tau_lof": 0.05,
+          "tau_gof": 1.01,
+          "lof_calling_supported": true,
+          "gof_calling_supported": false,
+          "n_variants": 1475,
+          "n_called": 140,
+          "n_called_lof": 140,
+          "n_called_gof": 0,
+          "called_rate": 0.0949,
+          "defer_rate": 0.9051,
+          "selective_accuracy": 0.9143,
+          "lof_precision_called": 0.9143,
+          "gof_precision_called": null,
+          "lof_recall_called": 0.1018,
+          "gof_recall_called": 0.0
+        },
+        "alpha_0.10": {
+          "alpha": 0.1,
+          "target_precision": 0.9,
+          "tau_lof": 0.1,
+          "tau_gof": 1.01,
+          "lof_calling_supported": true,
+          "gof_calling_supported": false,
+          "n_variants": 1475,
+          "n_called": 645,
+          "n_called_lof": 645,
+          "n_called_gof": 0,
+          "called_rate": 0.4373,
+          "defer_rate": 0.5627,
+          "selective_accuracy": 0.9132,
+          "lof_precision_called": 0.9132,
+          "gof_precision_called": null,
+          "lof_recall_called": 0.4686,
+          "gof_recall_called": 0.0
+        },
+        "alpha_0.15": {
+          "alpha": 0.15,
+          "target_precision": 0.85,
+          "tau_lof": 0.15,
+          "tau_gof": 1.01,
+          "lof_calling_supported": true,
+          "gof_calling_supported": false,
+          "n_variants": 1475,
+          "n_called": 932,
+          "n_called_lof": 932,
+          "n_called_gof": 0,
+          "called_rate": 0.6319,
+          "defer_rate": 0.3681,
+          "selective_accuracy": 0.9206,
+          "lof_precision_called": 0.9206,
+          "gof_precision_called": null,
+          "lof_recall_called": 0.6826,
+          "gof_recall_called": 0.0
+        },
+        "alpha_0.20": {
+          "alpha": 0.2,
+          "target_precision": 0.8,
+          "tau_lof": 0.2,
+          "tau_gof": 1.01,
+          "lof_calling_supported": true,
+          "gof_calling_supported": false,
+          "n_variants": 1475,
+          "n_called": 1071,
+          "n_called_lof": 1071,
+          "n_called_gof": 0,
+          "called_rate": 0.7261,
+          "defer_rate": 0.2739,
+          "selective_accuracy": 0.9178,
+          "lof_precision_called": 0.9178,
+          "gof_precision_called": null,
+          "lof_recall_called": 0.782,
+          "gof_recall_called": 0.0
+        }
+      },
+      "high_gof_priority_p47": {
+        "threshold": 0.47,
+        "n_variants": 44,
+        "n_genes": 3,
+        "empirical_gof_ppv": 0.8409,
+        "gof_recall": 0.1697
+      }
+    },
+    "shipped_303_non_itan": {
+      "cohort": "Shipped v3.1 on 303 non-Itan unseen genes",
+      "n_variants": 1287,
+      "n_gof": 192,
+      "n_genes": 295,
+      "base_gof_rate": 0.1492,
+      "mean_pred_p": 0.1787,
+      "max_pred_p": 0.5665,
+      "ece_10bin": 0.0697,
+      "brier": 0.1124,
+      "reliability_bins": [
+        {
+          "bin": "[0.00, 0.05)",
+          "n_variants": 94,
+          "n_genes": 41,
+          "mean_pred": 0.0412,
+          "empirical_gof_rate": 0.0957,
+          "calibration_gap": -0.0545
+        },
+        {
+          "bin": "[0.05, 0.10)",
+          "n_variants": 427,
+          "n_genes": 144,
+          "mean_pred": 0.0736,
+          "empirical_gof_rate": 0.0867,
+          "calibration_gap": -0.0131
+        },
+        {
+          "bin": "[0.10, 0.15)",
+          "n_variants": 246,
+          "n_genes": 96,
+          "mean_pred": 0.1221,
+          "empirical_gof_rate": 0.0488,
+          "calibration_gap": 0.0734
+        },
+        {
+          "bin": "[0.15, 0.20)",
+          "n_variants": 128,
+          "n_genes": 54,
+          "mean_pred": 0.168,
+          "empirical_gof_rate": 0.0781,
+          "calibration_gap": 0.0899
+        },
+        {
+          "bin": "[0.20, 0.25)",
+          "n_variants": 41,
+          "n_genes": 22,
+          "mean_pred": 0.2229,
+          "empirical_gof_rate": 0.2439,
+          "calibration_gap": -0.021
+        },
+        {
+          "bin": "[0.25, 0.30)",
+          "n_variants": 45,
+          "n_genes": 11,
+          "mean_pred": 0.2781,
+          "empirical_gof_rate": 0.2889,
+          "calibration_gap": -0.0108
+        },
+        {
+          "bin": "[0.30, 0.35)",
+          "n_variants": 88,
+          "n_genes": 7,
+          "mean_pred": 0.3264,
+          "empirical_gof_rate": 0.1932,
+          "calibration_gap": 0.1332
+        },
+        {
+          "bin": "[0.35, 0.40)",
+          "n_variants": 99,
+          "n_genes": 6,
+          "mean_pred": 0.3726,
+          "empirical_gof_rate": 0.2727,
+          "calibration_gap": 0.0999
+        },
+        {
+          "bin": "[0.40, 0.45)",
+          "n_variants": 50,
+          "n_genes": 5,
+          "mean_pred": 0.4213,
+          "empirical_gof_rate": 0.18,
+          "calibration_gap": 0.2413
+        },
+        {
+          "bin": "[0.45, 0.50)",
+          "n_variants": 31,
+          "n_genes": 4,
+          "mean_pred": 0.4722,
+          "empirical_gof_rate": 0.4516,
+          "calibration_gap": 0.0206
+        },
+        {
+          "bin": "[0.50, 0.65)",
+          "n_variants": 38,
+          "n_genes": 3,
+          "mean_pred": 0.5321,
+          "empirical_gof_rate": 0.8947,
+          "calibration_gap": -0.3627
+        }
+      ],
+      "v3_0_mondrian_singletons": {
+        "alpha_0.05": {
+          "alpha": 0.05,
+          "target_coverage": 0.95,
+          "empirical_coverage_all": 0.8236,
+          "empirical_coverage_lof": 0.8055,
+          "empirical_coverage_gof": 0.9271,
+          "singleton_rate": 0.3947,
+          "defer_rate": 0.6053,
+          "selective_accuracy": 0.5531,
+          "selective_error": 0.4469,
+          "gof_precision_called": 0.3323,
+          "lof_precision_called": 0.9259,
+          "gof_recall_called": 0.5521,
+          "lof_recall_called": 0.1598,
+          "avg_set_size": 1.6053,
+          "q_lof": 0.29051,
+          "q_gof": 0.93889
+        },
+        "alpha_0.10": {
+          "alpha": 0.1,
+          "target_coverage": 0.9,
+          "empirical_coverage_all": 0.7739,
+          "empirical_coverage_lof": 0.7644,
+          "empirical_coverage_gof": 0.8281,
+          "singleton_rate": 0.6092,
+          "defer_rate": 0.3908,
+          "selective_accuracy": 0.6288,
+          "selective_error": 0.3712,
+          "gof_precision_called": 0.3193,
+          "lof_precision_called": 0.9185,
+          "gof_recall_called": 0.6302,
+          "lof_recall_called": 0.3397,
+          "avg_set_size": 1.3908,
+          "q_lof": 0.20733,
+          "q_gof": 0.91616
+        },
+        "alpha_0.15": {
+          "alpha": 0.15,
+          "target_coverage": 0.85,
+          "empirical_coverage_all": 0.7257,
+          "empirical_coverage_lof": 0.7196,
+          "empirical_coverage_gof": 0.7604,
+          "singleton_rate": 0.7382,
+          "defer_rate": 0.2618,
+          "selective_accuracy": 0.6284,
+          "selective_error": 0.3716,
+          "gof_precision_called": 0.291,
+          "lof_precision_called": 0.911,
+          "gof_recall_called": 0.6562,
+          "lof_recall_called": 0.4301,
+          "avg_set_size": 1.2618,
+          "q_lof": 0.17344,
+          "q_gof": 0.90059
+        },
+        "alpha_0.20": {
+          "alpha": 0.2,
+          "target_coverage": 0.8,
+          "empirical_coverage_all": 0.6737,
+          "empirical_coverage_lof": 0.663,
+          "empirical_coverage_gof": 0.7344,
+          "singleton_rate": 0.8594,
+          "defer_rate": 0.1406,
+          "selective_accuracy": 0.6203,
+          "selective_error": 0.3797,
+          "gof_precision_called": 0.2649,
+          "lof_precision_called": 0.9156,
+          "gof_recall_called": 0.6927,
+          "lof_recall_called": 0.505,
+          "avg_set_size": 1.1406,
+          "q_lof": 0.15263,
+          "q_gof": 0.88705
+        }
+      },
+      "v3_1_selective_precision": {
+        "alpha_0.05": {
+          "alpha": 0.05,
+          "target_precision": 0.95,
+          "tau_lof": 0.05,
+          "tau_gof": 1.01,
+          "lof_calling_supported": true,
+          "gof_calling_supported": false,
+          "n_variants": 1287,
+          "n_called": 95,
+          "n_called_lof": 95,
+          "n_called_gof": 0,
+          "called_rate": 0.0738,
+          "defer_rate": 0.9262,
+          "selective_accuracy": 0.9053,
+          "lof_precision_called": 0.9053,
+          "gof_precision_called": null,
+          "lof_recall_called": 0.0785,
+          "gof_recall_called": 0.0
+        },
+        "alpha_0.10": {
+          "alpha": 0.1,
+          "target_precision": 0.9,
+          "tau_lof": 0.1,
+          "tau_gof": 1.01,
+          "lof_calling_supported": true,
+          "gof_calling_supported": false,
+          "n_variants": 1287,
+          "n_called": 521,
+          "n_called_lof": 521,
+          "n_called_gof": 0,
+          "called_rate": 0.4048,
+          "defer_rate": 0.5952,
+          "selective_accuracy": 0.9117,
+          "lof_precision_called": 0.9117,
+          "gof_precision_called": null,
+          "lof_recall_called": 0.4338,
+          "gof_recall_called": 0.0
+        },
+        "alpha_0.15": {
+          "alpha": 0.15,
+          "target_precision": 0.85,
+          "tau_lof": 0.15,
+          "tau_gof": 1.01,
+          "lof_calling_supported": true,
+          "gof_calling_supported": false,
+          "n_variants": 1287,
+          "n_called": 767,
+          "n_called_lof": 767,
+          "n_called_gof": 0,
+          "called_rate": 0.596,
+          "defer_rate": 0.404,
+          "selective_accuracy": 0.9244,
+          "lof_precision_called": 0.9244,
+          "gof_precision_called": null,
+          "lof_recall_called": 0.6475,
+          "gof_recall_called": 0.0
+        },
+        "alpha_0.20": {
+          "alpha": 0.2,
+          "target_precision": 0.8,
+          "tau_lof": 0.2,
+          "tau_gof": 1.01,
+          "lof_calling_supported": true,
+          "gof_calling_supported": false,
+          "n_variants": 1287,
+          "n_called": 895,
+          "n_called_lof": 895,
+          "n_called_gof": 0,
+          "called_rate": 0.6954,
+          "defer_rate": 0.3046,
+          "selective_accuracy": 0.924,
+          "lof_precision_called": 0.924,
+          "gof_precision_called": null,
+          "lof_recall_called": 0.7553,
+          "gof_recall_called": 0.0
+        }
+      },
+      "high_gof_priority_p47": {
+        "threshold": 0.47,
+        "n_variants": 55,
+        "n_genes": 4,
+        "empirical_gof_ppv": 0.7455,
+        "gof_recall": 0.2135
+      }
+    },
+    "pathogenicity_gate_false_neutral_rates_glof_oof": {
+      "NEUTRAL": {
+        "n": 59225,
+        "frac_lt_0.35": 0.9106,
+        "frac_lt_0.15": 0.8137
+      },
+      "LOF": {
+        "n": 20219,
+        "frac_lt_0.35": 0.1851,
+        "frac_lt_0.15": 0.0979
+      },
+      "GOF": {
+        "n": 2701,
+        "frac_lt_0.35": 0.251,
+        "frac_lt_0.15": 0.1496
+      }
+    },
+    "pathogenicity_gate_false_neutral_rates_401_shipped": {
+      "LOF": {
+        "n": 1257,
+        "frac_lt_0.35": 0.4551,
+        "frac_lt_0.15": 0.3103
+      },
+      "GOF": {
+        "n": 218,
+        "frac_lt_0.35": 0.3532,
+        "frac_lt_0.15": 0.2523
+      }
+    }
+  },
+  "live_clinical_summary": {
+    "n_cases": 8,
+    "v3_0_confident_calls": 4,
+    "v3_0_confident_errors": 2,
+    "v3_1_confident_calls": 1,
+    "v3_1_confident_errors": 0,
+    "v3_1_neutral_false_negatives_on_true_gof": [
+      "CASR A116T"
+    ]
+  }
+}
