@@ -204,6 +204,7 @@ def wetlab_enrichment_budget(
 
 def main() -> None:
     manifest = json.loads((ROOT / "artifacts" / "models" / "manifest.json").read_text())
+    sel20 = SelectiveRiskCalibrator.from_dict(manifest["selective_calibrators"]["alpha_0.20"])
     sel10 = SelectiveRiskCalibrator.from_dict(manifest["selective_calibrators"]["alpha_0.10"])
     sel05 = SelectiveRiskCalibrator.from_dict(manifest["selective_calibrators"]["alpha_0.05"])
 
@@ -250,6 +251,7 @@ def main() -> None:
             ["CONFIDENT_GOF" if p > 0.2073 else ("CONFIDENT_LOF" if p <= 0.0838 else "DEFER_AMBIGUOUS") for p in c401["ship_full"]],
             g401,
         ),
+        "signfold_v31_selective_alpha20": decision_curve_triage_utility(y401, sel20.predict_calls(c401["ship_full"].values), g401),
         "signfold_v31_selective_alpha10": decision_curve_triage_utility(y401, sel10.predict_calls(c401["ship_full"].values), g401),
         "signfold_v32_conflict_guarded_alpha10": decision_curve_triage_utility(
             y401, _v32_conflict_guarded_calls(c401["ship_full"].values, c401["ship_wg"].values), g401
@@ -272,6 +274,7 @@ def main() -> None:
             ["CONFIDENT_GOF" if p >= 0.90 else ("CONFIDENT_LOF" if p <= 0.10 else "DEFER_AMBIGUOUS") for p in c153["jennie_dir"]],
             g153,
         ),
+        "signfold_v31_selective_alpha20": decision_curve_triage_utility(y153, sel20.predict_calls(c153["ship_full"].values), g153),
         "signfold_v31_selective_alpha10": decision_curve_triage_utility(y153, sel10.predict_calls(c153["ship_full"].values), g153),
         "signfold_v32_conflict_guarded_alpha10": decision_curve_triage_utility(
             y153, _v32_conflict_guarded_calls(c153["ship_full"].values, c153["ship_wg"].values), g153
@@ -282,6 +285,7 @@ def main() -> None:
     y_up_all = up["y_dir"].to_numpy(dtype=np.int32)
     g_up_all = up["gene"].astype(str).to_numpy()
     dca_uniprot_1193 = {
+        "signfold_v31_selective_alpha20": decision_curve_triage_utility(y_up_all, sel20.predict_calls(up["ship_full"].values), g_up_all),
         "signfold_v31_selective_alpha10": decision_curve_triage_utility(y_up_all, sel10.predict_calls(up["ship_full"].values), g_up_all),
         "signfold_v32_conflict_guarded_alpha10": decision_curve_triage_utility(
             y_up_all, _v32_conflict_guarded_calls(up["ship_full"].values, up["ship_wg"].values), g_up_all

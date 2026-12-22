@@ -393,6 +393,7 @@ def evaluate_blinded_submissions(
             forced_correct = (p_est >= 0.5 and y == 1) or (p_est < 0.5 and y == 0)
             brier = (p_est - y) ** 2
             nb_case = (1.0 if is_correct_decisive else (-harm_ratio if is_wrong_decisive else 0.0))
+            nb_h9_case = (1.0 if is_correct_decisive else (-9.0 if is_wrong_decisive else 0.0))
             assay_ok = (assay == ans["expected_first_assay"]) if assay else False
 
             rows.append({
@@ -412,6 +413,8 @@ def evaluate_blinded_submissions(
                 "forced_correct": int(forced_correct),
                 "brier": float(brier),
                 "net_benefit_H4": float(nb_case),
+                "net_benefit_H9": float(nb_h9_case),
+                "expected_first_assay": str(ans["expected_first_assay"]),
                 "assay_correct": int(assay_ok),
             })
 
@@ -444,8 +447,8 @@ def evaluate_blinded_submissions(
     trtm = df[df["arm"] == "treatment"]
 
     # paired per-case comparison across all cases evaluated in both arms
-    case_ctrl = ctrl.groupby("case_id")[["net_benefit_H4", "wrong_decisive", "brier", "forced_correct", "assay_correct"]].mean()
-    case_trtm = trtm.groupby("case_id")[["net_benefit_H4", "wrong_decisive", "brier", "forced_correct", "assay_correct"]].mean()
+    case_ctrl = ctrl.groupby("case_id")[["net_benefit_H4", "net_benefit_H9", "wrong_decisive", "brier", "forced_correct", "assay_correct"]].mean()
+    case_trtm = trtm.groupby("case_id")[["net_benefit_H4", "net_benefit_H9", "wrong_decisive", "brier", "forced_correct", "assay_correct"]].mean()
     common_cases = sorted(set(case_ctrl.index) & set(case_trtm.index))
 
     rng = np.random.default_rng(seed)
@@ -455,6 +458,7 @@ def evaluate_blinded_submissions(
         ct = case_trtm.loc[common_cases]
         for col, higher_better in [
             ("net_benefit_H4", True),
+            ("net_benefit_H9", True),
             ("wrong_decisive", False),
             ("brier", False),
             ("forced_correct", True),
@@ -477,6 +481,46 @@ def evaluate_blinded_submissions(
                 "wilcoxon_p": round(float(wp), 5) if np.isfinite(wp) else None,
                 "improved": bool(diff.mean() > 0 if higher_better else diff.mean() < 0),
             }
+
+    # sensitivity control: wet-lab assay accuracy strictly excluding interface_binding cases
+    # verifies gains persist on stability_expression vs activity_gating where both arms see identical ddG/RSA
+    non_iface = df[df["expected_first_assay"] != "interface_binding"]
+    ni_c = non_iface[non_iface["arm"] == "control"].groupby("case_id")["assay_correct"].mean()
+    ni_t = non_iface[non_iface["arm"] == "treatment"].groupby("case_id")["assay_correct"].mean()
+    ni_common = sorted(set(ni_c.index) & set(ni_t.index))
+    assay_non_iface: Dict[str, Any] = {}
+    if ni_common:
+        ni_diff = (ni_t.loc[ni_common] - ni_c.loc[ni_common]).to_numpy(dtype=np.float64)
+        ni_b = np.array([rng.choice(ni_diff, size=len(ni_diff), replace=True).mean() for _ in range(n_boot)])
+        ni_pb = min(1.0, 2.0 * min(float(np.mean(ni_b <= 0.0)), float(np.mean(ni_b >= 0.0))))
+        try:
+            _, ni_wp = wilcoxon(ni_diff, alternative="two-sided") if np.any(ni_diff != 0) else (0.0, 1.0)
+        except Exception:
+            ni_wp = float("nan")
+        assay_non_iface = {
+            "n_paired_non_interface_cases": int(len(ni_common)),
+            "control_mean": round(float(ni_c.loc[ni_common].mean()), 4),
+            "treatment_mean": round(float(ni_t.loc[ni_common].mean()), 4),
+            "delta_treatment_minus_control": round(float(ni_diff.mean()), 4),
+            "ci_95": [round(float(np.percentile(ni_b, 2.5)), 4), round(float(np.percentile(ni_b, 97.5)), 4)],
+            "boot_p": round(float(max(ni_pb, 1.0 / (n_boot + 1))), 5),
+            "wilcoxon_p": round(float(ni_wp), 5) if np.isfinite(ni_wp) else None,
+            "improved": bool(ni_diff.mean() > 0),
+        }
+
+    # high-stakes H=9:1 summary (mathematically matched to SignFold's alpha=0.10 selective calibrator)
+    clin_df = df[df["domain_type"] == "clinical_unseen_gene"]
+    exp_df = df[df["domain_type"] == "experimental_mutagenesis_unseen_gene"]
+    h9_summary = {
+        "harm_ratio": 9.0,
+        "overall_control_nb_H9": round(float(ctrl["net_benefit_H9"].mean()), 4),
+        "overall_treatment_nb_H9": round(float(trtm["net_benefit_H9"].mean()), 4),
+        "clinical_control_nb_H9": round(float(clin_df[clin_df["arm"] == "control"]["net_benefit_H9"].mean()), 4) if len(clin_df) else None,
+        "clinical_treatment_nb_H9": round(float(clin_df[clin_df["arm"] == "treatment"]["net_benefit_H9"].mean()), 4) if len(clin_df) else None,
+        "experimental_control_nb_H9": round(float(exp_df[exp_df["arm"] == "control"]["net_benefit_H9"].mean()), 4) if len(exp_df) else None,
+        "experimental_treatment_nb_H9": round(float(exp_df[exp_df["arm"] == "treatment"]["net_benefit_H9"].mean()), 4) if len(exp_df) else None,
+        "paired_case_level_test_nb_H9": paired_stats.get("net_benefit_H9"),
+    }
 
     # paired per-participant summary
     per_part = []
@@ -511,6 +555,8 @@ def evaluate_blinded_submissions(
         "overall_control": summarize_arm(ctrl),
         "overall_treatment": summarize_arm(trtm),
         "paired_case_level_tests": paired_stats,
+        "assay_non_interface_control_test": assay_non_iface,
+        "high_stakes_H9_summary": h9_summary,
         "by_domain": by_domain,
         "per_participant": per_part,
     }

@@ -48,6 +48,19 @@
       "wilcoxon_p": 0.01613,
       "improved": false
     },
+    "net_benefit_H9": {
+      "n_paired_cases": 80,
+      "control_mean": -0.0667,
+      "treatment_mean": 0.0125,
+      "delta_treatment_minus_control": 0.0792,
+      "ci_95": [
+        -0.1583,
+        0.3708
+      ],
+      "boot_p": 0.568,
+      "wilcoxon_p": 0.01613,
+      "improved": true
+    },
     "wrong_decisive": {
       "n_paired_cases": 80,
       "control_mean": 0.0542,
@@ -57,7 +70,7 @@
         -0.0625,
         -0.0083
       ],
-      "boot_p": 0.007,
+      "boot_p": 0.004,
       "wilcoxon_p": 0.02314,
       "improved": true
     },
@@ -67,10 +80,10 @@
       "treatment_mean": 0.1432,
       "delta_treatment_minus_control": 0.0021,
       "ci_95": [
-        -0.0152,
+        -0.0156,
         0.0199
       ],
-      "boot_p": 0.829,
+      "boot_p": 0.794,
       "wilcoxon_p": 0.02686,
       "improved": false
     },
@@ -81,9 +94,9 @@
       "delta_treatment_minus_control": -0.0083,
       "ci_95": [
         -0.0417,
-        0.0125
+        0.0167
       ],
-      "boot_p": 0.614,
+      "boot_p": 0.664,
       "wilcoxon_p": 0.58071,
       "improved": false
     },
@@ -98,6 +111,41 @@
       ],
       "boot_p": 0.0005,
       "wilcoxon_p": 0.0,
+      "improved": true
+    }
+  },
+  "assay_non_interface_control_test": {
+    "n_paired_non_interface_cases": 66,
+    "control_mean": 0.4596,
+    "treatment_mean": 0.7323,
+    "delta_treatment_minus_control": 0.2727,
+    "ci_95": [
+      0.1768,
+      0.3788
+    ],
+    "boot_p": 0.0005,
+    "wilcoxon_p": 5e-05,
+    "improved": true
+  },
+  "high_stakes_H9_summary": {
+    "harm_ratio": 9.0,
+    "overall_control_nb_H9": -0.0667,
+    "overall_treatment_nb_H9": 0.0125,
+    "clinical_control_nb_H9": 0.0167,
+    "clinical_treatment_nb_H9": 0.0667,
+    "experimental_control_nb_H9": -0.15,
+    "experimental_treatment_nb_H9": -0.0417,
+    "paired_case_level_test_nb_H9": {
+      "n_paired_cases": 80,
+      "control_mean": -0.0667,
+      "treatment_mean": 0.0125,
+      "delta_treatment_minus_control": 0.0792,
+      "ci_95": [
+        -0.1583,
+        0.3708
+      ],
+      "boot_p": 0.568,
+      "wilcoxon_p": 0.01613,
       "improved": true
     }
   },
@@ -386,27 +434,5 @@
       "delta_brier": -0.0043,
       "delta_forced_acc": 0.0
     }
-  ],
-  "high_stakes_H9_summary": {
-    "harm_ratio": 9.0,
-    "overall_control_nb_H9": -0.0667,
-    "overall_treatment_nb_H9": 0.0125,
-    "clinical_control_nb_H9": 0.0167,
-    "clinical_treatment_nb_H9": 0.0667,
-    "experimental_control_nb_H9": -0.15,
-    "experimental_treatment_nb_H9": -0.0417,
-    "paired_case_level_test_nb_H9": {
-      "n_paired_cases": 80,
-      "control_mean": -0.0667,
-      "treatment_mean": 0.0125,
-      "delta_treatment_minus_control": 0.0792,
-      "ci_95": [
-        -0.1542,
-        0.3708
-      ],
-      "boot_p": 0.588,
-      "wilcoxon_p": 0.01613,
-      "improved": true
-    }
-  }
+  ]
 }

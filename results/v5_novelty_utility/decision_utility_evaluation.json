@@ -156,6 +156,45 @@
         }
       }
     },
+    "signfold_v31_selective_alpha20": {
+      "n_variants": 1475,
+      "n_genes": 401,
+      "assay_workload_saved_rate": 0.7166,
+      "defer_rate": 0.2834,
+      "n_correct_calls": 971,
+      "n_wrong_direction_calls": 86,
+      "wrong_direction_rate_all_variants": 0.0583,
+      "wrong_direction_rate_among_called": 0.0814,
+      "net_benefit": {
+        "H_2to1": {
+          "harm_ratio": 2.0,
+          "net_benefit_per_variant": 0.5417,
+          "ci_95": [
+            0.395,
+            0.6985
+          ],
+          "beats_defer_all": true
+        },
+        "H_4to1": {
+          "harm_ratio": 4.0,
+          "net_benefit_per_variant": 0.4251,
+          "ci_95": [
+            0.2478,
+            0.6116
+          ],
+          "beats_defer_all": true
+        },
+        "H_9to1": {
+          "harm_ratio": 9.0,
+          "net_benefit_per_variant": 0.1336,
+          "ci_95": [
+            -0.1861,
+            0.4141
+          ],
+          "beats_defer_all": true
+        }
+      }
+    },
     "signfold_v31_selective_alpha10": {
       "n_variants": 1475,
       "n_genes": 401,
@@ -431,6 +470,45 @@
         }
       }
     },
+    "signfold_v31_selective_alpha20": {
+      "n_variants": 772,
+      "n_genes": 153,
+      "assay_workload_saved_rate": 0.6321,
+      "defer_rate": 0.3679,
+      "n_correct_calls": 450,
+      "n_wrong_direction_calls": 38,
+      "wrong_direction_rate_all_variants": 0.0492,
+      "wrong_direction_rate_among_called": 0.0779,
+      "net_benefit": {
+        "H_2to1": {
+          "harm_ratio": 2.0,
+          "net_benefit_per_variant": 0.4845,
+          "ci_95": [
+            0.2937,
+            0.7083
+          ],
+          "beats_defer_all": true
+        },
+        "H_4to1": {
+          "harm_ratio": 4.0,
+          "net_benefit_per_variant": 0.386,
+          "ci_95": [
+            0.1607,
+            0.6413
+          ],
+          "beats_defer_all": true
+        },
+        "H_9to1": {
+          "harm_ratio": 9.0,
+          "net_benefit_per_variant": 0.1399,
+          "ci_95": [
+            -0.2679,
+            0.493
+          ],
+          "beats_defer_all": true
+        }
+      }
+    },
     "signfold_v31_selective_alpha10": {
       "n_variants": 772,
       "n_genes": 153,
@@ -550,6 +628,45 @@
     }
   },
   "uniprot_1193_selective_conflict_guard": {
+    "signfold_v31_selective_alpha20": {
+      "n_variants": 2714,
+      "n_genes": 1193,
+      "assay_workload_saved_rate": 0.836,
+      "defer_rate": 0.164,
+      "n_correct_calls": 2085,
+      "n_wrong_direction_calls": 184,
+      "wrong_direction_rate_all_variants": 0.0678,
+      "wrong_direction_rate_among_called": 0.0811,
+      "net_benefit": {
+        "H_2to1": {
+          "harm_ratio": 2.0,
+          "net_benefit_per_variant": 0.6326,
+          "ci_95": [
+            0.5846,
+            0.6792
+          ],
+          "beats_defer_all": true
+        },
+        "H_4to1": {
+          "harm_ratio": 4.0,
+          "net_benefit_per_variant": 0.4971,
+          "ci_95": [
+            0.4202,
+            0.5679
+          ],
+          "beats_defer_all": true
+        },
+        "H_9to1": {
+          "harm_ratio": 9.0,
+          "net_benefit_per_variant": 0.1581,
+          "ci_95": [
+            0.0014,
+            0.2934
+          ],
+          "beats_defer_all": true
+        }
+      }
+    },
     "signfold_v31_selective_alpha10": {
       "n_variants": 2714,
       "n_genes": 1193,

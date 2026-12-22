@@ -544,7 +544,8 @@ def plot_fig6_decision_utility_and_blinded_study(ut: dict, p1: dict, p2: dict, m
     hs = ["H_2to1", "H_4to1", "H_9to1"]
     x = np.arange(len(hs))
     strats = [
-        ("SignFold v3.1 Sel (a=0.10)", d401["signfold_v31_selective_alpha10"], "#0ea5e9", "o-"),
+        ("SignFold Sel (a=0.20, H<=4)", d401["signfold_v31_selective_alpha20"], "#0284c7", "p-"),
+        ("SignFold Sel (a=0.10)", d401["signfold_v31_selective_alpha10"], "#38bdf8", "o--"),
         ("SignFold v3.2 Conflict-Guard", d401["signfold_v32_conflict_guarded_alpha10"], "#10b981", "s-"),
         ("Actual JENNIE (0.1/0.9)", d401["actual_jennie_p10_p90"], "#ef4444", "^-"),
         ("Official LoGoFunc (153g)", d153["official_logofunc_p10_p90"], "#f59e0b", "D-"),

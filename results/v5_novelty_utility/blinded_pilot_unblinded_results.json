@@ -47,6 +47,19 @@
       "wilcoxon_p": 0.35106,
       "improved": false
     },
+    "net_benefit_H9": {
+      "n_paired_cases": 40,
+      "control_mean": -0.6625,
+      "treatment_mean": -1.1,
+      "delta_treatment_minus_control": -0.4375,
+      "ci_95": [
+        -1.3003,
+        0.3878
+      ],
+      "boot_p": 0.301,
+      "wilcoxon_p": 0.35106,
+      "improved": false
+    },
     "wrong_decisive": {
       "n_paired_cases": 40,
       "control_mean": 0.1125,
@@ -56,7 +69,7 @@
         -0.0375,
         0.15
       ],
-      "boot_p": 0.338,
+      "boot_p": 0.329,
       "wilcoxon_p": 0.334,
       "improved": false
     },
@@ -66,10 +79,10 @@
       "treatment_mean": 0.2644,
       "delta_treatment_minus_control": 0.0405,
       "ci_95": [
-        -0.0033,
-        0.0878
+        -0.0045,
+        0.0881
       ],
-      "boot_p": 0.071,
+      "boot_p": 0.072,
       "wilcoxon_p": 0.15379,
       "improved": false
     },
@@ -80,9 +93,9 @@
       "delta_treatment_minus_control": -0.025,
       "ci_95": [
         -0.1375,
-        0.075
+        0.0875
       ],
-      "boot_p": 0.735,
+      "boot_p": 0.763,
       "wilcoxon_p": 0.51641,
       "improved": false
     },
@@ -95,9 +108,44 @@
         0.0125,
         0.2
       ],
-      "boot_p": 0.035,
+      "boot_p": 0.036,
       "wilcoxon_p": 0.04611,
       "improved": true
+    }
+  },
+  "assay_non_interface_control_test": {
+    "n_paired_non_interface_cases": 24,
+    "control_mean": 0.6458,
+    "treatment_mean": 0.6875,
+    "delta_treatment_minus_control": 0.0417,
+    "ci_95": [
+      -0.0417,
+      0.1458
+    ],
+    "boot_p": 0.558,
+    "wilcoxon_p": 0.41422,
+    "improved": true
+  },
+  "high_stakes_H9_summary": {
+    "harm_ratio": 9.0,
+    "overall_control_nb_H9": -0.6625,
+    "overall_treatment_nb_H9": -1.1,
+    "clinical_control_nb_H9": -0.775,
+    "clinical_treatment_nb_H9": -2.025,
+    "experimental_control_nb_H9": -0.55,
+    "experimental_treatment_nb_H9": -0.175,
+    "paired_case_level_test_nb_H9": {
+      "n_paired_cases": 40,
+      "control_mean": -0.6625,
+      "treatment_mean": -1.1,
+      "delta_treatment_minus_control": -0.4375,
+      "ci_95": [
+        -1.3003,
+        0.3878
+      ],
+      "boot_p": 0.301,
+      "wilcoxon_p": 0.35106,
+      "improved": false
     }
   },
   "by_domain": {

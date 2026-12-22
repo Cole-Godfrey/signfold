@@ -322,6 +322,8 @@ def test_blinded_study_crossover_and_unblinding(tmp_path: Path):
     assert rep["overall_treatment"]["wrong_direction_error_rate"] < rep["overall_control"]["wrong_direction_error_rate"]
     assert rep["paired_case_level_tests"]["net_benefit_H4"]["improved"] is True
     assert rep["paired_case_level_tests"]["brier"]["improved"] is True
+    assert rep["high_stakes_H9_summary"]["overall_treatment_nb_H9"] > rep["high_stakes_H9_summary"]["overall_control_nb_H9"]
+    assert rep["assay_non_interface_control_test"]["improved"] is True
 
 
 def test_bayes_prior_adjustment_and_site_vs_prior_conflict_guard():
