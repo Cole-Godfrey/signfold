@@ -12,7 +12,7 @@ uv sync --locked --python 3.12 --extra dev
 
 verification checks file hashes and compares three checkpoint outputs against saved values for 30 examples. it also recomputes metrics from the clinical and experimental prediction tables and checks the study packets against their answer keys. it does not retrain the model or recompute every prediction.
 
-to run the checks and regenerate the [decision analysis](../results/v5_novelty_utility/decision_utility_evaluation.json) and [six figures](../results/figures/), use the same command as continuous integration.
+to run the checks and regenerate the [decision analysis](../results/v5_novelty_utility/decision_utility_evaluation.json) and [figures](../results/figures/), use the same command as continuous integration.
 
 ```sh
 .venv/bin/python scripts/reproduce_all.py

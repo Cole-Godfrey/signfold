@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="800" height="450"
+    role="img" aria-labelledby="title description">
+<title id="title">change in auroc after adding signfold on uniprot</title>
+<desc id="description">dots mark changes in cross-validated auroc. lines show 95% confidence intervals from resampling genes.</desc>
+<style>
+  svg { font: 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-variant-numeric: tabular-nums; color: #33475b; background: var(--paper);
+        --paper: #fff; --highlight: #e6f6f3 }
+  text { fill: currentColor; dominant-baseline: middle }
+  .grid { stroke: #dee5ed }
+  .zero { stroke: #8293a6; stroke-width: 1.5 }
+  .axis { font-size: 17px; text-anchor: middle }
+  .value { paint-order: stroke; stroke: var(--paper); stroke-width: 5px }
+  .interval { stroke: currentColor; stroke-width: 1.8; fill: none }
+  .combined { color: #006d68; font-weight: 600; --paper: var(--highlight) }
+  .combined .interval { stroke-width: 2.7 }
+  .band { fill: var(--highlight) }
+  @media (prefers-color-scheme: dark) {
+    svg { color: #d1d9e0; --paper: #0d1117; --highlight: #10302e }
+    .grid { stroke: #303d49 }
+    .combined { color: #69dfcb }
+  }
+</style>
+<rect class="band" x="0" y="284" width="640" height="40" rx="5"/>
+<g font-weight="600">
+  <text x="14" y="22">baseline</text>
+  <text x="180" y="22">change in auroc with signfold (95% ci)</text>
+</g>
+<path class="grid" d="M0 43H640"/>
+<path class="zero" d="M180 43V324"/>
+<text class="axis" x="180" y="344">0</text>
+<path class="grid" d="M250 43V324"/>
+<text class="axis" x="250" y="344">+0.05</text>
+<path class="grid" d="M320 43V324"/>
+<text class="axis" x="320" y="344">+0.10</text>
+<path class="grid" d="M390 43V324"/>
+<text class="axis" x="390" y="344">+0.15</text>
+<path class="grid" d="M460 43V324"/>
+<text class="axis" x="460" y="344">+0.20</text>
+<path class="grid" d="M530 43V324"/>
+<text class="axis" x="530" y="344">+0.25</text>
+<g class="single" transform="translate(0 64)">
+  <title>thermompnn, +0.2097 (95% ci +0.1558 to +0.2604)</title>
+  <text x="14" y="1">thermompnn</text>
+  <path class="interval" d="M398.12 -5v10m0 -5H544.56m0 -5v10"/>
+  <circle cx="473.58" cy="0" r="5" fill="currentColor"/>
+  <text class="value" x="556.56" y="1">+0.210</text>
+</g>
+<g class="single" transform="translate(0 104)">
+  <title>jennie, +0.1753 (95% ci +0.1047 to +0.2400)</title>
+  <text x="14" y="1">jennie</text>
+  <path class="interval" d="M326.58 -5v10m0 -5H516m0 -5v10"/>
+  <circle cx="425.42" cy="0" r="5" fill="currentColor"/>
+  <text class="value" x="528" y="1">+0.175</text>
+</g>
+<g class="single" transform="translate(0 144)">
+  <title>af2 confidence, +0.1212 (95% ci +0.0547 to +0.1840)</title>
+  <text x="14" y="1">af2 confidence</text>
+  <path class="interval" d="M256.58 -5v10m0 -5H437.6m0 -5v10"/>
+  <circle cx="349.68" cy="0" r="5" fill="currentColor"/>
+  <text class="value" x="449.6" y="1">+0.121</text>
+</g>
+<g class="single" transform="translate(0 184)">
+  <title>proteinmpnn, +0.0719 (95% ci +0.0358 to +0.1120)</title>
+  <text x="14" y="1">proteinmpnn</text>
+  <path class="interval" d="M230.12 -5v10m0 -5H336.8m0 -5v10"/>
+  <circle cx="280.66" cy="0" r="5" fill="currentColor"/>
+  <text class="value" x="348.8" y="1">+0.072</text>
+</g>
+<g class="single" transform="translate(0 224)">
+  <title>esm-2 650m, +0.0582 (95% ci +0.0269 to +0.0921)</title>
+  <text x="14" y="1">esm-2 650m</text>
+  <path class="interval" d="M217.66 -5v10m0 -5H308.94m0 -5v10"/>
+  <circle cx="261.48" cy="0" r="5" fill="currentColor"/>
+  <text class="value" x="320.94" y="1">+0.058</text>
+</g>
+<g class="single" transform="translate(0 264)">
+  <title>logofunc, +0.0361 (95% ci +0.0061 to +0.0649)</title>
+  <text x="14" y="1">logofunc</text>
+  <path class="interval" d="M188.54 -5v10m0 -5H270.86m0 -5v10"/>
+  <circle cx="230.54" cy="0" r="5" fill="currentColor"/>
+  <text class="value" x="282.86" y="1">+0.036</text>
+</g>
+<g class="combined" transform="translate(0 304)">
+  <title>all six, +0.0050 (95% ci -0.0069 to +0.0179)</title>
+  <text x="14" y="1">all six</text>
+  <path class="interval" d="M170.34 -5v10m0 -5H205.06m0 -5v10"/>
+  <circle cx="187" cy="0" r="5" fill="currentColor"/>
+  <text class="value" x="217.06" y="1">+0.005</text>
+</g>
+</svg>

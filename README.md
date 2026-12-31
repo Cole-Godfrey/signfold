@@ -13,6 +13,12 @@ the full model ranked variants better than the within-gene model on clinical rec
 
 scores are pooled auroc, where 0.5 is chance and 1.0 is perfect separation. these retrospective benchmarks do not establish clinical utility.
 
+## what does signfold add?
+
+on [1,269 uniprot variants across 774 genes](docs/NOVELTY_AND_UTILITY.md#does-signfold-add-information), adding signfold to logofunc raised cross-validated auroc from 0.761 to 0.797. with all six predictors combined, the gain was smaller (0.799 to 0.804) and the 95% confidence interval included zero.
+
+![adding signfold raised auroc for each predictor individually. only the combined model’s 95% confidence interval crossed zero.](results/figures/fig7_signfold_added_value.svg)
+
 [benchmarks and limitations](docs/BENCHMARKS.md) · [model comparisons and blinded studies](docs/NOVELTY_AND_UTILITY.md) · [data sources](docs/DATASETS.md)
 
 ## verify the results
