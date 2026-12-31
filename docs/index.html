@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>signfold: disentangled 3d biophysical gof vs lof missense prediction</title>
+  <title>signfold | human variant benchmarks</title>
   <style>
     body { margin: 0; padding: 28px; background: #0b1120; color: #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.55; }
     .wrap { max-width: 980px; margin: 0 auto; }
@@ -24,21 +24,21 @@
 <div class="wrap">
   <div class="card">
     <h1>signfold v3.2</h1>
-    <p class="muted">disentangled 3d biophysical gain-of-function vs loss-of-function missense predictor with asymmetric gene-clustered selective precision control.</p>
-    <a class="btn" href="blinded_study/index.html">participate in double-blinded researcher study</a>
-    <a class="btn sec" href="https://github.com/Cole-Godfrey/signfold">github repository &amp; automated ci</a>
+    <p>signfold predicts whether a human missense variant increases or reduces protein function. the benchmarks compare clinical records with experimental data.</p>
+    <a class="btn" href="https://github.com/Cole-Godfrey/signfold/blob/main/docs/BENCHMARKS.md">benchmarks and limitations</a>
+    <a class="btn sec" href="https://github.com/Cole-Godfrey/signfold">code and data</a>
   </div>
 
   <div class="card">
-    <h2>double-blinded crossover researcher evaluation</h2>
+    <h2>blinded researcher study</h2>
     <p>
-      evaluate 40 strictly unseen, gene-anonymized human missense variants (20 clinical disease variants + 20 experimental mutagenesis variants) in a counterbalanced crossover design comparing standard computational baselines against disentangled 3d biophysics and selective precision control. zero ground-truth labels are embedded in the client bundle.
+      review 40 anonymized cases, half from clinical records and half from experiments. the study compares decisions with and without signfold scores.
     </p>
-    <a href="blinded_study/index.html">launch blinded evaluation app &rarr;</a>
+    <a href="blinded_study/index.html">open the study &rarr;</a>
   </div>
 
   <div class="card">
-    <h2>interactive 3dmol.js biophysical variant reports (v3.1 / v3.2)</h2>
+    <h2>example variant reports</h2>
     <div class="grid">
       <div class="tile"><a href="reports/report_BRAF_V600E.html"><b>BRAF V600E</b></a><div class="muted">oncogenic kinase GOF &middot; ELEVATED_GOF_CANDIDATE</div></div>
       <div class="tile"><a href="reports/report_TP53_R175H.html"><b>TP53 R175H</b></a><div class="muted">tumor suppressor LOF &middot; DEFER_AMBIGUOUS</div></div>
@@ -53,8 +53,8 @@
 
   <div class="card">
     <h2>independent local verification</h2>
-    <p>clone the repository and verify every model checksum, test invariant, benchmark metric, and blinded commitment locally:</p>
-    <p><code>uv venv .venv --python 3.12 &amp;&amp; uv pip install --python .venv/bin/python -e ".[dev]" &amp;&amp; .venv/bin/signfold verify --strict</code></p>
+    <p>from a local clone, check the bundled files, sample predictions and benchmark scores.</p>
+    <p><code>uv run --locked --python 3.12 signfold verify --strict</code></p>
   </div>
 </div>
 </body>

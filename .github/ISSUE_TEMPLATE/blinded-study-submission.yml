@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         thank you for participating in the double-blinded missense mechanism evaluation at https://cole-godfrey.github.io/signfold/blinded_study/.
-        paste the JSON exported by the study app below. an automated GitHub Action validates the protocol SHA-256 commitment and runs `signfold study evaluate`.
+        paste the exported json below. submissions to this issue tracker are public. use a participant id that does not identify you.
   - type: dropdown
     id: role
     attributes:

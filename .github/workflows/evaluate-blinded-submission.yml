@@ -18,18 +18,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: install uv and signfold
+      - name: install uv
         uses: astral-sh/setup-uv@v5
-
-      - name: install package
-        run: |
-          uv venv .venv --python 3.12
-          uv pip install --python .venv/bin/python -e .
 
       - name: validate and unblind submitted human researcher evaluations
         run: |
           if ls results/human_blinded_submissions/*.json 1>/dev/null 2>&1; then
-            .venv/bin/signfold study evaluate \
+            uv run --locked --python 3.12 signfold study evaluate \
               --submissions results/human_blinded_submissions \
               --answer-key results/v5_novelty_utility/pilot2_answer_key_sealed.json
           else
