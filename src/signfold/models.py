@@ -4,7 +4,7 @@ with factorized gene-invariant site mechanism and within-gene pairwise ranking l
 
 from __future__ import annotations
 
-from typing import Dict, Optional, Tuple
+from typing import Dict, Optional
 
 import torch
 import torch.nn as nn

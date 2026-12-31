@@ -1,48 +1,22 @@
-"""signfold v3.2 quantitative decision-utility evaluation (clinical & wet-lab workflows).
-
-evaluates real researcher decision-making utility beyond raw auroc/auprc across
-three high-stakes biomedical workflows on strictly unseen genes:
-  1. clinical therapeutic direction triage (401 unseen clinical genes + 153 non-itan
-     unseen genes + 69 bidirectional clinical genes):
-     - decision curve analysis (vickers & elkin net benefit) across clinically realistic
-       wrong-direction harm ratios (cost_ratio = 2:1, 5:1, 10:1)
-     - wrong-direction error rate (wder) and safe functional-assay workload saved
-  2. clingen svi / acmg-amp empirical likelihood ratio calibration (pejaver et al. 2022):
-     - empirical lr+ and lr- with 95% gene-clustered bootstrap cis for signfold's
-       calibrated calling zones vs logofunc and jennie on strictly unseen clinical genes
-  3. wet-lab mutagenesis & functional screen prioritization (1,193 strictly unseen fresh
-     uniprot genes + paired card11 wet-lab gof/lof + 14 untouched proteingym dms assays):
-     - top-k hit rate (precision@k, enrichment factor over base rate) and assays saved
-       to discover activating (gof) mutations under fixed wet-lab synthesis budgets.
-"""
+"""estimate decision costs from the bundled retrospective benchmark tables."""
 
 from __future__ import annotations
 
 import json
-import sys
-import warnings
-from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 import numpy as np
 import pandas as pd
-
-warnings.filterwarnings("ignore")
-
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(ROOT / "src"))
 
 from signfold.conformal import (
     DEFAULT_CALIBRATION_GOF_BASE_RATE,
     SelectiveRiskCalibrator,
     evaluate_conflict_and_prior_guard,
 )
-from signfold.metrics import safe_auc
+from signfold.paths import ROOT
 
 SHARE = ROOT / "data" / "shareable"
 V5 = ROOT / "results" / "v5_novelty_utility"
-V5.mkdir(parents=True, exist_ok=True)
 
 
 def decision_curve_triage_utility(
@@ -203,6 +177,7 @@ def wetlab_enrichment_budget(
 
 
 def main() -> None:
+    V5.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((ROOT / "artifacts" / "models" / "manifest.json").read_text())
     sel20 = SelectiveRiskCalibrator.from_dict(manifest["selective_calibrators"]["alpha_0.20"])
     sel10 = SelectiveRiskCalibrator.from_dict(manifest["selective_calibrators"]["alpha_0.10"])

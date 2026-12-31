@@ -1,13 +1,4 @@
-"""fetch official published competitor predictions for strictly apples-to-apples novelty audits.
-
-retrieves two sets of public, open-license competitor scores:
-  1. frontier foundation models from jennie-paper (github: victormaricato/jennie-paper):
-     esm-3 (1.4b), esm-if1, evo2, esm-1v, and alphamissense on glof and gerasimavicius hgmd.
-  2. official genome-wide logofunc predictions (zenodo: 13835271, cc-by-4.0) queried
-     remotely via pure-python tabix (.tbi) + bgzf http range requests for every variant in
-     the fresh 3-domain benchmarks (1,193 unseen uniprot genes, civic oncology, card11 and
-     14 proteingym dms assays) plus the 144 unseen gerasimavicius hgmd clinical genes.
-"""
+"""fetch available comparison scores for archived benchmark rows."""
 
 from __future__ import annotations
 
@@ -19,7 +10,7 @@ import time
 import zlib
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Dict, List, Set, Tuple
 
 import numpy as np
 import pandas as pd
@@ -28,7 +19,6 @@ from tqdm import tqdm
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "data" / "external_baselines"
-OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 LOGOFUNC_GZ_URL = "https://zenodo.org/records/13835271/files/LoGoFuncVotingEnsemble_metadata_preds_final.csv.gz?download=1"
 LOGOFUNC_TBI_URL = "https://zenodo.org/records/13835271/files/LoGoFuncVotingEnsemble_metadata_preds_final.csv.gz.tbi?download=1"
@@ -381,6 +371,7 @@ def fetch_logofunc_for_targets(
 
 
 def main() -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     print("[1/3] downloading official frontier foundation model scores from jennie-paper...", flush=True)
     jfiles = [
         "01_alphamissense_GLOF.parquet",

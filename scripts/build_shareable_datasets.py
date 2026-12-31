@@ -1,36 +1,20 @@
-"""package clean, openly licensed shareable benchmark datasets and sha-256 checksum manifest.
-
-assembles strictly open-license, redistributable benchmark tables under data/shareable/:
-  1. glof_training_cc_by_4.parquet (cc-by-4.0, victormaricato/glof, 112,399 variants / 2,809 genes)
-  2. uniprot_fresh_mutagenesis_cc_by_4.parquet (cc-by-4.0, uniprotkb ft_mutagen, 2,714 variants / 1,193 strictly unseen genes + official logofunc/jennie/signfold scores)
-  3. civic_fresh_oncology_cc0.parquet (cc0-1.0 public domain, civic functional evidence, 59 variants / 39 novel zero-overlap)
-  4. proteingym_fresh_dms_manifest_mit.parquet (mit, 14 untouched proteingym v1.3 human assays manifest)
-  5. proteingym_fresh_dms_preds_mit.parquet (mit, 50,540 variants across 14 fresh proteingym dms assays + card11 paired wet-lab)
-  6. unseen_clinical_401_predictions_cc_by.parquet (cc-by open summary predictions for independent 401-gene & selective-precision verification)
-  7. unseen_open_feature_parity_sample.parquet (100 non-itan open-cohort rows with full 234 features for live checkpoint parity verification in ci)
-  8. SHA256_MANIFEST.json covering all bundled zero-pickle model artifacts and shareable datasets.
-"""
+"""assemble the release tables and their checksums from local audit files."""
 
 from __future__ import annotations
 
 import json
 import shutil
-import sys
-from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(ROOT / "src"))
-
+from signfold.paths import ROOT
 from signfold.verify import generate_checksum_manifest
 
 SHARE = ROOT / "data" / "shareable"
-SHARE.mkdir(parents=True, exist_ok=True)
 
 
 def main() -> None:
+    SHARE.mkdir(parents=True, exist_ok=True)
     # 1. glof training dataset (cc-by-4.0)
     glof_src = ROOT / "data" / "raw" / "glof_dataset.parquet"
     if glof_src.exists():

@@ -1,17 +1,4 @@
-"""pre-registered double-blinded crossover decision evaluation framework for signfold.
-
-constructs a strictly blinded, gene-anonymized, counterbalanced crossover study of 40
-strictly unseen human missense variants (20 unseen non-itan clinical variants + 20 unseen
-non-artifact experimental mutagenesis variants, zero overlap with glof training genes)
-with:
-  - sha-256 cryptographic commitment to the sealed ground-truth answer key
-  - neutral tool masking (Predictor A / Predictor B / Predictor C; zero brand names)
-  - gene & residue-number anonymization so neither humans nor llms can cheat via textbook lookup
-  - counterbalanced 2x2 crossover blocks (Block A / Block B across AB / BA sequences)
-  - automated pre-registered statistical unblinding (net decision benefit, wrong-direction
-    error rate, directional accuracy, brier calibration, wet-lab assay choice accuracy,
-    mcnemar test, paired wilcoxon, and bootstrap 95% confidence intervals).
-"""
+"""prepare anonymized study packets and score paired responses."""
 
 from __future__ import annotations
 
@@ -19,11 +6,11 @@ import hashlib
 import json
 import math
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 import pandas as pd
-from scipy.stats import binomtest, wilcoxon
+from scipy.stats import wilcoxon
 
 from signfold.biophysics import compute_aa_substitution_features
 from signfold.conformal import (

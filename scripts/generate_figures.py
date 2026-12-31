@@ -1,16 +1,4 @@
-"""generate signfold v3.1 reproducible audit figures directly from v4 json artifacts.
-
-produces four publication-grade figures covering:
-  1. exact shipped model vs 5-fold cv ensemble on the 401 unseen clinical genes
-     (plus within-gene single-seed variance and unseen pathogenicity).
-  2. calibration and confident-error post-mortem: reliability curves and v3.0
-     mondrian singleton precision collapse vs v3.1 gene-clustered selective control.
-  3. fresh 3-domain independent validation (1,193 brand-new unseen uniprot
-     mutagenesis genes including gene-prior domain shift failure, plus 14 untouched
-     proteingym human dms assays and civic oncology).
-  4. controlled 6-modality biophysical ablation ladder and paired within-gene
-     forest plot across clinical and experimental bidirectional genes.
-"""
+"""render six figures from the saved benchmark and study reports."""
 
 from __future__ import annotations
 
@@ -18,6 +6,7 @@ import json
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -32,7 +21,6 @@ PILOT1_RES = ROOT / "results" / "v5_novelty_utility" / "blinded_pilot_unblinded_
 PILOT2_RES = ROOT / "results" / "v5_novelty_utility" / "blinded_pilot2_unblinded_results.json"
 MM80_RES = ROOT / "results" / "v5_novelty_utility" / "mm80_unblinded_results.json"
 FIG = ROOT / "results" / "figures"
-FIG.mkdir(parents=True, exist_ok=True)
 
 plt.rcParams.update({
     "font.size": 9.5,
@@ -221,7 +209,6 @@ def plot_fig3_fresh_independent_validation(fresh: dict) -> None:
     ax = axes[0]
     u_all = fresh["fresh_uniprot_mutagenesis"]["strictly_unseen_all"]["scores"]
     u_na = fresh["fresh_uniprot_mutagenesis"]["strictly_unseen_non_ala_non_phos"]["scores"]
-    wg_t = fresh["fresh_uniprot_mutagenesis"]["within_gene_head_pooled_tests"]["strictly_unseen_all"]["tests"]
 
     order = [
         ("ThermoMPNN -ddG", "ThermoMPNN_neg_ddG", "#94a3b8", "p=0.0003"),
@@ -681,13 +668,10 @@ def plot_fig6_decision_utility_and_blinded_study(ut: dict, p1: dict, p2: dict, m
 
 
 def main() -> None:
+    FIG.mkdir(parents=True, exist_ok=True)
     v3 = json.loads(V3_AUDIT.read_text())
     ship = json.loads(SHIP_AUDIT.read_text())
     fresh = json.loads(FRESH_AUDIT.read_text())
-
-    # remove legacy v3-only figure filenames so results/figures only contains current audited figures
-    for old_f in FIG.glob("fig*_v3_*.png"):
-        old_f.unlink(missing_ok=True)
 
     plot_fig1_shipped_vs_cv5_401(ship)
     plot_fig2_calibration_and_postmortem(ship, fresh)

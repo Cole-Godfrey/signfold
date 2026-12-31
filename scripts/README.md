@@ -24,6 +24,7 @@ to run the checks and regenerate the [decision analysis](../results/v5_novelty_u
 | --- | --- |
 | inspect the checkpoint and thresholds | `signfold info` and the [model manifest](../artifacts/models/manifest.json) |
 | inspect prediction options and html output | `signfold predict --help`, [predictor](../src/signfold/predictor.py) and [report](../src/signfold/report.py) |
+| trace a prediction | [input records](../src/signfold/_inference/sources.py), [feature extraction](../src/signfold/_inference/features.py) and [checkpoint loading](../src/signfold/_inference/checkpoints.py) |
 | check how the model decides when to defer | [calibration](../src/signfold/conformal.py) |
 | review the statistics | [metrics](../src/signfold/metrics.py) and [verification](../src/signfold/verify.py) |
 | evaluate a study submission | `signfold study evaluate --help` and [study code](../src/signfold/blinded_study.py) |
@@ -33,7 +34,7 @@ live prediction can download protein records, structures and external models. th
 
 ## research archive
 
-the numbered [colab scripts](colab/) record the original training and evaluation runs. their paths and intermediate files assume the original research environment.
+the numbered [colab scripts](colab/) record the original training and evaluation runs. their paths and intermediate files assume the original research environment. [legacy inference](../src/signfold/_inference/legacy.py) supports the v1 and v2 checkpoints.
 
 - [v3](../results/v3_audit/) covers training and feature comparisons.
 - [v4](../results/v4_audit/) evaluates the released checkpoint on held-out data.

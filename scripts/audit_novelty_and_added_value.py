@@ -1,36 +1,14 @@
-"""signfold v3.2 novelty & added-value audit: proves what signfold contributes beyond
-all existing methods (official logofunc, actual jennie, esm-3, esm-if1, evo2, esm-1v,
-esm-2, saprot, proteinmpnn, thermompnn, alphamissense, af2 -plddt) across four tests:
-
-  1. head-to-head benchmark vs all frontier foundation models & published gof/lof tools
-     (including newly fetched official genome-wide logofunc on 1,193 fresh uniprot genes,
-     civic oncology, card11 paired wet-lab, 14 dms assays, and 144 unseen hgmd genes,
-     plus esm-3, esm-if1, evo2, esm-1v on glof oof and unseen hgmd).
-  2. controlled methodological ablation (identical 234 features, 5-fold gene-disjoint cv):
-     monolithic entangled gbdt (logofunc paradigm) vs site-only gbdt vs signfold
-     disentangled pairwise + convex bayes architecture.
-  3. orthogonal incremental added-value test (5-fold gene-disjoint oof nested models):
-     does signfold add statistically significant predictive information (delta auroc,
-     delta auprc, likelihood-ratio chi2, nri, idi) on top of every single baseline AND
-     on top of the optimal stacked combination of all existing baselines combined?
-  4. selective risk calibration novelty audit: compares gene-clustered selective risk
-     control (SelectiveRiskCalibrator) against naive thresholds on logofunc/jennie,
-     standard mondrian conformal singletons, and i.i.d. variant-level selective risk.
-"""
+"""compare existing predictors, model components and calibration rules."""
 
 from __future__ import annotations
 
 import json
-import sys
-import warnings
-from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
 from catboost import CatBoostClassifier, CatBoostRanker, Pool
-from scipy.optimize import minimize
 from scipy.special import expit, logit
 from scipy.stats import chi2
 from sklearn.linear_model import LogisticRegression
@@ -38,28 +16,21 @@ from sklearn.metrics import log_loss
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.preprocessing import StandardScaler
 
-warnings.filterwarnings("ignore")
-
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(ROOT / "src"))
-
 from signfold.conformal import MondrianConformalCalibrator, SelectiveRiskCalibrator
 from signfold.metrics import (
     evaluate_within_gene_bidirectional,
-    expected_calibration_error,
     paired_gene_cluster_bootstrap_auc_diff,
     paired_gene_cluster_bootstrap_metric_diff,
     paired_within_gene_comparison,
     safe_auc,
     safe_auprc,
 )
+from signfold.paths import ROOT
 
 EXT = ROOT / "data" / "external_baselines"
 V3 = ROOT / "results" / "v3_audit"
 V4 = ROOT / "results" / "v4_audit"
 OUT = ROOT / "results" / "v5_novelty_utility"
-OUT.mkdir(parents=True, exist_ok=True)
 
 
 def _norm_score(x: np.ndarray) -> np.ndarray:
@@ -146,9 +117,7 @@ def eval_score_table(
     return {"scores": out_scores, "tests_vs_ref": out_tests}
 
 
-# =============================================================================
-# PART 1: FRONTIER FOUNDATION MODELS & OFFICIAL LOGOFUNC ACROSS ALL DOMAINS
-# =============================================================================
+# frontier foundation models & official logofunc across all domains
 def audit_frontier_and_logofunc() -> Dict[str, Any]:
     """benchmark shipped signfold v3.1 against official logofunc, esm-3, esm-if1, evo2, esm-1v."""
     print("[1/4] auditing against official logofunc, esm-3, esm-if1, evo2, and esm-1v...", flush=True)
@@ -442,9 +411,7 @@ def audit_frontier_and_logofunc() -> Dict[str, Any]:
     return res
 
 
-# =============================================================================
-# PART 2: CONTROLLED METHODOLOGICAL ABLATION (ENTANGLED vs DISENTANGLED)
-# =============================================================================
+# controlled methodological ablation (entangled vs disentangled)
 def run_methodological_ablation() -> Dict[str, Any]:
     """apples-to-apples 5-fold gene-disjoint cv proving architectural novelty on IDENTICAL features.
 
@@ -537,14 +504,20 @@ def run_methodological_ablation() -> Dict[str, Any]:
             pw = 1.0 / len(pairs)
             for a, b in pairs:
                 dx = Xs_tr[a] - Xs_tr[b]
-                dr.extend([dx, -dx]); dy.extend([1, 0]); dw.extend([pw, pw])
+                dr.extend([dx, -dx])
+                dy.extend([1, 0])
+                dw.extend([pw, pw])
             gm = np.concatenate([pi, ni])
             pm_i = {int(o): lc + k for k, o in enumerate(pi)}
             nm_i = {int(o): lc + len(pi) + k for k, o in enumerate(ni)}
-            cbi.extend(gm.tolist()); cby.extend([1.0] * len(pi) + [0.0] * len(ni)); cbg.extend([gc] * len(gm))
+            cbi.extend(gm.tolist())
+            cby.extend([1.0] * len(pi) + [0.0] * len(ni))
+            cbg.extend([gc] * len(gm))
             for a, b in pairs:
-                cbp.append((pm_i[a], nm_i[b])); cbpw.append(pw)
-            lc += len(gm); gc += 1
+                cbp.append((pm_i[a], nm_i[b]))
+                cbpw.append(pw)
+            lc += len(gm)
+            gc += 1
 
         dw_a = np.array(dw, dtype=np.float64)
         dw_a /= (dw_a.mean() + 1e-12)
@@ -615,9 +588,7 @@ def run_methodological_ablation() -> Dict[str, Any]:
     }
 
 
-# =============================================================================
-# PART 3: ORTHOGONAL INCREMENTAL ADDED-VALUE TEST (LR CHI2, DELTA AUC, NRI, IDI)
-# =============================================================================
+# orthogonal incremental added-value test (lr chi2, delta auc, nri, idi)
 def _incremental_oof_test(
     y: np.ndarray,
     genes: np.ndarray,
@@ -775,17 +746,13 @@ def audit_orthogonal_added_value() -> Dict[str, Any]:
     return out
 
 
-# =============================================================================
-# PART 4: SELECTIVE RISK CALIBRATION NOVELTY AUDIT
-# =============================================================================
-def _fit_iid_selective_thresholds(y: np.ndarray, p: np.ndarray, alpha: float = 0.10, n_boot: int = 800, seed: int = 42) -> Tuple[float, float]:
+# selective risk calibration novelty audit
+def _fit_iid_selective_thresholds(y: np.ndarray, p: np.ndarray, alpha: float = 0.10) -> Tuple[float, float]:
     """standard variant-level (i.i.d.) selective precision calibration ignoring gene clustering."""
     y = np.asarray(y, dtype=np.int32)
     p = np.asarray(p, dtype=np.float64)
     target = 1.0 - alpha
-    rng = np.random.default_rng(seed)
-    n = len(y)
-    # lof threshold (variant-level bootstrap ignoring gene correlation)
+    # use the same normal approximation for both classes.
     tau_lof = -0.01
     for cand in np.round(np.linspace(0.50, 0.01, 50), 4):
         m = p <= cand
@@ -904,6 +871,7 @@ def audit_selective_calibration_novelty() -> Dict[str, Any]:
 
 
 def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
     report = {
         "frontier_and_logofunc_benchmarks": audit_frontier_and_logofunc(),
         "controlled_methodological_ablation": run_methodological_ablation(),
