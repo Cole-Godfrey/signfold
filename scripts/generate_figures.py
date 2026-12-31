@@ -1,4 +1,4 @@
-"""render figures from the saved benchmark and study reports."""
+"""render six figures from the saved benchmark and study reports."""
 
 from __future__ import annotations
 
@@ -667,76 +667,6 @@ def plot_fig6_decision_utility_and_blinded_study(ut: dict, p1: dict, p2: dict, m
     plt.close()
 
 
-def plot_fig7_signfold_added_value(nov: dict) -> None:
-    """show the change in pooled auroc on the same uniprot variants for every row."""
-    rows = nov["orthogonal_incremental_added_value"]["fresh_uniprot_unseen_incremental"]
-    labels = {
-        "ThermoMPNN_neg_ddG": "thermompnn",
-        "Actual_JENNIE": "jennie",
-        "AF2_neg_pLDDT": "af2 confidence",
-        "ProteinMPNN_ctx_LLR": "proteinmpnn",
-        "ESM2_650M_LLR": "esm-2 650m",
-        "Official_LoGoFunc": "logofunc",
-        "ALL_6_EXISTING_BASELINES_STACKED": "all six",
-    }
-
-    # keep the zero line, estimates and both confidence limits on the same scale.
-    def x(value: float) -> float:
-        return 180 + 1400 * value
-
-    svg = ['''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="800" height="450"
-    role="img" aria-labelledby="title description">
-<title id="title">change in auroc after adding signfold on uniprot</title>
-<desc id="description">dots mark changes in cross-validated auroc. lines show 95% confidence intervals from resampling genes.</desc>
-<style>
-  svg { font: 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        font-variant-numeric: tabular-nums; color: #33475b; background: var(--paper);
-        --paper: #fff; --highlight: #e6f6f3 }
-  text { fill: currentColor; dominant-baseline: middle }
-  .grid { stroke: #dee5ed }
-  .zero { stroke: #8293a6; stroke-width: 1.5 }
-  .axis { font-size: 17px; text-anchor: middle }
-  .value { paint-order: stroke; stroke: var(--paper); stroke-width: 5px }
-  .interval { stroke: currentColor; stroke-width: 1.8; fill: none }
-  .combined { color: #006d68; font-weight: 600; --paper: var(--highlight) }
-  .combined .interval { stroke-width: 2.7 }
-  .band { fill: var(--highlight) }
-  @media (prefers-color-scheme: dark) {
-    svg { color: #d1d9e0; --paper: #0d1117; --highlight: #10302e }
-    .grid { stroke: #303d49 }
-    .combined { color: #69dfcb }
-  }
-</style>
-<rect class="band" x="0" y="284" width="640" height="40" rx="5"/>
-<g font-weight="600">
-  <text x="14" y="22">baseline</text>
-  <text x="180" y="22">change in auroc with signfold (95% ci)</text>
-</g>
-<path class="grid" d="M0 43H640"/>''']
-    for tick in range(0, 26, 5):
-        pos = x(tick / 100)
-        style = "grid" if tick else "zero"
-        label = f"+{tick / 100:.2f}" if tick else "0"
-        svg.append(f'<path class="{style}" d="M{pos:g} 43V324"/>')
-        svg.append(f'<text class="axis" x="{pos:g}" y="344">{label}</text>')
-
-    for i, (key, name) in enumerate(labels.items()):
-        row = rows[key]
-        delta = row["delta_auroc"]
-        lo, hi = row["delta_auroc_ci"]
-        left, right = x(lo), x(hi)
-        style = "combined" if key == "ALL_6_EXISTING_BASELINES_STACKED" else "single"
-        svg.append(f'''<g class="{style}" transform="translate(0 {64 + 40 * i})">
-  <title>{name}, {delta:+.4f} (95% ci {lo:+.4f} to {hi:+.4f})</title>
-  <text x="14" y="1">{name}</text>
-  <path class="interval" d="M{left:g} -5v10m0 -5H{right:g}m0 -5v10"/>
-  <circle cx="{x(delta):g}" cy="0" r="5" fill="currentColor"/>
-  <text class="value" x="{right + 12:g}" y="1">{delta:+.3f}</text>
-</g>''')
-    svg.append("</svg>\n")
-    (FIG / "fig7_signfold_added_value.svg").write_text("\n".join(svg), encoding="utf-8")
-
-
 def main() -> None:
     FIG.mkdir(parents=True, exist_ok=True)
     v3 = json.loads(V3_AUDIT.read_text())
@@ -749,10 +679,8 @@ def main() -> None:
     plot_fig4_ablation_and_within_gene_forest(v3, ship, fresh)
     n_gen = 4
     if NOVELTY_AUDIT.exists():
-        novelty = json.loads(NOVELTY_AUDIT.read_text())
-        plot_fig5_novelty_and_orthogonal_value(novelty)
-        plot_fig7_signfold_added_value(novelty)
-        n_gen += 2
+        plot_fig5_novelty_and_orthogonal_value(json.loads(NOVELTY_AUDIT.read_text()))
+        n_gen += 1
     if UTILITY_AUDIT.exists() and PILOT1_RES.exists() and PILOT2_RES.exists():
         plot_fig6_decision_utility_and_blinded_study(
             json.loads(UTILITY_AUDIT.read_text()),

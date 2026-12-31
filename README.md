@@ -17,7 +17,7 @@ scores are pooled auroc, where 0.5 is chance and 1.0 is perfect separation. thes
 
 on [1,269 uniprot variants across 774 genes](docs/NOVELTY_AND_UTILITY.md#does-signfold-add-information), adding signfold to logofunc raised cross-validated auroc from 0.761 to 0.797. with all six predictors combined, the gain was smaller (0.799 to 0.804) and the 95% confidence interval included zero.
 
-![adding signfold raised auroc for each predictor individually. only the combined model’s 95% confidence interval crossed zero.](results/figures/fig7_signfold_added_value.svg)
+![model comparisons, changes in auroc after adding signfold, and precision across four datasets](results/figures/fig5_novelty_and_orthogonal_value.png)
 
 [benchmarks and limitations](docs/BENCHMARKS.md) · [model comparisons and blinded studies](docs/NOVELTY_AND_UTILITY.md) · [data sources](docs/DATASETS.md)
 
