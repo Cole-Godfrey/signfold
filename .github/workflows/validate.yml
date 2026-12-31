@@ -11,16 +11,10 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - name: checkout repository
-        uses: actions/checkout@v4
-
-      - name: set up python 3.12
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
 
-      - name: install uv
-        uses: astral-sh/setup-uv@v5
-
       - name: run tests, verify the checkpoint and rebuild figures
-        run: uv run --locked --extra dev --python 3.12 python scripts/reproduce_all.py
+        run: uv run --locked --extra dev python scripts/reproduce_all.py

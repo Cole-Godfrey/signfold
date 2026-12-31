@@ -10,21 +10,15 @@ jobs:
   evaluate-human-submissions:
     runs-on: ubuntu-latest
     steps:
-      - name: checkout repository
-        uses: actions/checkout@v4
-
-      - name: set up python 3.12
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
-
-      - name: install uv
-        uses: astral-sh/setup-uv@v5
 
       - name: validate and unblind submitted human researcher evaluations
         run: |
           if ls results/human_blinded_submissions/*.json 1>/dev/null 2>&1; then
-            uv run --locked --python 3.12 signfold study evaluate \
+            uv run --locked signfold study evaluate \
               --submissions results/human_blinded_submissions \
               --answer-key results/v5_novelty_utility/pilot2_answer_key_sealed.json
           else
